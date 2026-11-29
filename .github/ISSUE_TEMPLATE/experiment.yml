@@ -1,0 +1,36 @@
+name: Experiment or replication
+description: Propose an experiment or report a replication.
+body:
+  - type: markdown
+    attributes:
+      value: "Use model names and aggregate results. Keep identifiers, credentials, recordings, and raw logs private. For sensitive findings, see SECURITY.md."
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Status
+      options:
+        - Proposed
+        - Completed
+        - Interrupted or failed
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Research question and hypothesis
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Setup, controls, and procedure
+      description: "Include device models, software and firmware versions, conditions, and repetitions."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized results or planned measurements
+      description: "Separate transport measurements, listening reports, and interpretations. Include failed or incomplete conditions."
+    validations:
+      required: true

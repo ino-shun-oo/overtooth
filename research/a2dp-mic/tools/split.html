@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>イヤホンのマイク中継</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; text-align: center; }
+  #text { font-size: 1.6rem; font-weight: 700; min-height: 6rem; margin: 1.5rem 0; line-height: 1.5; text-wrap: balance; white-space: pre-line; }
+  button { font-size: 1.5rem; padding: 1.1rem 2rem; border-radius: 14px; border: 0; color: #fff; background: #2563eb; width: 100%; }
+  #info { font-size: .85rem; opacity: .7; white-space: pre-line; }
+</style>
+</head>
+<body>
+<div id="text">スマホのBluetooth設定で「Redmi Buds 6 Lite」を接続してから、「開始」を押してください</div>
+<button id="go">開始</button>
+<p id="info"></p>
+<script>
+// This page only relays the EARBUDS' microphone (reached through this phone) to the PC over USB.
+const VERSION = "split1", TAB = Math.random().toString(36).slice(2, 8);
+const $ = id => document.getElementById(id);
+const post = (path, body) => fetch(path, { method: "POST", body });
+const isBt = l => /bluetooth|headset|ヘッドセット|buds|hands-?free/i.test(l);
+let ctx, opened = false, seq = 0, queue = Promise.resolve();
+
+async function openMic() {
+  opened = true;
+  const want = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
+  let stream = await navigator.mediaDevices.getUserMedia({ audio: want });
+  const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+  if (!isBt(stream.getAudioTracks()[0].label)) {
+    const bt = all.find(d => isBt(d.label));
+    if (bt) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { ...want, deviceId: { exact: bt.deviceId } } });
+    }
+  }
+  const track = stream.getAudioTracks()[0];
+  const node = new AudioWorkletNode(ctx, "mic16k", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+  ctx.createMediaStreamSource(stream).connect(node);
+  node.port.onmessage = ev => { const n = seq++; queue = queue.then(() => post(`/mic?tab=${TAB}&seq=${n}`, ev.data.buffer)).catch(() => {}); };
+  await post("/micinfo", JSON.stringify({ tab: TAB, label: track.label, bluetooth: isBt(track.label), settings: track.getSettings(), inputs: all.map(d => d.label) }));
+}
+
+async function start() {
+  $("go").style.display = "none";
+  try { await navigator.wakeLock.request("screen"); } catch (e) {}
+  ctx = new AudioContext();
+  await ctx.audioWorklet.addModule("/split_worklet.js");
+  try {                                   // ask for the permission now, then let go of the microphone again
+    (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop());
+  } catch (e) { $("text").textContent = "マイクが使えません: " + e.message; return; }
+  await post("/start", JSON.stringify({ v: VERSION, tab: TAB, sr: ctx.sampleRate }));
+  setInterval(async () => {
+    try {
+      const s = await (await post("/poll", JSON.stringify({ v: VERSION, tab: TAB }))).json();
+      $("text").textContent = s.text;
+      if (s.open && !opened) openMic().catch(e => post("/micinfo", JSON.stringify({ tab: TAB, error: String(e) })));
+    } catch (e) { $("info").textContent = "PCとの通信が切れました"; }
+  }, 200);
+}
+$("go").onclick = start;
+</script>
+</body>
+</html>

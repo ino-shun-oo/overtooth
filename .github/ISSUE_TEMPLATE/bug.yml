@@ -1,0 +1,25 @@
+name: Tool issue
+description: Report a problem with an Overtooth tool or its documentation.
+body:
+  - type: markdown
+    attributes:
+      value: "Report vulnerabilities or possible data exposure privately using SECURITY.md."
+  - type: input
+    id: revision
+    attributes:
+      label: Tool and commit
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Environment and steps
+      description: "Provide software versions and device models. Keep device identifiers and raw logs private."
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
