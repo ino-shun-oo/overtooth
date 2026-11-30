@@ -6,6 +6,17 @@
 
 Overtooth is an open research project that investigates the limits of Bluetooth audio and explores new wireless audio architectures. The initial question is whether a Bluetooth Classic headset can play uninterrupted A2DP stereo while its own microphone sends audio over a hands-free voice link.
 
+## Overtooth Duplex · 30 November 2026
+
+| Status | Result |
+| --- | --- |
+| Implemented | The Raspberry Pi 4 prototype uses BlueZ and a private PipeWire session for A2DP playback. The independent C270 ALSA capture path encodes Opus and serves Overtooth Duplex over RFCOMM. A source-selection fix and diagnostic tool are ready for deployment. |
+| Verified on hardware | The Pi built the endpoint natively in P4.1. Android music played through the Pi’s wired speakers in an initial P4.2 trial. A later trial was silent and the media service waited for a route. |
+| Verified on Windows and in simulation | The 15 Linux-backend Python tests passed on Windows. Earlier independent host and virtual Bluetooth checks exercised 10, 20 and 40 ms Opus, and separate SBC and AAC-LC sessions. |
+| Pending on the Pi | Collect the pre-fix BlueZ and PipeWire state, verify the fix, and confirm independent left and right playback. P4.3 and later phases remain on hold. |
+
+See the [Phase 4 evidence and diagnostics](research/earbud-audio/linux/PHASE4.md), [handoff](HANDOFF.md), and [changelog](CHANGELOG.md).
+
 ## Findings · 29 November 2026
 
 | Evidence | Result |

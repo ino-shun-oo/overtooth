@@ -48,6 +48,11 @@ btsnoop*
 *.mobileprovision
 
 # Local development.
+research/earbud-audio/lyrat/build/
+research/earbud-audio/lyrat/managed_components/
+research/earbud-audio/lyrat/sdkconfig
+research/earbud-audio/lyrat/sdkconfig.old
+research/earbud-audio/linux/build/
 __pycache__/
 *.py[cod]
 .venv/
