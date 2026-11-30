@@ -47,6 +47,15 @@ btsnoop*
 *.pfx
 *.mobileprovision
 
+# Android host build and signing output.
+research/duplex-arch/android/build/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.a
+*.so
+
 # Local development.
 __pycache__/
 *.py[cod]

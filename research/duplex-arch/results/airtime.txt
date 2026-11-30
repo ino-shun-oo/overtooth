@@ -1,0 +1,31 @@
+Music alone (A2DP, SBC 328 kbit/s, 2-DH5)
+  5 frames per packet, 612 bytes, 68.9 packets/s  ->   25.8% of all slots; the earbud answers 69 times/s
+
+Microphone as a voice link next to it (what HFP does)
+  HV3 (SCO, CVSD)          reserves  33.3% to  33.3%   music + voice:  59.2% to  59.2%
+  2-EV3 S4 (eSCO, CVSD)    reserves  16.7% to  50.0%   music + voice:  42.5% to  75.8%
+  2-EV3 T2 (eSCO, mSBC)    reserves  16.7% to  50.0%   music + voice:  42.5% to  75.8%
+
+Microphone as OTD packets on the same link (Opus, one frame per packet)
+  frame  bitrate  transport  baseband packet     packets/s   extra slots best .. worst    music + mic worst
+   10 ms  16 kbit  l2cap       32 B in 2-DH1       100        3.9% ..  12.5%           38.3%
+   10 ms  16 kbit  rfcomm      39 B in 2-DH1       100        3.9% ..  12.5%           38.3%
+   10 ms  24 kbit  l2cap       42 B in 2-DH1       100        3.9% ..  12.5%           38.3%
+   10 ms  24 kbit  rfcomm      49 B in 2-DH1       100        3.9% ..  12.5%           38.3%
+   10 ms  32 kbit  l2cap       52 B in 2-DH1       100        3.9% ..  12.5%           38.3%
+   10 ms  32 kbit  rfcomm      59 B in 3-DH1       100        3.9% ..  12.5%           38.3%
+   20 ms  16 kbit  l2cap       52 B in 2-DH1        50        0.0% ..   6.2%           32.1%
+   20 ms  16 kbit  rfcomm      59 B in 3-DH1        50        0.0% ..   6.2%           32.1%
+   20 ms  24 kbit  l2cap       72 B in 3-DH1        50        0.0% ..   6.2%           32.1%
+   20 ms  24 kbit  rfcomm      79 B in 3-DH1        50        0.0% ..   6.2%           32.1%
+   20 ms  32 kbit  l2cap       92 B in DH3          50        6.2% ..  12.5%           38.3%
+   20 ms  32 kbit  rfcomm      99 B in DH3          50        6.2% ..  12.5%           38.3%
+
+With 10% of packets needing a resend (uplink only, 20 ms, 24 kbit, L2CAP)
+  55.6 packets/s, extra slots   0.0% ..   6.9%
+
+Designed microphone delay, worst case, milliseconds
+  10 ms frames, buffer 2: 10 + 6.5 + 14.5 + 20 = 51.0   (rides on music acknowledgements)
+  20 ms frames, buffer 2: 20 + 6.5 + 14.5 + 40 = 81.0   (rides on music acknowledgements)
+  20 ms frames, buffer 2: 20 + 6.5 + 25.0 + 40 = 91.5   (music paused, default poll interval)
+  10 ms frames, buffer 2: 10 + 6.5 + 2.5 + 20 = 39.0   (phone polls as soon as it can)

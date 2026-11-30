@@ -11,8 +11,14 @@ BLOCKED_FILES = {
     "target.txt", "authkey.txt", "keys.json", "link_keys.json", "frames.json",
     "mic.json", "teeth.json",
 }
-TEXT_EXTENSIONS = {".md", ".py", ".html", ".js", ".yml", ".yaml", ".txt"}
-TEXT_FILES = {".gitattributes", ".gitignore", "LICENSE"}
+TEXT_EXTENSIONS = {".c", ".h", ".java", ".md", ".py", ".html", ".js", ".yml", ".yaml", ".txt", ".toml"}
+TEXT_FILES = {
+    ".gitattributes", ".gitignore", "LICENSE", "platformio.ini",
+    "sdkconfig.defaults", "dependencies.lock", "Kconfig.projbuild", "Makefile",
+    # Historical Git tree entries contain basenames. Keep this list specific to reviewed file names.
+    "AndroidManifest.xml", "phase4-phone-runs.json", "plc-eval-synthetic.json",
+    "sim-matrix-10ms.json", "sim-matrix-20ms.json", "sim-playout-1h.json",
+}
 PATTERNS = {
     "device address": r"(?i)(?<![0-9a-f])(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}(?![0-9a-f])",
     "compact Bluetooth address": (
@@ -72,7 +78,8 @@ def scan_entry(mode, raw_path, location, issues):
     if mode not in {b"040000", b"100644", b"100755"}:
         issues.append((location, "symlink, submodule, or unsupported file mode"))
     if mode != b"040000" and (
-        path.suffix not in TEXT_EXTENSIONS and path.name not in {p.lower() for p in TEXT_FILES}
+        path.suffix not in TEXT_EXTENSIONS
+        and path.name not in {p.lower() for p in TEXT_FILES}
     ):
         issues.append((location, "file type requiring review"))
 

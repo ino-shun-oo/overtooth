@@ -6,6 +6,17 @@
 
 Overtooth is an open research project that investigates the limits of Bluetooth audio and explores new wireless audio architectures. The initial question is whether a Bluetooth Classic headset can play uninterrupted A2DP stereo while its own microphone sends audio over a hands-free voice link.
 
+## Overtooth Duplex host · 30 November 2026
+
+| Status | Result |
+| --- | --- |
+| Implemented | The Android measurement app receives Opus over RFCOMM and includes adaptive buffering, clock-drift correction, and packet-loss concealment. A Windows host prototype and a TCP test endpoint are included. |
+| Verified on hardware | The previous Android app received microphone-channel data while a PC-based peer received AAC over A2DP. The newer player was measured over real Bluetooth against the PC peer, with music paused. These trials used generated or recorded input. |
+| Verified in software | The desktop host ran against the TCP endpoint. Host and embedded protocol checks passed for the mandatory 10, 20 and 40 ms Opus modes. |
+| Pending | Playback recovery and independent left/right output on the Raspberry Pi, Pi microphone integration, concurrent music with the newer player, and a one-hour hardware run are pending. |
+
+[Host source and results](research/duplex-arch/README.md) · [Handoff](HANDOFF.md) · [Changelog](CHANGELOG.md)
+
 ## Findings · 29 November 2026
 
 | Evidence | Result |

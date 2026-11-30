@@ -1,0 +1,48 @@
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 1  stall 0.00x  0ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  3.20% dropped   0 latency p50  16.9 p95  16.9 ms  r=0.932 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 2  stall 0.00x  0ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  0.00% dropped   0 latency p50  45.5 p95  45.5 ms  r=0.976 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 4  stall 0.00x  0ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  0.00% dropped   0 latency p50  59.2 p95  59.2 ms  r=0.976 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 8  stall 0.00x  0ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  0.00% dropped   0 latency p50 105.3 p95 105.3 ms  r=0.976 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 1  stall 0.01x 40ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  3.00% dropped   0 latency p50  24.7 p95  24.7 ms  r=0.936 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 2  stall 0.01x 40ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  1.80% dropped   1 latency p50  44.5 p95  44.5 ms  r=0.946 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 4  stall 0.01x 40ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  0.20% dropped   1 latency p50  70.5 p95  70.5 ms  r=0.966 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 8  stall 0.01x 40ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  0.00% dropped   0 latency p50  90.6 p95  90.6 ms  r=0.976 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 1  stall 0.01x120ms | music  169 pkts sep 81/75 dB | mic played  498 concealed  9.84% dropped  31 latency p50  26.0 p95  26.0 ms  r=0.820 | FAIL
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 2  stall 0.01x120ms | music  169 pkts sep 81/75 dB | mic played  495 concealed  7.68% dropped  31 latency p50  45.1 p95  45.1 ms  r=0.817 | FAIL
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 4  stall 0.01x120ms | music  169 pkts sep 81/75 dB | mic played  496 concealed  6.45% dropped  32 latency p50  59.2 p95  59.2 ms  r=0.882 | FAIL
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+l2cap  depth 8  stall 0.01x120ms | music  169 pkts sep 81/75 dB | mic played  494 concealed  6.07% dropped  31 latency p50 105.3 p95 105.3 ms  r=0.885 | FAIL
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 1  stall 0.00x  0ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  0.00% dropped   0 latency p50  26.7 p95  26.7 ms  r=0.976 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 2  stall 0.00x  0ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  0.00% dropped   0 latency p50  42.4 p95  42.4 ms  r=0.976 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 4  stall 0.00x  0ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  0.00% dropped   0 latency p50  59.3 p95  59.3 ms  r=0.976 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 8  stall 0.00x  0ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  0.00% dropped   0 latency p50 104.6 p95 104.6 ms  r=0.976 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 1  stall 0.01x 40ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  3.20% dropped   0 latency p50  27.4 p95  27.4 ms  r=0.936 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 2  stall 0.01x 40ms | music  169 pkts sep 81/75 dB | mic played  500 concealed  1.60% dropped   0 latency p50  42.4 p95  42.4 ms  r=0.944 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 4  stall 0.01x 40ms | music  169 pkts sep 81/75 dB | mic played  501 concealed  0.40% dropped   1 latency p50  59.0 p95  59.0 ms  r=0.966 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 8  stall 0.01x 40ms | music  169 pkts sep 81/75 dB | mic played  501 concealed  0.20% dropped   1 latency p50 103.0 p95 103.0 ms  r=0.976 | PASS
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 1  stall 0.01x120ms | music  169 pkts sep 81/75 dB | mic played  497 concealed  9.26% dropped  31 latency p50  27.1 p95  27.1 ms  r=0.836 | FAIL
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 2  stall 0.01x120ms | music  169 pkts sep 81/75 dB | mic played  496 concealed  7.86% dropped  32 latency p50  43.0 p95  43.0 ms  r=0.852 | FAIL
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 4  stall 0.01x120ms | music  169 pkts sep 81/75 dB | mic played  494 concealed  6.28% dropped  30 latency p50  59.3 p95  59.3 ms  r=0.880 | FAIL
+[36mSBC format: SBC(sf=44100,cm=2,am=0,br=330744,sc=128,bp=54,size=120)[0m
+rfcomm depth 8  stall 0.01x120ms | music  169 pkts sep 81/75 dB | mic played  493 concealed  5.88% dropped  30 latency p50 100.2 p95 100.2 ms  r=0.885 | FAIL
