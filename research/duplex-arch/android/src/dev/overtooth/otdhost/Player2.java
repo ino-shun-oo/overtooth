@@ -28,7 +28,10 @@ class Player2 extends Main.Player {
     final boolean plcEnabled, resample;
     long decoder;
 
-    final double[] recentX = new double[1024];
+    final double[] recentX = new double[4096];
+    int window = 1024;            // packets the hold looks back over: 10 s worth, whatever the frame length
+    final int[] runHistogram = new int[5];   // concealment runs ended: up to 10, 20, 40, 60 ms, longer
+    java.io.FileOutputStream pcmDump;        // what is handed to the output, after concealment and resampling
     int recentCount;
     long lastExt = -1, playExt;
     double ratio = 1.0, trim, dueNs;
@@ -49,6 +52,14 @@ class Player2 extends Main.Player {
         this.lookaheadMs = lookaheadMs;
         this.plcEnabled = plcEnabled;
         this.resample = resample;
+        this.window = Math.min(recentX.length, Math.max(256, 10000 / frameMs));
+    }
+
+    void runEnded() {
+        if (missingRun == 0) return;
+        int ms = missingRun * frameMs;
+        runHistogram[ms <= 10 ? 0 : ms <= 20 ? 1 : ms <= 40 ? 2 : ms <= 60 ? 3 : 4]++;
+        missingRun = 0;
     }
 
     @Override
@@ -63,7 +74,7 @@ class Player2 extends Main.Player {
             firstSeq = seq;
         }
         if (ext > lastExt) lastExt = ext;
-        recentX[recentCount++ & 1023] = arrivalNs / 1e6 - (double) ext * frameMs;
+        recentX[recentCount++ % window] = arrivalNs / 1e6 - (double) ext * frameMs;
         if (ext < playExt) {                                 // its turn has passed; it was concealed or rebuilt already
             lateDropped++;
             return;
@@ -93,13 +104,13 @@ class Player2 extends Main.Player {
         if (frame != null) {
             Native.decode(decoder, frame, frame.length, pcm, perFrame, 0);
             played++;
-            missingRun = 0;
+            runEnded();
         } else {
             byte[] next = frames.get((seq + 1) & 0xFFFF);
             if (next != null && Native.hasFec(next, next.length) == 1) {
                 Native.decode(decoder, next, next.length, pcm, perFrame, 2);
                 fecFrames++;
-                missingRun = 0;
+                runEnded();
             } else if (plcEnabled && missingRun * frameMs < 60) {
                 Native.decode(decoder, null, 0, pcm, perFrame, 1);
                 plcFrames++;
@@ -121,10 +132,7 @@ class Player2 extends Main.Player {
         if (decoder == 0) throw new IllegalStateException("libopus decoder did not open");
         int perFrame = outRate / 1000 * frameMs;
         AudioManager manager = (AudioManager) main.getSystemService(android.content.Context.AUDIO_SERVICE);
-        AudioDeviceInfo speaker = null;
-        for (AudioDeviceInfo d : manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
-            if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) speaker = d;
-        }
+        AudioDeviceInfo speaker = Main.builtInSpeaker(manager);
         int wantFrames = perFrame + outRate / 1000 * queueMs;
         Main.Output track = aaudio && Native.AVAILABLE
                 ? main.new AAudioOutput(outRate, usage, wantFrames, speaker)
@@ -151,7 +159,7 @@ class Player2 extends Main.Player {
             double playoutP = dueNs / 1e6 - (double) playExt * frameMs;      // frame q is taken at playoutP + q * frame
             if (now >= windowEnd && recentCount >= 100) {
                 windowEnd = now + 500000000L;
-                int have = Math.min(recentCount, recentX.length);
+                int have = Math.min(recentCount, window);
                 double[] sorted = Arrays.copyOf(recentX, have);
                 Arrays.sort(sorted);
                 double slow = sorted[Math.min(have - 1, (int) ((long) have * pctPermille / 1000))];
@@ -162,9 +170,10 @@ class Player2 extends Main.Player {
                 double error = playoutP - (slow + safetyMs);     // positive: holding more than needed
                 holdNowMs = playoutP - fast;
                 targetMs = slow + safetyMs - fast;
-                if (error < -frameMs * 0.75) {                   // frames are missing their turn: hold more, now
-                    pendingInsert += (int) Math.min(8, Math.ceil(-error / frameMs));
-                } else if (error > 2.5 * frameMs + 10 || (now - began < 6000000000L && error > 1.5 * frameMs)) {
+                // Thresholds are in milliseconds, not frames: a 5 ms stream must not react to errors half as large.
+                if (error < -7.5) {                              // frames are missing their turn: hold more, now
+                    pendingInsert += (int) Math.min(40 / frameMs, Math.ceil(-error / frameMs));
+                } else if (error > 35 || (now - began < 6000000000L && error > 15)) {
                     // far more than needed (or still settling after the start): give a whole frame back
                     frames.remove((int) (playExt & 0xFFFF));
                     playExt++;
@@ -175,9 +184,9 @@ class Player2 extends Main.Player {
                     trim += 0.02 * Math.max(-1.0, Math.min(1.0, error)) * 1e-4;
                     trim = Math.max(-0.002, Math.min(0.002, trim));
                     ratio = 1.0 + trim + Math.max(-0.003, Math.min(0.003, error * 0.0003));
-                } else if (error < -frameMs / 2.0) {             // comparison mode: whole frames only
-                    pendingInsert += (int) Math.min(8, Math.round(-error / frameMs));
-                } else if (error > frameMs * 1.5) {
+                } else if (error < -5) {                         // comparison mode: whole frames only
+                    pendingInsert += (int) Math.min(40 / frameMs, Math.round(-error / frameMs));
+                } else if (error > 15) {
                     frames.remove((int) (playExt & 0xFFFF));
                     playExt++;
                     playSeq = (int) (playExt & 0xFFFF);
@@ -221,6 +230,11 @@ class Player2 extends Main.Player {
                 if (trimTimes.size() < 5000) trimTimes.add((now - began) / 1e9);                                       // the output queue is too long: this block is not added
             } else {
                 short[] out = count == block.length ? block : Arrays.copyOf(block, count);
+                if (pcmDump != null) {
+                    java.nio.ByteBuffer bytes = java.nio.ByteBuffer.allocate(count * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+                    bytes.asShortBuffer().put(out, 0, count);
+                    pcmDump.write(bytes.array());
+                }
                 wrote(source, count, track.write(out));
             }
             dueNs += frameNs / ratio;
@@ -235,10 +249,12 @@ class Player2 extends Main.Player {
             }
         }
         route = speaker == null ? "default" : speaker.getProductName() + " (type " + speaker.getType() + ")";
-        track.close();
+        underruns = track.underruns();
+        finishOutput(track);
         outputText = track.describe + "; libopus in the app";
         Native.decoderClose(decoder);
-        underruns = track.underruns();
+        runEnded();
+        if (pcmDump != null) pcmDump.close();
         concealed = silenceFrames;
         skipped = lateSlots;
     }

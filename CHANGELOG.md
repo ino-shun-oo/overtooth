@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 · Android speaker diagnostics
+
+- Added a short speaker test through the host's 48 kHz mono media AudioTrack and measured the actual route, media volume and mute, write counts and playback head while the track is playing.
+- The diagnostic APK was built locally and checked against the signing certificate of the prior local APK. The on-device test routed to the built-in speaker and the playback head consumed all 36,000 frames. The phone's media volume was zero. Audible playback after adjustment is pending.
+
 ## 2026-11-30 · Duplex host research
 
 - **Implemented.** Archived the Android RFCOMM measurement app, the libopus player with adaptive queue and clock correction, the Windows host and TCP endpoint prototypes, and the draft-1 wire specification.

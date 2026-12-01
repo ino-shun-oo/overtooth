@@ -22,6 +22,10 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -65,18 +69,28 @@ public class Main extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(32, 48, 32, 32);
+        TextView title = new TextView(this);
+        title.setText("OTD Host Diagnostics");
+        title.setTextSize(20);
         Button go = new Button(this);
         go.setText("Measure the OTD microphone link");
+        Button tone = new Button(this);
+        tone.setText("Test Android speaker");
         log = new TextView(this);
         log.setTextSize(13);
         ScrollView scroll = new ScrollView(this);
         scroll.addView(log);
+        root.addView(title);
+        root.addView(tone);
         root.addView(go);
         root.addView(scroll);
         setContentView(root);
 
         go.setOnClickListener(v -> start());
-        if (Build.VERSION.SDK_INT >= 31
+        tone.setOnClickListener(v -> startSpeakerTest());
+        if (getIntent().getBooleanExtra("speaker_test", false)) {
+            startSpeakerTest();
+        } else if (Build.VERSION.SDK_INT >= 31
                 && checkSelfPermission("android.permission.BLUETOOTH_CONNECT") != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{"android.permission.BLUETOOTH_CONNECT"}, 1);
         } else if (getIntent().getBooleanExtra("auto", false)) {
@@ -102,6 +116,50 @@ public class Main extends Activity {
                 say("FAILED: " + android.util.Log.getStackTraceString(error));
             }
             running = false;
+        }).start();
+    }
+
+    static AudioDeviceInfo builtInSpeaker(AudioManager manager) {
+        AudioDeviceInfo speaker = null;
+        for (AudioDeviceInfo device : manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+            if (device.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) speaker = device;
+        }
+        return speaker;
+    }
+
+    void startSpeakerTest() {
+        if (running) return;
+        running = true;
+        new Thread(() -> {
+            final int sampleRate = 48000;
+            try {
+                AudioManager manager = (AudioManager) getSystemService(AUDIO_SERVICE);
+                TrackOutput output = new TrackOutput(sampleRate, AudioAttributes.USAGE_MEDIA,
+                        sampleRate * 20 / 1000, sampleRate * 10 / 1000, builtInSpeaker(manager));
+                try {
+                    short[] tone = new short[sampleRate * 3 / 4];
+                    for (int i = 0; i < tone.length; i++) {
+                        double fade = Math.min(1.0, Math.min(i, tone.length - 1 - i) / 960.0);
+                        tone[i] = (short) Math.round(8192 * fade * Math.sin(2 * Math.PI * 880 * i / sampleRate));
+                    }
+                    long deadline = SystemClock.elapsedRealtime() + 2500;
+                    int offset = 0;
+                    while (offset < tone.length && SystemClock.elapsedRealtime() < deadline) {
+                        int taken = output.write(tone, offset, tone.length - offset);
+                        if (taken < 0) break;
+                        offset += taken;
+                        if (offset < tone.length) Thread.sleep(5);
+                    }
+                    while (output.head() < offset && SystemClock.elapsedRealtime() < deadline) Thread.sleep(5);
+                    say("speaker test: " + output.diagnostics());
+                } finally {
+                    output.close();
+                }
+            } catch (Exception error) {
+                say("speaker test failed: " + error.getClass().getSimpleName());
+            } finally {
+                running = false;
+            }
         }).start();
     }
 
@@ -147,13 +205,22 @@ public class Main extends Activity {
         abstract boolean stamp(long[] positionAndNanos); // a position and the monotonic time it reached the output
         abstract void close();
         int underruns() { return 0; }                    // times the device ran out of sound, if it can tell
+        JSONObject diagnostics() throws JSONException { return null; }
     }
 
     class TrackOutput extends Output {
         final AudioTrack track;
         final AudioTimestamp ts = new AudioTimestamp();
+        final AudioManager manager;
+        final Integer preferredType;
+        final Boolean preferredAccepted;
+        final JSONArray routedTypes = new JSONArray();
+        long framesOffered, framesWritten, lastRouteCheckNs;
+        int zeroWrites, writeErrors, lastWriteError;
+        Integer lastRouteType;
 
         TrackOutput(int rate, int usage, int bufferFrames, int startFrames, AudioDeviceInfo speaker) {
+            manager = (AudioManager) getSystemService(AUDIO_SERVICE);
             int min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
             track = new AudioTrack.Builder()
                     .setAudioAttributes(new AudioAttributes.Builder().setUsage(usage)
@@ -163,7 +230,8 @@ public class Main extends Activity {
                     .setBufferSizeInBytes(Math.max(min, rate / 1000 * 2 * 120))
                     .setTransferMode(AudioTrack.MODE_STREAM)
                     .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY).build();
-            if (speaker != null) track.setPreferredDevice(speaker);
+            preferredType = speaker == null ? null : speaker.getType();
+            preferredAccepted = speaker == null ? null : track.setPreferredDevice(speaker);
             // By default a streaming track waits until its whole buffer is full before it makes a sound, and then stays
             // that full: every millisecond of buffer is a millisecond of delay. Start early, keep it short.
             track.setBufferSizeInFrames(bufferFrames);
@@ -174,7 +242,53 @@ public class Main extends Activity {
         }
 
         int write(short[] samples) {
-            return track.write(samples, 0, samples.length, AudioTrack.WRITE_NON_BLOCKING);
+            return write(samples, 0, samples.length);
+        }
+
+        int write(short[] samples, int start, int count) {
+            int taken = track.write(samples, start, count, AudioTrack.WRITE_NON_BLOCKING);
+            framesOffered += count;
+            if (taken > 0) {
+                framesWritten += taken;
+            } else if (taken == 0) {
+                zeroWrites++;
+            } else {
+                writeErrors++;
+                lastWriteError = taken;
+            }
+            return taken;
+        }
+
+        private Integer observeRoute() {
+            AudioDeviceInfo device = track.getRoutedDevice();
+            Integer type = device == null ? null : device.getType();
+            if (!java.util.Objects.equals(type, lastRouteType)) {
+                routedTypes.put(type == null ? JSONObject.NULL : type);
+                lastRouteType = type;
+            }
+            return type;
+        }
+
+        JSONObject diagnostics() throws JSONException {
+            Integer routed = observeRoute();
+            return new JSONObject()
+                    .put("audio_session_id", track.getAudioSessionId())
+                    .put("requested_device_type", preferredType == null ? JSONObject.NULL : preferredType)
+                    .put("request_accepted", preferredAccepted == null ? JSONObject.NULL : preferredAccepted)
+                    .put("routed_device_type", routed == null ? JSONObject.NULL : routed)
+                    .put("routed_device_types_seen", routedTypes)
+                    .put("media_volume", manager.getStreamVolume(AudioManager.STREAM_MUSIC))
+                    .put("media_volume_max", manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
+                    .put("media_muted", manager.isStreamMute(AudioManager.STREAM_MUSIC))
+                    .put("audio_mode", manager.getMode())
+                    .put("track_state", track.getState())
+                    .put("play_state", track.getPlayState())
+                    .put("frames_offered", framesOffered)
+                    .put("frames_written", framesWritten)
+                    .put("playback_head_frames", head())
+                    .put("zero_writes", zeroWrites)
+                    .put("write_errors", writeErrors)
+                    .put("last_write_error", writeErrors == 0 ? JSONObject.NULL : lastWriteError);
         }
 
         long head() {
@@ -186,6 +300,11 @@ public class Main extends Activity {
         }
 
         boolean stamp(long[] out) {
+            long now = SystemClock.elapsedRealtimeNanos();
+            if (now - lastRouteCheckNs >= 1000000000L) {
+                lastRouteCheckNs = now;
+                observeRoute();
+            }
             if (!track.getTimestamp(ts)) return false;
             out[0] = ts.framePosition;
             out[1] = ts.nanoTime;
@@ -246,6 +365,7 @@ public class Main extends Activity {
         long writtenFrames;
         int outRate = 48000;
         String route = "?", outputText = "";
+        JSONObject audioOutput;
         boolean aaudio;
         final int cap;
         final long[] tsFramePos, tsNano;
@@ -303,6 +423,17 @@ public class Main extends Activity {
             overflowFrames += offered - Math.max(taken, 0);
         }
 
+        void finishOutput(Output output) {
+            try {
+                audioOutput = output.diagnostics();
+                if (audioOutput != null) say("audio output: " + audioOutput);
+            } catch (Exception error) {
+                say("audio output diagnostics failed: " + error.getClass().getSimpleName());
+            } finally {
+                output.close();
+            }
+        }
+
         /** Which source sample (earbud clock) sits at this position of the output stream. */
         double sourceAt(long framePos) {
             int lo = 0, hi = blocks - 1;
@@ -340,10 +471,7 @@ public class Main extends Activity {
             int perFrame = outRate / 1000 * frameMs;
             // The music is going out over Bluetooth to the same device. Send this to the phone's own loudspeaker instead.
             AudioManager manager = (AudioManager) getSystemService(AUDIO_SERVICE);
-            AudioDeviceInfo speaker = null;
-            for (AudioDeviceInfo d : manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
-                if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) speaker = d;
-            }
+            AudioDeviceInfo speaker = builtInSpeaker(manager);
             int wantFrames = perFrame + outRate / 1000 * queueMs;
             Output track = aaudio && Native.AVAILABLE
                     ? new AAudioOutput(outRate, usage, wantFrames, getIntent().getBooleanExtra("aadev", true) ? speaker : null)
@@ -444,7 +572,7 @@ public class Main extends Activity {
                 }
             }
             route = speaker == null ? "default" : speaker.getProductName() + " (type " + speaker.getType() + ")";
-            track.close();
+            finishOutput(track);
             outputText = track.describe;
             codec.stop();
             codec.release();
@@ -496,6 +624,11 @@ public class Main extends Activity {
         long lostAt = 0;
         ArrayList<Double> ages = new ArrayList<>(), rtts = new ArrayList<>();
         String route = "?";
+        // Battery: charge counter and current, once a second. Meaningful only with USB unplugged (see "plugged").
+        final android.os.BatteryManager battery = (android.os.BatteryManager) getSystemService(BATTERY_SERVICE);
+        org.json.JSONArray batteryTrace = new org.json.JSONArray();
+        long nextBattery = 0;
+        final boolean dumpPcm = getIntent().getBooleanExtra("pcm", false);
 
         while (SystemClock.elapsedRealtimeNanos() < end) {
             BluetoothSocket socket = null;
@@ -529,6 +662,9 @@ public class Main extends Activity {
                                     getIntent().getBooleanExtra("resample", true))
                             : new Player(frameMs, holdMs, rate, gain, usage, queueMs, adaptive, left, pct);
                     player.aaudio = getIntent().getBooleanExtra("aaudio", false);
+                    if (dumpPcm && player instanceof Player2) {
+                        ((Player2) player).pcmDump = new FileOutputStream(new File(dir, "otd-" + stamp + "-s" + sessions + ".pcm"));
+                    }
                     if (player instanceof Player2) {
                         ((Player2) player).capMs = getIntent().getIntExtra("cap", 60);
                         ((Player2) player).queueTargetMs = getIntent().getIntExtra("qtarget", 4);
@@ -540,6 +676,15 @@ public class Main extends Activity {
                 long nextPing = SystemClock.elapsedRealtimeNanos() + 300000000L, nextReport = SystemClock.elapsedRealtimeNanos() + 10000000000L;
                 while (SystemClock.elapsedRealtimeNanos() < end && n < max - 1) {
                     long now = SystemClock.elapsedRealtimeNanos();
+                    if (now >= nextBattery && batteryTrace.length() < 20000) {
+                        nextBattery = now + 1000000000L;
+                        android.content.Intent sticky = registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+                        batteryTrace.put(new org.json.JSONArray().put(Math.round((now - begin) / 1e8) / 10.0)
+                                .put(battery.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER))
+                                .put(battery.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CURRENT_NOW))
+                                .put(sticky == null ? -1 : sticky.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, -1))
+                                .put(sticky == null ? -1 : sticky.getIntExtra(android.os.BatteryManager.EXTRA_VOLTAGE, -1)));
+                    }
                     if (now >= nextPing && pings < pingSent.length) {
                         pingSent[pings] = now;
                         out.write(packet(PING, "{\"id\":" + pings + "}"));
@@ -640,8 +785,11 @@ public class Main extends Activity {
                             .put("fec", player instanceof Player2 ? ((Player2) player).fecFrames : 0)
                             .put("late_slots", player instanceof Player2 ? ((Player2) player).lateSlots : 0)
                             .put("underruns", player instanceof Player2 ? ((Player2) player).underruns : -1)
+                            .put("out_rate", player.outRate)
+                            .put("concealment_runs_10_20_40_60_more", player instanceof Player2 ? new org.json.JSONArray(((Player2) player).runHistogram) : new org.json.JSONArray())
                             .put("trim_times_s", player instanceof Player2 ? new org.json.JSONArray(((Player2) player).trimTimes) : new org.json.JSONArray())
-                            .put("output", player.outputText));
+                            .put("output", player.outputText)
+                            .put("audio_output", player.audioOutput));
                 }
                 for (int k = 0; k < pongs; k++) allPings.put(new org.json.JSONArray().put(pingRtt[k]).put(pingMid[k]).put(pingPos[k]));
                 if (socket != null) try { socket.close(); } catch (IOException ignored) { }
@@ -684,6 +832,7 @@ public class Main extends Activity {
         result.put("link_losses", drops);
         result.put("packets", received);
         result.put("detail", detail);
+        result.put("battery_s_uAh_uA_plugged_mV", batteryTrace);
         result.put("engine", engine);
         result.put("missing_by_sequence", detail ? missing : missingLive);
         result.put("out_of_order", late);

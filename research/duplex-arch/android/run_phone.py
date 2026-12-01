@@ -49,14 +49,14 @@ def headline(r: dict) -> str:
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for spec in sys.argv[1:]:
-        o = {"codec": "0", "seconds": "20", "gain": "0.2", "play": "true", "adaptive": "true", "queue": "10", "usage": "1", "pct": "995", "aaudio": "false", "aadev": "true", "engine": "2", "plc": "true", "detail": "true", "name": "Overtooth", "resample": "true", "cap": "60", "qtarget": "4"}
+        o = {"codec": "0", "seconds": "20", "gain": "0.2", "play": "true", "adaptive": "true", "queue": "10", "usage": "1", "pct": "995", "aaudio": "false", "aadev": "true", "engine": "2", "plc": "true", "detail": "true", "name": "Overtooth", "resample": "true", "cap": "60", "qtarget": "4", "pcm": "false"}
         o.update(kv.split("=") for kv in spec.split())
         before = set(adb("shell", "ls", REMOTE).split())
         adb("shell", "am", "force-stop", "dev.overtooth.otdhost")
         cmd = ["shell", "am", "start", "-n", "dev.overtooth.otdhost/.Main", "--ez", "auto", "true", "--ei", "seconds", o["seconds"],
                "--ei", "codec", o["codec"], "--ez", "play", o["play"], "--ez", "adaptive", o["adaptive"], "--ei", "usage", o["usage"],
                "--ef", "gain", o["gain"], "--ei", "queue", o["queue"], "--ei", "pct", o["pct"], "--ez", "aaudio", o["aaudio"], "--ez", "aadev", o["aadev"], "--ei", "engine", o["engine"],
-               "--ez", "plc", o["plc"], "--ez", "detail", o["detail"], "--es", "name", o["name"], "--ez", "resample", o["resample"], "--ei", "cap", o["cap"], "--ei", "qtarget", o["qtarget"]]
+               "--ez", "plc", o["plc"], "--ez", "detail", o["detail"], "--es", "name", o["name"], "--ez", "resample", o["resample"], "--ei", "cap", o["cap"], "--ei", "qtarget", o["qtarget"], "--ez", "pcm", o["pcm"]]
         if "hold" in o:
             cmd += ["--ei", "hold", o["hold"]]
         adb(*cmd)
@@ -65,7 +65,9 @@ def main():
         if not new:
             print(spec, "-> no result file (connection failed?)", flush=True)
             continue
-        for f in new + [new[0].replace(".json", ".bin")]:
+        stem = new[0].replace(".json", "")
+        pcm = [f for f in adb("shell", "ls", REMOTE).split() if f.startswith(stem) and f.endswith(".pcm")]
+        for f in new + [new[0].replace(".json", ".bin")] + pcm:
             adb("pull", f"{REMOTE}/{f}", str(OUT / f), timeout=180)
         r = json.loads((OUT / new[0]).read_text(encoding="utf-8"))
         print(f"{spec:40} | {new[0]} | {headline(r)}", flush=True)

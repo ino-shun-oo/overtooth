@@ -1,11 +1,14 @@
 # Overtooth Duplex host handoff
 
-Updated 30 November 2026. Work branch `research/duplex-host`.
+Updated 1 December 2026. Work branch `research/duplex-host`.
 
 1. Saved the Android and desktop host implementations, wire specification, and existing results from the host research workspace.
 2. The host can receive and decode Opus, and the Android measurement app can record timing and correct playback for clock drift. The required 10, 20 and 40 ms host modes have interoperability evidence.
-3. The Phase 4 real-radio measurements used a PC-based peer with music paused. Pi playback recovery, Pi microphone capture, concurrent music using the new player, and desktop Bluetooth output remain unverified.
-4. The next integration session begins with **P4.2 pre-fix diagnostics on the Raspberry Pi** in the embedded worktree. Keep P4.3 and later trials on hold.
+3. The earlier host-only real-radio measurements used a PC-based peer with music paused. Desktop Bluetooth output remains unverified.
+4. Pi P4.2 and P4.3 passed. The owner heard the live C270 voice from the Android built-in speaker in the final P4.3 trial. In the 60-second P4.4 retest, the Android host received 5,705 consecutive 10 ms Opus frames in one RFCOMM session, with 58 PONGs. During uplink, the Pi's output capture measured separate left and right channels, and the owner confirmed the separation on the wired speakers. The owner also confirmed intelligible speech in the decoded uplink. The initial P4.4 trial observed zero synchronous connection events, Classic SCO commands or SCO data. HCI counts from the 60-second trial are pending.
+5. P4.4 passed. In the separate 90-second HCI capture, the owner confirmed separate left and right speaker output through the end of the trial. The capture counted 6,119 ACL data events and zero synchronous connection events, Classic SCO commands or SCO data. The Android run logged an I/O error at 27.83 seconds and received its first audio 18.43 seconds later. The Pi logged one accepted session with 1,378 submitted frames and zero capture, encode or TX queue errors. The Android host received 1,375 consecutive frames. BlueZ reported `ENOTCONN` while handling disconnection near the failed first attempt and again near the trial end. The exact Android exception was unavailable and the cause of the first disconnect remains open.
+
+The diagnostic APK is held in the local Phase 4 build directory. Use `overtooth-android-playout-diagnostics-v2.apk`. It is labeled **OTD Host Diagnostics**, reports version `0.1.1-playout-diag`, matches the original signer, and accepts the `speaker_test` intent flag for direct testing when the button is unavailable. The original host research files and APK remain available to the owner. [Speaker diagnostic procedure](research/duplex-arch/README.md#android-speaker-diagnostics)
 
 ## Evidence and scope
 
