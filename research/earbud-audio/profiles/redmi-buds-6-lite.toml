@@ -1,0 +1,8 @@
+schema = 1
+id = "redmi-buds-6-lite"
+model = "M2349E1"
+soc = "BES2600IHC3"
+backend = "xiaomi-stock"
+revisions = []
+declared = ["a2dp.sink", "hfp.hf", "pcm.stereo", "hfp.uplink.8000"]
+update_path = "Xiaomi's stock OTA. Authorized custom programming and boot recovery are unverified."

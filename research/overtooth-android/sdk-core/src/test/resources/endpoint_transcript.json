@@ -1,0 +1,338 @@
+{
+ "note": "answers of the firmware team's endpoint core (exerciser, 'exchange' mode); one tick = 10 ms of capture",
+ "steps": [
+  {
+   "host": "hello",
+   "sent_hex": "0f0001000000000000007b2276223a307d",
+   "answer_hex": []
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "ce0001000000000000007b2276223a302c22636f64656373223a5b7b22636f646563223a226f707573222c2272617465223a31363030302c226672616d655f6d73223a32302c2262697472617465223a32343030307d2c7b22636f646563223a226f707573222c2272617465223a31363030302c226672616d655f6d73223a31302c2262697472617465223a32343030307d2c7b22636f646563223a226f707573222c2272617465223a31363030302c226672616d655f6d73223a34302c2262697472617465223a32343030307d5d7d"
+   ]
+  },
+  {
+   "host": "start",
+   "sent_hex": "430002000000000000007b22636f646563223a226f707573222c2272617465223a31363030302c226672616d655f6d73223a31302c2262697472617465223a32343030307d",
+   "answer_hex": []
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010010000000000004301822f3c3d97b3659b159948ff1a33937f160618bd39b9707e712ca32a"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000100a00000004301a7233880df4f36dbc28a74c8c07ebb4b9515d1dcd78803432fbcfa80"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "26001000020040010000409e2c68d4db994f689a369137f1cbfd69c475499f2bb9cf61f23bd4f61c"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000300e001000043019c3babba5234de6dcd93e59f379eee7215c9a3ae5b19b0c3282da481"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000400800200004341009cb3ebba5234de6dcd93e59d0003b84bab8e1d0f23480efe5ca692"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000500200300004341029f09b006a576c1c42818075d2655b5884667816137c0279e580000"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000600c003000043019cb3ebba5234de6dcd93ee813160411b389b85733ef0b6e9bbee76ec"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000700600400004341029c3babba5234de6dcd93e4e2c0e745528efdd35165c12048300000"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "26001000080000050000409dc15006a576c1c42817f66f0eba041cc9378d581214a96c9f6b3f94c0"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000900a00500004341009bc36bba5234de6dcd93e7d79801f7d0b27e6c079648eb5f2af4a2"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000a00400600004341009dc15006a576c1c428180ec9bf080190e591f4fc79d246ff201cb0"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000b00e00600004341049bb897c7db61e3153021b4debadb521a7c619bbb3e0ff800000000"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000c00800700004341019a4fd7d5dc74c1cedb3318145376f4835118699196ab650b9a9400"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000d002008000043019bc36bba5234de6dcd93e833764b625c34409ebfa3d359489b215814"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000e00c00800004341009dc15006a576c1c428180eca3492c3c2dcb43f2f28d432e1e66bc0"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010000f00600900004341019afe5ef7279137666093983972e6da111973d6c170ceba18c72000"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001000000a00004341039a4fd7d5dc74c1cedb331832dde4895de28539d16b77083d000000"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001100a00a0000409bc36bba5234de6dcd93e84049efde548fb69ee594ea5aea4525a023d0"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001200400b00004341019c30d79d4c84953d4c653cc48a1bfa03fefebbe8d771fb01356b00"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001300e00b00004341039a4fd7d5dc74c1cedb33187221e500aa7b44e561515ed091000000"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001400800c00004341029c3babba5234de6dcd93e48f3e9eeacbfb0414c4bbfae432e00000"
+   ]
+  },
+  {
+   "host": "ping",
+   "sent_hex": "100004000000000000007b226964223a337d",
+   "answer_hex": []
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "1b0005000000000000007b226964223a332c22706f73223a333336307d",
+    "260010001500200d00004341049b4057c7db61e3153021b484b9c8862f757c102d7cb52000000000"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001600c00d00004341069a4fd7d5dc74c1cedb33184e177f36a672290d7be7000000000000"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001700600e000043019a4fd7c7db61e3153021b4e47c073d7744ca73885a1ae75cbdb95dac"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001800000f00004341069a4fd7d5dc7501c617b1cf29477e64108d9a008b55000000000000"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001900a00f00004341019ca3ee95960a146e9ffe679e0426e0f27d497ebfb2ff463e84e300"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001a00401000004341019b4057c7db61e34ff56cc476cb2e3085a740d09130300179b6b800"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001b00e01000004341019a4fd7d5dc74c1f855bec0547a57558975ccd7b901bc36b0b7e000"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001c00801100004341009d2afb4dbbef82d559eb6cc9217eb1a9ee31afd0dca974a67c216f"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001d00201200004341019afa443283bd06f37b71ced7e58c818f774191fca10980a81db800"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001e00c01200004341009dc15006a579d0d0abe97471eee02963484101c80cddd7366067a0"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010001f006013000043019b4057c7db61e34ff56cc3fbdee723acb64633ce3806697fef1c3470"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "2600100020000014000043019a1e61d2130cd53b5dabac16ceebf88958c5fa5e2386e9e5659545c0"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010002100a0140000409cb3ebba5235fd2e1e1ff3e945e89cbfe0754eaef14e8420ff847df0a0"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "26001000220040150000434102a24c7b4dc2a42ce80763fa1e387f2cf96f303cedd701b7b5b40000"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010002300e01500004341009cd625e770143a33e60d14ef58544f2e925a059774e6cef84b1396"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "2600100024008016000043019bff969d4525e112046f2ef0b7180202ba2a9dc82da6563281dd9270"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "2600100025002017000043019b4057c7db61e34b81b3b11c3ff44ed7b586a0a4791752f801a68359"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010002600c01700004341009a1e969e2ca384f718dca4c64d21a880b8015e13a8efbfd22c7fcf"
+   ]
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": [
+    "260010002700601800004341029a4fd7c7db61e34b81b3b30029ae8b3a9f141f5c0676f7889f0000"
+   ]
+  },
+  {
+   "host": "stop",
+   "sent_hex": "08000300000000000000",
+   "answer_hex": []
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": []
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": []
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": []
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": []
+  },
+  {
+   "host": "tick",
+   "sent_hex": "",
+   "answer_hex": []
+  }
+ ]
+}

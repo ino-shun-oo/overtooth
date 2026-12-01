@@ -1,0 +1,183 @@
+package dev.overtooth.showcase
+
+import android.content.Intent
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.overtooth.sdk.Overtooth
+import dev.overtooth.showcase.i18n.LocalLang
+import dev.overtooth.showcase.i18n.T
+import dev.overtooth.showcase.i18n.tr
+import dev.overtooth.showcase.ui.DeviceActions
+import dev.overtooth.showcase.ui.DevicesScreen
+import dev.overtooth.showcase.ui.ExperienceActions
+import dev.overtooth.showcase.ui.ExperienceScreen
+import dev.overtooth.showcase.ui.QualityScreen
+import dev.overtooth.showcase.ui.ShowcaseTheme
+import dev.overtooth.showcase.ui.Wordmark
+import dev.overtooth.showcase.ui.showcase
+
+class MainActivity : ComponentActivity() {
+    private val model: ShowcaseViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) remote(intent)
+        setContent {
+            ShowcaseTheme {
+                CompositionLocalProvider(LocalLang provides model.state.lang) { App(model) }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        remote(intent)
+    }
+
+    /**
+     * Remote control for tests on a phone whose screen cannot be driven from the PC (some phones refuse injected
+     * touches). Debug builds only: the activity is exported, and no other app may make a released Showcase open its
+     * microphone or a port.
+     *     am start -n dev.overtooth.showcase/.MainActivity --es device "Overtooth Dev" --es tab devices
+     *     --ez play true|false   --es call echo|host|hangup   --es variant stereo|sim   --es latency balanced|low|robust
+     */
+    private fun remote(intent: android.content.Intent) {
+        val debuggable = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!debuggable) return
+        intent.getStringExtra("device")?.let { model.selectDeviceNamed(it) }
+        if (intent.hasExtra("connect_timeout")) model.setConnectTimeout(intent.getIntExtra("connect_timeout", 0).toLong())
+        intent.getStringExtra("latency")?.let {
+            model.setLatency(when (it) { "low" -> dev.overtooth.sdk.LatencyMode.LOW_LATENCY; "robust" -> dev.overtooth.sdk.LatencyMode.ROBUST; else -> dev.overtooth.sdk.LatencyMode.BALANCED })
+        }
+        intent.getStringExtra("variant")?.let {
+            model.setMusicVariant(if (it == "sim") dev.overtooth.showcase.audio.MusicPlayer.Variant.HANDS_FREE_SIMULATION else dev.overtooth.showcase.audio.MusicPlayer.Variant.STEREO)
+        }
+        if (intent.hasExtra("play") && intent.getBooleanExtra("play", false) != model.state.musicPlaying) model.toggleMusic()
+        when (intent.getStringExtra("call") ?: if (intent.getBooleanExtra("host", false)) "host" else null) {
+            "echo" -> model.startCall(dev.overtooth.showcase.call.CallEngine.Kind.ECHO)
+            "host" -> model.startCall(dev.overtooth.showcase.call.CallEngine.Kind.HOST)
+            "hangup" -> model.hangUp()
+        }
+        intent.getStringExtra("tab")?.let { model.requestTab(when (it) { "quality" -> 1; "devices" -> 2; else -> 0 }) }
+        intent.replaceExtras(android.os.Bundle())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        model.refreshDevices()                                 // the user may have paired something in the settings
+    }
+}
+
+@Composable
+private fun App(model: ShowcaseViewModel) {
+    val state = model.state
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(model.tabRequest) { model.tabRequest?.let { tab = it } }
+    val scrolls = listOf(rememberScrollState(), rememberScrollState(), rememberScrollState())
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { model.onPermissions() }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) model.pickTrack(uri) }
+    val grant = { permissions.launch(Overtooth.get(context).requiredPermissions()) }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                val items = listOf(
+                    Icons.Rounded.Headphones to T.TabExperience,
+                    Icons.Rounded.Insights to T.TabQuality,
+                    Icons.Rounded.Tune to T.TabDevices,
+                )
+                items.forEachIndexed { index, (icon, label) ->
+                    NavigationBarItem(
+                        selected = tab == index, onClick = { tab = index },
+                        icon = { Icon(icon, contentDescription = null) },
+                        label = { Text(tr(label), style = MaterialTheme.typography.labelMedium) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
+                            unselectedIconColor = showcase.textSoft, unselectedTextColor = showcase.textSoft,
+                            indicatorColor = showcase.overtoothSoft,
+                        ),
+                    )
+                }
+            }
+        },
+    ) { inner ->
+        Column(
+            Modifier.fillMaxSize().padding(inner).verticalScroll(scrolls[tab]).padding(horizontal = 16.dp),
+        ) {
+            Spacer(Modifier.height(14.dp))
+            Wordmark()
+            Spacer(Modifier.height(if (tab == 0) 4.dp else 18.dp))
+            when (tab) {
+                0 -> ExperienceScreen(
+                    state,
+                    ExperienceActions(
+                        toggleMusic = model::toggleMusic,
+                        chooseTrack = { picker.launch(arrayOf("audio/*")) },
+                        useDemoTrack = { model.pickTrack(null) },
+                        setMusicVolume = model::setMusicVolume,
+                        setVoiceVolume = model::setVoiceVolume,
+                        setVariant = model::setMusicVariant,
+                        startCall = { kind, address -> model.startCall(kind, address) },
+                        hangUp = model::hangUp,
+                        acknowledgeEnd = model::acknowledgeEnd,
+                        setMuted = model::setMuted,
+                        setMode = model::setMode,
+                        grant = grant,
+                        openQuality = { tab = 1 },
+                    ),
+                )
+                1 -> QualityScreen(state)
+                else -> DevicesScreen(
+                    state,
+                    DeviceActions(
+                        select = model::selectDevice,
+                        refresh = model::refreshDevices,
+                        openBluetoothSettings = {
+                            context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        },
+                        grant = grant,
+                        setLatency = model::setLatency,
+                        setLanguage = model::setLanguage,
+                    ),
+                )
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}

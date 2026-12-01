@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Open the Overtooth Duplex channel to a paired earbud, and list paired devices. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <!-- Only used by the fallback (the phone's own microphone) and by LegacyHeadsetMic. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Only used by LegacyHeadsetMic, to route the conventional hands-free link for comparison. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+</manifest>

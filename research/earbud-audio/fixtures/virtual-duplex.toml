@@ -1,0 +1,7 @@
+schema = 1
+model = "Overtooth Virtual Duplex"
+soc = "SIM"
+backend = "host-simulator"
+revision = "1"
+evidence = "synthetic"
+observed = ["a2dp.sink", "hfp.hf", "pcm.stereo", "pcm.concurrent", "hfp.uplink.8000", "hfp.uplink.16000"]

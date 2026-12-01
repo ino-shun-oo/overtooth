@@ -1,0 +1,722 @@
+[
+ {
+  "method": "silence, 24k",
+  "frame_ms": 10,
+  "loss_percent": 1,
+  "burst": 1,
+  "frames_lost": 58,
+  "lost_with_sound": 44,
+  "did": {
+   "plc": 0,
+   "fec": 0,
+   "silence": 58
+  },
+  "hole_snr_db": 0.0,
+  "after_snr_db": 8.8,
+  "spectrum_db": 29.2,
+  "click": 5.83,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "plc, 24k",
+  "frame_ms": 10,
+  "loss_percent": 1,
+  "burst": 1,
+  "frames_lost": 58,
+  "lost_with_sound": 44,
+  "did": {
+   "plc": 58,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 11.9,
+  "after_snr_db": 8.8,
+  "spectrum_db": 5.7,
+  "click": 0.95,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "plc, 24k low-delay",
+  "frame_ms": 10,
+  "loss_percent": 1,
+  "burst": 1,
+  "frames_lost": 58,
+  "lost_with_sound": 46,
+  "did": {
+   "plc": 58,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 8.5,
+  "after_snr_db": 5.9,
+  "spectrum_db": 6.7,
+  "click": 0.77,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "fec+plc, 32k",
+  "frame_ms": 10,
+  "loss_percent": 1,
+  "burst": 1,
+  "frames_lost": 58,
+  "lost_with_sound": 44,
+  "did": {
+   "plc": 12,
+   "fec": 46,
+   "silence": 0
+  },
+  "hole_snr_db": 17.8,
+  "after_snr_db": 19.1,
+  "spectrum_db": 4.9,
+  "click": 0.99,
+  "bytes_per_frame": 40.0
+ },
+ {
+  "method": "silence, 24k",
+  "frame_ms": 10,
+  "loss_percent": 3,
+  "burst": 1,
+  "frames_lost": 158,
+  "lost_with_sound": 107,
+  "did": {
+   "plc": 0,
+   "fec": 0,
+   "silence": 158
+  },
+  "hole_snr_db": 0.0,
+  "after_snr_db": 8.4,
+  "spectrum_db": 28.9,
+  "click": 7.14,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "plc, 24k",
+  "frame_ms": 10,
+  "loss_percent": 3,
+  "burst": 1,
+  "frames_lost": 158,
+  "lost_with_sound": 107,
+  "did": {
+   "plc": 158,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 11.2,
+  "after_snr_db": 8.4,
+  "spectrum_db": 5.4,
+  "click": 0.88,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "plc, 24k low-delay",
+  "frame_ms": 10,
+  "loss_percent": 3,
+  "burst": 1,
+  "frames_lost": 158,
+  "lost_with_sound": 106,
+  "did": {
+   "plc": 158,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 8.1,
+  "after_snr_db": 6.6,
+  "spectrum_db": 6.4,
+  "click": 1.0,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "fec+plc, 32k",
+  "frame_ms": 10,
+  "loss_percent": 3,
+  "burst": 1,
+  "frames_lost": 158,
+  "lost_with_sound": 107,
+  "did": {
+   "plc": 49,
+   "fec": 109,
+   "silence": 0
+  },
+  "hole_snr_db": 16.8,
+  "after_snr_db": 19.3,
+  "spectrum_db": 5.2,
+  "click": 1.04,
+  "bytes_per_frame": 40.0
+ },
+ {
+  "method": "silence, 24k",
+  "frame_ms": 10,
+  "loss_percent": 10,
+  "burst": 1,
+  "frames_lost": 423,
+  "lost_with_sound": 287,
+  "did": {
+   "plc": 0,
+   "fec": 0,
+   "silence": 423
+  },
+  "hole_snr_db": 0.0,
+  "after_snr_db": 7.5,
+  "spectrum_db": 28.9,
+  "click": 8.05,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "plc, 24k",
+  "frame_ms": 10,
+  "loss_percent": 10,
+  "burst": 1,
+  "frames_lost": 423,
+  "lost_with_sound": 287,
+  "did": {
+   "plc": 423,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 9.5,
+  "after_snr_db": 7.5,
+  "spectrum_db": 6.0,
+  "click": 0.84,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "plc, 24k low-delay",
+  "frame_ms": 10,
+  "loss_percent": 10,
+  "burst": 1,
+  "frames_lost": 423,
+  "lost_with_sound": 291,
+  "did": {
+   "plc": 423,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 7.4,
+  "after_snr_db": 6.6,
+  "spectrum_db": 6.9,
+  "click": 0.88,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "fec+plc, 32k",
+  "frame_ms": 10,
+  "loss_percent": 10,
+  "burst": 1,
+  "frames_lost": 423,
+  "lost_with_sound": 287,
+  "did": {
+   "plc": 130,
+   "fec": 293,
+   "silence": 0
+  },
+  "hole_snr_db": 17.2,
+  "after_snr_db": 18.3,
+  "spectrum_db": 5.1,
+  "click": 1.03,
+  "bytes_per_frame": 40.0
+ },
+ {
+  "method": "silence, 24k",
+  "frame_ms": 10,
+  "loss_percent": 3,
+  "burst": 2,
+  "frames_lost": 176,
+  "lost_with_sound": 112,
+  "did": {
+   "plc": 0,
+   "fec": 0,
+   "silence": 176
+  },
+  "hole_snr_db": 0.0,
+  "after_snr_db": 2.0,
+  "spectrum_db": 28.9,
+  "click": 3.92,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "plc, 24k",
+  "frame_ms": 10,
+  "loss_percent": 3,
+  "burst": 2,
+  "frames_lost": 176,
+  "lost_with_sound": 112,
+  "did": {
+   "plc": 176,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 4.8,
+  "after_snr_db": 2.0,
+  "spectrum_db": 6.5,
+  "click": 0.9,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "plc, 24k low-delay",
+  "frame_ms": 10,
+  "loss_percent": 3,
+  "burst": 2,
+  "frames_lost": 176,
+  "lost_with_sound": 114,
+  "did": {
+   "plc": 176,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 4.6,
+  "after_snr_db": 5.0,
+  "spectrum_db": 6.5,
+  "click": 0.79,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "fec+plc, 32k",
+  "frame_ms": 10,
+  "loss_percent": 3,
+  "burst": 2,
+  "frames_lost": 176,
+  "lost_with_sound": 113,
+  "did": {
+   "plc": 117,
+   "fec": 59,
+   "silence": 0
+  },
+  "hole_snr_db": 8.9,
+  "after_snr_db": 10.7,
+  "spectrum_db": 6.1,
+  "click": 0.98,
+  "bytes_per_frame": 40.0
+ },
+ {
+  "method": "silence, 24k",
+  "frame_ms": 10,
+  "loss_percent": 10,
+  "burst": 3,
+  "frames_lost": 483,
+  "lost_with_sound": 340,
+  "did": {
+   "plc": 0,
+   "fec": 0,
+   "silence": 483
+  },
+  "hole_snr_db": 0.0,
+  "after_snr_db": 0.1,
+  "spectrum_db": 28.9,
+  "click": 1.98,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "plc, 24k",
+  "frame_ms": 10,
+  "loss_percent": 10,
+  "burst": 3,
+  "frames_lost": 483,
+  "lost_with_sound": 340,
+  "did": {
+   "plc": 483,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 2.3,
+  "after_snr_db": 0.1,
+  "spectrum_db": 7.7,
+  "click": 0.72,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "plc, 24k low-delay",
+  "frame_ms": 10,
+  "loss_percent": 10,
+  "burst": 3,
+  "frames_lost": 483,
+  "lost_with_sound": 345,
+  "did": {
+   "plc": 483,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 2.7,
+  "after_snr_db": 4.0,
+  "spectrum_db": 8.2,
+  "click": 0.77,
+  "bytes_per_frame": 30.0
+ },
+ {
+  "method": "fec+plc, 32k",
+  "frame_ms": 10,
+  "loss_percent": 10,
+  "burst": 3,
+  "frames_lost": 483,
+  "lost_with_sound": 341,
+  "did": {
+   "plc": 364,
+   "fec": 119,
+   "silence": 0
+  },
+  "hole_snr_db": 4.4,
+  "after_snr_db": 6.2,
+  "spectrum_db": 7.0,
+  "click": 0.82,
+  "bytes_per_frame": 40.0
+ },
+ {
+  "method": "silence, 24k",
+  "frame_ms": 20,
+  "loss_percent": 1,
+  "burst": 1,
+  "frames_lost": 28,
+  "lost_with_sound": 23,
+  "did": {
+   "plc": 0,
+   "fec": 0,
+   "silence": 28
+  },
+  "hole_snr_db": 0.0,
+  "after_snr_db": 2.2,
+  "spectrum_db": 28.6,
+  "click": 7.55,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "plc, 24k",
+  "frame_ms": 20,
+  "loss_percent": 1,
+  "burst": 1,
+  "frames_lost": 28,
+  "lost_with_sound": 23,
+  "did": {
+   "plc": 28,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 4.9,
+  "after_snr_db": 2.2,
+  "spectrum_db": 9.0,
+  "click": 0.85,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "plc, 24k low-delay",
+  "frame_ms": 20,
+  "loss_percent": 1,
+  "burst": 1,
+  "frames_lost": 28,
+  "lost_with_sound": 23,
+  "did": {
+   "plc": 28,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 4.7,
+  "after_snr_db": 3.4,
+  "spectrum_db": 9.5,
+  "click": 0.94,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "fec+plc, 32k",
+  "frame_ms": 20,
+  "loss_percent": 1,
+  "burst": 1,
+  "frames_lost": 28,
+  "lost_with_sound": 23,
+  "did": {
+   "plc": 5,
+   "fec": 23,
+   "silence": 0
+  },
+  "hole_snr_db": 19.8,
+  "after_snr_db": 22.3,
+  "spectrum_db": 6.5,
+  "click": 1.0,
+  "bytes_per_frame": 80.0
+ },
+ {
+  "method": "silence, 24k",
+  "frame_ms": 20,
+  "loss_percent": 3,
+  "burst": 1,
+  "frames_lost": 73,
+  "lost_with_sound": 54,
+  "did": {
+   "plc": 0,
+   "fec": 0,
+   "silence": 73
+  },
+  "hole_snr_db": 0.0,
+  "after_snr_db": 1.9,
+  "spectrum_db": 27.9,
+  "click": 6.05,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "plc, 24k",
+  "frame_ms": 20,
+  "loss_percent": 3,
+  "burst": 1,
+  "frames_lost": 73,
+  "lost_with_sound": 54,
+  "did": {
+   "plc": 73,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 4.3,
+  "after_snr_db": 1.9,
+  "spectrum_db": 9.7,
+  "click": 0.8,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "plc, 24k low-delay",
+  "frame_ms": 20,
+  "loss_percent": 3,
+  "burst": 1,
+  "frames_lost": 73,
+  "lost_with_sound": 54,
+  "did": {
+   "plc": 73,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 4.9,
+  "after_snr_db": 3.6,
+  "spectrum_db": 9.6,
+  "click": 1.03,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "fec+plc, 32k",
+  "frame_ms": 20,
+  "loss_percent": 3,
+  "burst": 1,
+  "frames_lost": 73,
+  "lost_with_sound": 54,
+  "did": {
+   "plc": 18,
+   "fec": 55,
+   "silence": 0
+  },
+  "hole_snr_db": 21.3,
+  "after_snr_db": 23.7,
+  "spectrum_db": 6.1,
+  "click": 0.99,
+  "bytes_per_frame": 80.0
+ },
+ {
+  "method": "silence, 24k",
+  "frame_ms": 20,
+  "loss_percent": 10,
+  "burst": 1,
+  "frames_lost": 212,
+  "lost_with_sound": 152,
+  "did": {
+   "plc": 0,
+   "fec": 0,
+   "silence": 212
+  },
+  "hole_snr_db": 0.0,
+  "after_snr_db": 1.9,
+  "spectrum_db": 27.3,
+  "click": 7.65,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "plc, 24k",
+  "frame_ms": 20,
+  "loss_percent": 10,
+  "burst": 1,
+  "frames_lost": 212,
+  "lost_with_sound": 152,
+  "did": {
+   "plc": 212,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 4.1,
+  "after_snr_db": 1.9,
+  "spectrum_db": 9.5,
+  "click": 0.96,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "plc, 24k low-delay",
+  "frame_ms": 20,
+  "loss_percent": 10,
+  "burst": 1,
+  "frames_lost": 212,
+  "lost_with_sound": 153,
+  "did": {
+   "plc": 212,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 4.2,
+  "after_snr_db": 3.6,
+  "spectrum_db": 9.4,
+  "click": 1.01,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "fec+plc, 32k",
+  "frame_ms": 20,
+  "loss_percent": 10,
+  "burst": 1,
+  "frames_lost": 212,
+  "lost_with_sound": 152,
+  "did": {
+   "plc": 58,
+   "fec": 154,
+   "silence": 0
+  },
+  "hole_snr_db": 20.0,
+  "after_snr_db": 22.7,
+  "spectrum_db": 6.2,
+  "click": 1.03,
+  "bytes_per_frame": 80.0
+ },
+ {
+  "method": "silence, 24k",
+  "frame_ms": 20,
+  "loss_percent": 3,
+  "burst": 2,
+  "frames_lost": 84,
+  "lost_with_sound": 62,
+  "did": {
+   "plc": 0,
+   "fec": 0,
+   "silence": 84
+  },
+  "hole_snr_db": 0.0,
+  "after_snr_db": -0.7,
+  "spectrum_db": 28.2,
+  "click": 3.02,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "plc, 24k",
+  "frame_ms": 20,
+  "loss_percent": 3,
+  "burst": 2,
+  "frames_lost": 84,
+  "lost_with_sound": 62,
+  "did": {
+   "plc": 84,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 0.9,
+  "after_snr_db": -0.7,
+  "spectrum_db": 9.4,
+  "click": 0.7,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "plc, 24k low-delay",
+  "frame_ms": 20,
+  "loss_percent": 3,
+  "burst": 2,
+  "frames_lost": 84,
+  "lost_with_sound": 61,
+  "did": {
+   "plc": 84,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 2.3,
+  "after_snr_db": 3.1,
+  "spectrum_db": 8.2,
+  "click": 0.88,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "fec+plc, 32k",
+  "frame_ms": 20,
+  "loss_percent": 3,
+  "burst": 2,
+  "frames_lost": 84,
+  "lost_with_sound": 62,
+  "did": {
+   "plc": 53,
+   "fec": 31,
+   "silence": 0
+  },
+  "hole_snr_db": 3.8,
+  "after_snr_db": 6.8,
+  "spectrum_db": 7.4,
+  "click": 0.73,
+  "bytes_per_frame": 80.0
+ },
+ {
+  "method": "silence, 24k",
+  "frame_ms": 20,
+  "loss_percent": 10,
+  "burst": 3,
+  "frames_lost": 234,
+  "lost_with_sound": 158,
+  "did": {
+   "plc": 0,
+   "fec": 0,
+   "silence": 234
+  },
+  "hole_snr_db": 0.0,
+  "after_snr_db": 0.7,
+  "spectrum_db": 27.7,
+  "click": 1.38,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "plc, 24k",
+  "frame_ms": 20,
+  "loss_percent": 10,
+  "burst": 3,
+  "frames_lost": 234,
+  "lost_with_sound": 158,
+  "did": {
+   "plc": 234,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 0.2,
+  "after_snr_db": 0.7,
+  "spectrum_db": 11.0,
+  "click": 0.58,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "plc, 24k low-delay",
+  "frame_ms": 20,
+  "loss_percent": 10,
+  "burst": 3,
+  "frames_lost": 234,
+  "lost_with_sound": 157,
+  "did": {
+   "plc": 234,
+   "fec": 0,
+   "silence": 0
+  },
+  "hole_snr_db": 0.0,
+  "after_snr_db": 1.6,
+  "spectrum_db": 11.1,
+  "click": 0.82,
+  "bytes_per_frame": 60.0
+ },
+ {
+  "method": "fec+plc, 32k",
+  "frame_ms": 20,
+  "loss_percent": 10,
+  "burst": 3,
+  "frames_lost": 234,
+  "lost_with_sound": 158,
+  "did": {
+   "plc": 184,
+   "fec": 50,
+   "silence": 0
+  },
+  "hole_snr_db": 0.6,
+  "after_snr_db": 4.2,
+  "spectrum_db": 9.8,
+  "click": 0.64,
+  "bytes_per_frame": 80.0
+ }
+]

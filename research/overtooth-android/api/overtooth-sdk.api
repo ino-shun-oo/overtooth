@@ -1,0 +1,202 @@
+public final class dev.overtooth.core.OvertoothError extends java.lang.Enum<dev.overtooth.core.OvertoothError> {
+  public static final dev.overtooth.core.OvertoothError BLUETOOTH_UNAVAILABLE;
+  public static final dev.overtooth.core.OvertoothError PERMISSION_MISSING;
+  public static final dev.overtooth.core.OvertoothError DEVICE_NOT_PAIRED;
+  public static final dev.overtooth.core.OvertoothError SERVICE_NOT_FOUND;
+  public static final dev.overtooth.core.OvertoothError CONNECT_FAILED;
+  public static final dev.overtooth.core.OvertoothError PROTOCOL_ERROR;
+  public static final dev.overtooth.core.OvertoothError NO_COMMON_CODEC;
+  public static final dev.overtooth.core.OvertoothError LINK_LOST;
+  public static final dev.overtooth.core.OvertoothError DECODER_FAILED;
+  public static final dev.overtooth.core.OvertoothError FALLBACK_FAILED;
+  public static final dev.overtooth.core.OvertoothError INTERNAL;
+  public final boolean recoverable;
+  public static dev.overtooth.core.OvertoothError[] values();
+  public static dev.overtooth.core.OvertoothError valueOf(java.lang.String);
+}
+public class dev.overtooth.core.OvertoothException extends java.lang.Exception {
+  public final dev.overtooth.core.OvertoothError error;
+  public dev.overtooth.core.OvertoothException(dev.overtooth.core.OvertoothError, java.lang.String);
+  public dev.overtooth.core.OvertoothException(dev.overtooth.core.OvertoothError, java.lang.String, java.lang.Throwable);
+  public java.lang.String toString();
+}
+public final class dev.overtooth.sdk.AudioKind extends java.lang.Enum<dev.overtooth.sdk.AudioKind> {
+  public static final dev.overtooth.sdk.AudioKind ORIGINAL;
+  public static final dev.overtooth.sdk.AudioKind CONCEALED;
+  public static final dev.overtooth.sdk.AudioKind RECOVERED;
+  public static final dev.overtooth.sdk.AudioKind SILENCE;
+  public static final dev.overtooth.sdk.AudioKind INSERTED;
+  public static dev.overtooth.sdk.AudioKind[] values();
+  public static dev.overtooth.sdk.AudioKind valueOf(java.lang.String);
+}
+public final class dev.overtooth.sdk.AudioTrackSink implements java.lang.AutoCloseable {
+  public dev.overtooth.sdk.AudioTrackSink(int, int);
+  public void setGain(float);
+  public synchronized double queuedMs();
+  public long droppedSamples();
+  public int underruns();
+  public synchronized void close();
+}
+public final class dev.overtooth.sdk.FallbackMode extends java.lang.Enum<dev.overtooth.sdk.FallbackMode> {
+  public static final dev.overtooth.sdk.FallbackMode PHONE_MICROPHONE;
+  public static final dev.overtooth.sdk.FallbackMode NONE;
+  public static dev.overtooth.sdk.FallbackMode[] values();
+  public static dev.overtooth.sdk.FallbackMode valueOf(java.lang.String);
+}
+public final class dev.overtooth.sdk.LatencyMode extends java.lang.Enum<dev.overtooth.sdk.LatencyMode> {
+  public static final dev.overtooth.sdk.LatencyMode BALANCED;
+  public static final dev.overtooth.sdk.LatencyMode LOW_LATENCY;
+  public static final dev.overtooth.sdk.LatencyMode ROBUST;
+  public static dev.overtooth.sdk.LatencyMode[] values();
+  public static dev.overtooth.sdk.LatencyMode valueOf(java.lang.String);
+}
+public final class dev.overtooth.sdk.LegacyHeadsetMic {
+  public dev.overtooth.sdk.LegacyHeadsetMic(android.content.Context);
+  public boolean headsetPresent();
+  public synchronized void start(dev.overtooth.sdk.MicAudioListener) throws dev.overtooth.core.OvertoothException;
+  public synchronized void stop();
+  public boolean running();
+}
+public final class dev.overtooth.sdk.MicAudioInfo {
+  public dev.overtooth.sdk.MicSource source();
+  public dev.overtooth.sdk.AudioKind kind();
+  public int sampleRate();
+  public double ageMs();
+}
+public interface dev.overtooth.sdk.MicAudioListener {
+  public abstract void onMicAudio(short[], int, dev.overtooth.sdk.MicAudioInfo);
+}
+public interface dev.overtooth.sdk.MicListener {
+  public abstract void onMicState(dev.overtooth.sdk.MicState, dev.overtooth.sdk.MicSource, dev.overtooth.core.OvertoothError);
+}
+public final class dev.overtooth.sdk.MicOptions {
+  public dev.overtooth.sdk.LatencyMode latency;
+  public int sampleRate;
+  public dev.overtooth.sdk.FallbackMode fallback;
+  public long retryEarbudMs;
+  public long retryUnsupportedMs;
+  public boolean autoReconnect;
+  public long reconnectTimeoutMs;
+  public long connectTimeoutMs;
+  public double maxBufferMs;
+  public double coverage;
+  public dev.overtooth.sdk.MicOptions();
+}
+public final class dev.overtooth.sdk.MicQuality$Level extends java.lang.Enum<dev.overtooth.sdk.MicQuality$Level> {
+  public static final dev.overtooth.sdk.MicQuality$Level UNKNOWN;
+  public static final dev.overtooth.sdk.MicQuality$Level GOOD;
+  public static final dev.overtooth.sdk.MicQuality$Level FAIR;
+  public static final dev.overtooth.sdk.MicQuality$Level POOR;
+  public static dev.overtooth.sdk.MicQuality$Level[] values();
+  public static dev.overtooth.sdk.MicQuality$Level valueOf(java.lang.String);
+}
+public final class dev.overtooth.sdk.MicQuality {
+  public boolean isMeasured();
+  public dev.overtooth.sdk.MicQuality$Level level();
+  public int score();
+  public double delayMs();
+  public double delayP95Ms();
+  public double bufferMs();
+  public double originalShare();
+  public double concealedShare();
+  public double silentShare();
+  public double roundTripMs();
+  public double bitrateKbps();
+  public double clockCorrectionPpm();
+  public int reconnects();
+  public int frameMs();
+  public boolean lowDelay();
+  public double streamSeconds();
+  public long totalOriginal();
+  public long totalConcealed();
+  public long totalSilent();
+  public long totalInserted();
+  public long totalDropped();
+}
+public final class dev.overtooth.sdk.MicSource extends java.lang.Enum<dev.overtooth.sdk.MicSource> {
+  public static final dev.overtooth.sdk.MicSource EARBUD;
+  public static final dev.overtooth.sdk.MicSource PHONE;
+  public static final dev.overtooth.sdk.MicSource LEGACY_HEADSET;
+  public static dev.overtooth.sdk.MicSource[] values();
+  public static dev.overtooth.sdk.MicSource valueOf(java.lang.String);
+}
+public final class dev.overtooth.sdk.MicState extends java.lang.Enum<dev.overtooth.sdk.MicState> {
+  public static final dev.overtooth.sdk.MicState IDLE;
+  public static final dev.overtooth.sdk.MicState CONNECTING;
+  public static final dev.overtooth.sdk.MicState ACTIVE;
+  public static final dev.overtooth.sdk.MicState RECONNECTING;
+  public static final dev.overtooth.sdk.MicState STOPPED;
+  public static final dev.overtooth.sdk.MicState FAILED;
+  public static dev.overtooth.sdk.MicState[] values();
+  public static dev.overtooth.sdk.MicState valueOf(java.lang.String);
+}
+public final class dev.overtooth.sdk.MicStream implements java.lang.AutoCloseable {
+  public int read(short[], int, int, long) throws java.lang.InterruptedException;
+  public int available();
+  public long droppedSamples();
+  public int sampleRate();
+  public void close();
+}
+public final class dev.overtooth.sdk.OpusCodec$Decoder implements java.lang.AutoCloseable {
+  public dev.overtooth.sdk.OpusCodec$Decoder(int);
+  public synchronized int decode(byte[], short[], int);
+  public synchronized void close();
+}
+public final class dev.overtooth.sdk.OpusCodec$Encoder implements java.lang.AutoCloseable {
+  public dev.overtooth.sdk.OpusCodec$Encoder(int, int, boolean);
+  public synchronized byte[] encode(short[], int);
+  public synchronized void close();
+}
+public final class dev.overtooth.sdk.OpusCodec {
+  public static boolean available();
+}
+public final class dev.overtooth.sdk.Overtooth {
+  public static final java.lang.String VERSION;
+  public static final int PROTOCOL_VERSION;
+  public static dev.overtooth.sdk.Overtooth get(android.content.Context);
+  public java.lang.String[] requiredPermissions();
+  public boolean hasPermissions();
+  public boolean hasBluetoothPermission();
+  public dev.overtooth.core.OvertoothError unavailableReason();
+  public java.util.List<dev.overtooth.sdk.OvertoothDevice> devices();
+  public dev.overtooth.sdk.OvertoothDevice activeDevice();
+  public boolean headsetOutputPresent();
+  public dev.overtooth.sdk.OvertoothMic openMicrophone(dev.overtooth.sdk.OvertoothDevice, dev.overtooth.sdk.MicOptions);
+  public java.util.concurrent.Executor mainExecutor();
+  public dev.overtooth.sdk.OvertoothMic openMicrophone(dev.overtooth.sdk.OvertoothDevice);
+}
+public final class dev.overtooth.sdk.OvertoothDevice$Support extends java.lang.Enum<dev.overtooth.sdk.OvertoothDevice$Support> {
+  public static final dev.overtooth.sdk.OvertoothDevice$Support LISTED;
+  public static final dev.overtooth.sdk.OvertoothDevice$Support NOT_LISTED;
+  public static final dev.overtooth.sdk.OvertoothDevice$Support UNKNOWN;
+  public static dev.overtooth.sdk.OvertoothDevice$Support[] values();
+  public static dev.overtooth.sdk.OvertoothDevice$Support valueOf(java.lang.String);
+}
+public final class dev.overtooth.sdk.OvertoothDevice {
+  public final java.lang.String name;
+  public final java.lang.String address;
+  public final dev.overtooth.sdk.OvertoothDevice$Support support;
+  public final boolean audioConnected;
+  public dev.overtooth.sdk.OvertoothDevice(java.lang.String, java.lang.String, dev.overtooth.sdk.OvertoothDevice$Support, boolean);
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public java.lang.String toString();
+}
+public final class dev.overtooth.sdk.OvertoothMic implements java.lang.AutoCloseable {
+  public void start();
+  public void stop();
+  public void close();
+  public void addListener(dev.overtooth.sdk.MicListener);
+  public void addListener(java.util.concurrent.Executor, dev.overtooth.sdk.MicListener);
+  public void removeListener(dev.overtooth.sdk.MicListener);
+  public void addAudioListener(dev.overtooth.sdk.MicAudioListener);
+  public void removeAudioListener(dev.overtooth.sdk.MicAudioListener);
+  public void addOutput(dev.overtooth.sdk.AudioTrackSink);
+  public void removeOutput(dev.overtooth.sdk.AudioTrackSink);
+  public dev.overtooth.sdk.MicStream openStream(int);
+  public dev.overtooth.sdk.MicState state();
+  public dev.overtooth.sdk.MicSource source();
+  public dev.overtooth.core.OvertoothError lastError();
+  public dev.overtooth.sdk.MicQuality quality();
+  public dev.overtooth.sdk.OvertoothDevice device();
+}
