@@ -50,7 +50,7 @@ MATCHERS = {name: re.compile(pattern) for name, pattern in PATTERNS.items()}
 # Kotlin qualified this/return (this@Outer.x) is code, not an address.
 KOTLIN_LABEL = re.compile(r"(?:this|super|return|break|continue)@")
 EMAIL = re.compile(r"[\w.+%-]+@[\w.-]+\.[A-Za-z]{2,}")
-PUBLIC_EMAIL = re.compile(r"(?i)(?:noreply@github\.com|noreply@anthropic\.com|[^@]+@users\.noreply\.github\.com|[^@]+@[^@]+\.invalid)")
+PUBLIC_EMAIL = re.compile(r"(?i)(?:noreply@github\.com|[^@]+@users\.noreply\.github\.com|[^@]+@[^@]+\.invalid)")
 
 
 # Binary files that were reviewed one by one (licence, origin, no personal data): "<blob id> <path>" per line.
