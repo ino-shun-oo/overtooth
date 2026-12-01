@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 37 52 34" width="208" height="136" role="img" aria-label="Overtooth">
+  <title>Overtooth</title>
+  <!-- Two overlapping rings: the two ears, and two things at once (music and microphone). From the Showcase launcher icon. -->
+  <circle cx="46" cy="54" r="13" fill="none" stroke="#0B9E86" stroke-width="6"/>
+  <circle cx="62" cy="54" r="13" fill="none" stroke="#3F5BD9" stroke-width="6"/>
+</svg>

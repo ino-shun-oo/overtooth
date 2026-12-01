@@ -1,22 +1,39 @@
 # Roadmap
 
-## Recorded work
+Overtooth is in research. Items move up this page only when their evidence is recorded. GitHub milestones mirror the sections below.
 
-- Windows 11 baseline with an audible loss of stereo separation during microphone use.
-- Direct-host controls for A2DP-only playback and hands-free microphone capture, followed by simultaneous link trials.
-- Dated records for the initial WinUSB failure, the successful direct-host link setup, and the unsuccessful attempts to keep stereo audible or mask periodic dropouts.
+## Done
 
-## Next experiments
+- **Problem confirmed on one headset.** With A2DP and eSCO together on a commercial earbud, music was not heard while eSCO was open (29 November 2026).
+- **Overtooth Duplex draft 1.** Opus microphone frames over RFCOMM beside A2DP, interoperable between a Python host, an Android app and a C endpoint in 10, 20 and 40 ms modes.
+- **PC earbud role.** Android ↔ PC with AAC or SBC stereo and the microphone channel together; a 30-minute AAC run with no sequence gaps.
+- **Raspberry Pi 4 physical duplex (P4.4).** SBC stereo on wired speakers and live USB-microphone uplink at the same time, no SCO/eSCO observed in two HCI captures.
+- **Built-in SDK 0.2.0 and Showcase.** Running on a real Android phone against the PC earbud role and the Pi (single runs).
 
-1. Repeat the A2DP-only and microphone-only controls and the five direct-host conditions. Log packet delivery, voice-link establishment, decoded microphone capture, and audible stereo separation as separate measurements. Record unsuccessful and interrupted runs.
-2. Compare one-bud and two-bud modes, additional headset models, and the headset's available operating modes. Evaluate two-host operation only on hardware that supports simultaneous connections.
-3. Measure the distribution of microphone start latency and playback recovery. Evaluate event-driven voice windows as a separate interaction design with measured interruptions.
-4. Compare the tested Bluetooth Classic setup with alternative audio architectures using explicit playback, latency, and microphone criteria.
+## Now · v0.3 research milestone
 
-## Milestone
+1. Verdict measurements with the SDK engine and music playing: AAC and SBC, 10-minute runs, then one hour. Targets: median ≤ 80 ms, P95 ≤ 100 ms, P99 ≤ 120 ms, no drift, unconcealed silence < 0.01 %. Results are reported whether or not they meet the targets.
+2. Attribute the 80–255 ms link stalls with the new timing traces (PC role vs Pi).
+3. AAC-LC left/right separation on the Pi (P4.5) and the delayed uplink start.
+4. SDK: a public way to wait longer for earbuds that ask for approval.
 
-Demonstrate continuous audible left/right stereo and decoded microphone audio during the same interval, with A2DP delivery and voice-link establishment recorded independently. Document device and software versions, controls, repeated trials, and the limits of generalization.
+## Next
 
-## Public research releases
+- Pi long runs (10 minutes, 30 minutes, 3 hours), CPU, temperature and drop rates (P4.6–P4.8).
+- Phone power with and without the microphone channel.
+- Acoustic end-to-end latency with a clap test and a separate recorder.
+- Listening evaluation of concealment and clock correction.
+- Phone-to-phone calls with two Showcase phones.
+- ESP32-LyraT firmware on the board: wired I2S control, then Android over the air.
 
-Confirm publication rights and complete the privacy and history audit for the exact commit proposed for publication. For each release, record the tested configuration, results, failed conditions, open questions, and changes to reproducibility. Distribute reviewed source and aggregate records.
+## Later
+
+- Protocol draft 2: version negotiation, capability discovery, optional downlink voice.
+- SDK preview release under the criteria in [docs/releases.md](docs/releases.md).
+- A path to real earbud hardware. This depends on an authorized SDK and recovery procedure from a chip or earbud vendor, which the project does not have.
+
+## Out of scope
+
+- A virtual microphone for existing apps.
+- Modifying commercial earbud firmware without the vendor's authorization.
+- Rooting or modifying the phone OS.
