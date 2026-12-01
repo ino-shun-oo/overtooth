@@ -19,11 +19,15 @@ The teeth-click exploration compared short impacts with speech, coughs, and tong
 
 ## Repository layout
 
+This inventory describes the 29 November 2026 snapshot. Later tracks were added to the same tree on 1 December 2026; see [Research logs](research-logs.md).
+
 | Location | Purpose |
 | --- | --- |
-| `research/a2dp-mic/tools/` | Research tools and diagnostic prototypes |
-| `research/a2dp-mic/docs/` | Original plans, hypotheses, observations, and sources |
-| `research/a2dp-mic/results/` | Dated experiment summaries |
-| `docs/` | Research inventory, reproduction guide, and license review |
-| `.github/` | CI, issue forms, and pull request template |
+| `research/a2dp-mic/` | A2DP and eSCO study: tools, notes and dated results |
+| `research/duplex-arch/` | Host research for Overtooth Duplex: PC earbud role, measurement app, simulations, results |
+| `research/earbud-audio/` | Embedded audio core, Duplex endpoint, ESP32-LyraT firmware and the Raspberry Pi 4 backend |
+| `research/overtooth-android/` | Android SDK, `sample-minimal` and the Showcase app |
+| `docs/` | Maintained documentation, brand assets and handoff snapshots |
+| `scripts/` | Privacy audit, reviewed binary list and link check |
+| `.github/` | CI, issue forms and pull request template |
 | `private/` | Ignored local inputs and results created when reproducing experiments |
