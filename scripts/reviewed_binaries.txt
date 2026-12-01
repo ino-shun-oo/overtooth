@@ -1,0 +1,29 @@
+# Binary files reviewed one by one: origin, license, and no personal data in the content.
+# Format: <git blob id> <path>. Regenerate the id after any change and review the file again.
+4d46d3653e9486be61caba1bc3c1b2b1d21a6f80 docs/assets/brand/approach-dark.png
+d5c85a41d8c859b28578e7a011dcba3ef15970d3 docs/assets/brand/approach-light.png
+9b8e15699097a46fa976eae08130b35d522b6373 docs/assets/brand/banner-dark.png
+9812f0e20bbd92c5a8ca54cfd2cfa945134750e6 docs/assets/brand/banner-light.png
+7d7b24951c0b334a06a675a3f06cc8d377ea25fa docs/assets/brand/components-dark.png
+75f4f20cd23c5e47b59f4f3fdf9a317f164a7728 docs/assets/brand/components-light.png
+c542fab3d842af8f9768c4a61fe2d83c8429f40e docs/assets/brand/social-preview.png
+c4aa730f954507449c0c59af32cc0b701c8290fb docs/assets/brand/wordmark-dark.png
+c692d88b7581fe1fe821a9ebdd2cb54e6e068489 docs/assets/brand/wordmark-light.png
+f79826106c06f4f99e421500ac7817ac958093ca research/overtooth-android/docs/screens/v1/emulator-dark-en-call.png
+900d7dd68d93cb503dd9ba41ade91347d3c3e470 research/overtooth-android/docs/screens/v1/emulator-dark-en-experience.png
+9e1e88d2d94f7b49be1e69dd5aac25426ae4b071 research/overtooth-android/docs/screens/v1/emulator-dark-ja.png
+8943c1e4f3f9d7e27c8177d8503efe4bb178e057 research/overtooth-android/docs/screens/v1/emulator-light-en-quality-devices-before-fixes.png
+c01944200d60ca56113b326f9e2d937e75caa30e research/overtooth-android/docs/screens/v2-dark-en-idle-and-lower.png
+008f9dbe055c807f8b65be6f7b2976b75eba0f6e research/overtooth-android/docs/screens/v2-dark-en-playing-and-echo-notice.png
+f1f63a1f47ce2f292de02e3d7273d57682e98ec0 research/overtooth-android/docs/screens/v2-large-text-and-small-screen-before-fix.png
+4de9ec4f318743de3130e17426e6d6c70b973d92 research/overtooth-android/docs/screens/v2-light-ja-in-call-with-pc-peer.png
+cd17176ae783c423b9f1f12127ad0d52950207e2 research/overtooth-android/docs/screens/v2-motion-frames-and-small-screen.png
+f2dfd6cafb4ac1d62827f8a606cc0ec3b15c0ed1 research/overtooth-android/docs/screens/v2-release-build.png
+3bbdaf351b13daf8c189afe21b9aa87c31e56200 research/overtooth-android/docs/screens/v2-simulation-quality-empty-light.png
+02f06ab2a396743f0052e4328b0e5ac2cdd8b3d2 research/overtooth-android/gradle/wrapper/gradle-wrapper.jar
+7f5664afdc78e994bb48d0a10d45bb420677b42a research/overtooth-android/showcase/src/main/res/font/line_seed_jp_bold.ttf
+bbddd390363206f652d66e87ab61b75a9b9ee14f research/overtooth-android/showcase/src/main/res/font/line_seed_jp_extrabold.ttf
+655c30d55fe63fb87f8430a514a143dd99b34642 research/overtooth-android/showcase/src/main/res/font/line_seed_jp_regular.ttf
+8144d6545531bad3a1a5adf8287165733c8a2ab4 research/overtooth-android/showcase/src/main/res/raw/demo_handsfree.flac
+11ed094a543e8399254f2f2f76f2c9c809a6afc2 research/overtooth-android/showcase/src/main/res/raw/demo_levels.dat
+a47431e229ebd342b6566340026e2c82ec578c32 research/overtooth-android/showcase/src/main/res/raw/demo_stereo.flac

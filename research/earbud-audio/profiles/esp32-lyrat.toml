@@ -1,0 +1,8 @@
+schema = 1
+id = "esp32-lyrat"
+model = "ESP32-LyraT"
+soc = "ESP32-WROVER-E"
+backend = "esp-idf-lyrat"
+revisions = ["4.3"]
+declared = ["a2dp.sink", "hfp.hf", "pcm.stereo", "pcm.concurrent", "hfp.uplink.8000", "hfp.uplink.16000"]
+update_path = "Reference board UART ROM loader. Board revision and baseline recovery are prerequisites for a physical write."

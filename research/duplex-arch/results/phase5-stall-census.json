@@ -1,0 +1,602 @@
+{
+ "runs": [
+  {
+   "file": "otd-1796026647.json",
+   "frame_ms": 20,
+   "minutes": 1.5,
+   "stalls": 1,
+   "stalls_per_hour": 40.1,
+   "longest_gap_ms": 71.0,
+   "gap_lengths_ms": [
+    71
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 0,
+   "packets_arriving_together_after_a_stall_median": 3.0,
+   "stall_times_s": [
+    15.0
+   ]
+  },
+  {
+   "file": "otd-1796026750.json",
+   "frame_ms": 10,
+   "minutes": 1.0,
+   "stalls": 24,
+   "stalls_per_hour": 1440.2,
+   "longest_gap_ms": 203.0,
+   "gap_lengths_ms": [
+    203,
+    139,
+    136,
+    131,
+    119,
+    118,
+    118,
+    116,
+    110,
+    107,
+    105,
+    102
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 0,
+   "packets_arriving_together_after_a_stall_median": 8.0,
+   "stall_times_s": [
+    54.5,
+    54.8,
+    55.1,
+    55.2,
+    55.6,
+    55.7,
+    55.9,
+    56.1,
+    56.2,
+    56.3,
+    56.4,
+    56.5,
+    56.9,
+    57.1,
+    57.3,
+    57.6,
+    57.9,
+    58.7,
+    59.0,
+    59.2,
+    59.4,
+    59.5,
+    59.7,
+    59.8
+   ]
+  },
+  {
+   "file": "otd-1796026819.json",
+   "frame_ms": 40,
+   "minutes": 1.0,
+   "stalls": 78,
+   "stalls_per_hour": 4688.9,
+   "longest_gap_ms": 425.0,
+   "gap_lengths_ms": [
+    424,
+    254,
+    237,
+    199,
+    189,
+    189,
+    181,
+    167,
+    165,
+    164,
+    139,
+    139
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 0,
+   "packets_arriving_together_after_a_stall_median": 1.0,
+   "stall_times_s": [
+    0.0,
+    0.2,
+    0.3,
+    0.5,
+    0.6,
+    1.9,
+    2.2,
+    2.4,
+    3.4,
+    3.5,
+    3.6,
+    3.9,
+    4.1,
+    4.3,
+    4.7,
+    5.1,
+    5.9,
+    6.0,
+    8.2,
+    8.3,
+    8.5,
+    8.5,
+    9.1,
+    11.6,
+    11.7,
+    11.8,
+    12.1,
+    13.0,
+    13.3,
+    13.7,
+    13.9,
+    14.6,
+    14.8,
+    15.2,
+    15.6,
+    16.0,
+    16.3,
+    16.4,
+    17.0,
+    17.1
+   ]
+  },
+  {
+   "file": "otd-1796028656.json",
+   "frame_ms": 20,
+   "minutes": 1.0,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 59.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796028723.json",
+   "frame_ms": 10,
+   "minutes": 1.0,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 49.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796028791.json",
+   "frame_ms": 20,
+   "minutes": 1.0,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 58.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796030588.json",
+   "frame_ms": 10,
+   "minutes": 30.0,
+   "stalls": 21,
+   "stalls_per_hour": 42.0,
+   "longest_gap_ms": 92.0,
+   "gap_lengths_ms": [
+    92,
+    82,
+    81,
+    81,
+    80,
+    79,
+    79,
+    77,
+    76,
+    76,
+    76,
+    75
+   ],
+   "stalls_with_a_slow_ping_nearby": 4,
+   "pings": 1800,
+   "packets_arriving_together_after_a_stall_median": 5.0,
+   "stall_times_s": [
+    1298.7,
+    1567.4,
+    1567.7,
+    1567.9,
+    1568.1,
+    1568.4,
+    1568.6,
+    1568.7,
+    1568.8,
+    1568.9,
+    1569.1,
+    1569.7,
+    1569.9,
+    1570.0,
+    1570.2,
+    1576.6,
+    1576.7,
+    1576.8,
+    1576.9,
+    1577.0,
+    1577.1
+   ]
+  },
+  {
+   "file": "otd-1796033173.json",
+   "frame_ms": 10,
+   "minutes": 1.2,
+   "stalls": 4,
+   "stalls_per_hour": 198.3,
+   "longest_gap_ms": 728.0,
+   "gap_lengths_ms": [
+    727,
+    723,
+    721,
+    712
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 73,
+   "packets_arriving_together_after_a_stall_median": 6.5,
+   "stall_times_s": [
+    5.2,
+    25.2,
+    45.2,
+    65.2
+   ]
+  },
+  {
+   "file": "otd-1796033648.json",
+   "frame_ms": 10,
+   "minutes": 1.0,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 42.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796033742.json",
+   "frame_ms": 10,
+   "minutes": 2.4,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 61.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 142,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796033906.json",
+   "frame_ms": 10,
+   "minutes": 1.5,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 61.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 90,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796034154.json",
+   "frame_ms": 10,
+   "minutes": 1.0,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 48.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796040709.json",
+   "frame_ms": 10,
+   "minutes": 1.0,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 64.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796040778.json",
+   "frame_ms": 10,
+   "minutes": 1.0,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 64.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796040846.json",
+   "frame_ms": 10,
+   "minutes": 1.0,
+   "stalls": 1,
+   "stalls_per_hour": 60.4,
+   "longest_gap_ms": 74.0,
+   "gap_lengths_ms": [
+    73
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": 6.0,
+   "stall_times_s": [
+    48.7
+   ]
+  },
+  {
+   "file": "otd-1796040915.json",
+   "frame_ms": 10,
+   "minutes": 1.0,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 66.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796041057.json",
+   "frame_ms": 10,
+   "minutes": 1.0,
+   "stalls": 2,
+   "stalls_per_hour": 120.5,
+   "longest_gap_ms": 76.0,
+   "gap_lengths_ms": [
+    76,
+    74
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": 5.0,
+   "stall_times_s": [
+    10.8,
+    30.0
+   ]
+  },
+  {
+   "file": "otd-1796041126.json",
+   "frame_ms": 5,
+   "minutes": 1.0,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 57.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796041194.json",
+   "frame_ms": 10,
+   "minutes": 1.0,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 66.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796041263.json",
+   "frame_ms": 5,
+   "minutes": 1.0,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 57.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 60,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796041396.json",
+   "frame_ms": 10,
+   "minutes": 9.9,
+   "stalls": 3,
+   "stalls_per_hour": 18.3,
+   "longest_gap_ms": 72.0,
+   "gap_lengths_ms": [
+    72,
+    70,
+    70
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 592,
+   "packets_arriving_together_after_a_stall_median": 6.0,
+   "stall_times_s": [
+    97.8,
+    170.8,
+    305.2
+   ]
+  },
+  {
+   "file": "otd-1796042005.json",
+   "frame_ms": 10,
+   "minutes": 10.0,
+   "stalls": 3,
+   "stalls_per_hour": 18.0,
+   "longest_gap_ms": 74.0,
+   "gap_lengths_ms": [
+    74,
+    73,
+    71
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 600,
+   "packets_arriving_together_after_a_stall_median": 8.0,
+   "stall_times_s": [
+    23.3,
+    77.1,
+    564.7
+   ]
+  },
+  {
+   "file": "otd-1796042657.json",
+   "frame_ms": 10,
+   "minutes": 2.8,
+   "stalls": 0,
+   "stalls_per_hour": 0.0,
+   "longest_gap_ms": 64.0,
+   "gap_lengths_ms": [],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 166,
+   "packets_arriving_together_after_a_stall_median": null,
+   "stall_times_s": []
+  },
+  {
+   "file": "otd-1796042846.json",
+   "frame_ms": 10,
+   "minutes": 3.0,
+   "stalls": 1,
+   "stalls_per_hour": 20.0,
+   "longest_gap_ms": 74.0,
+   "gap_lengths_ms": [
+    74
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 180,
+   "packets_arriving_together_after_a_stall_median": 6.0,
+   "stall_times_s": [
+    100.1
+   ]
+  },
+  {
+   "file": "otd-1796043034.json",
+   "frame_ms": 10,
+   "minutes": 3.0,
+   "stalls": 2,
+   "stalls_per_hour": 40.1,
+   "longest_gap_ms": 131.0,
+   "gap_lengths_ms": [
+    130,
+    100
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 180,
+   "packets_arriving_together_after_a_stall_median": 8.5,
+   "stall_times_s": [
+    6.8,
+    7.7
+   ]
+  },
+  {
+   "file": "otd-1796043247.json",
+   "frame_ms": 5,
+   "minutes": 2.9,
+   "stalls": 7,
+   "stalls_per_hour": 147.3,
+   "longest_gap_ms": 133.0,
+   "gap_lengths_ms": [
+    132,
+    102,
+    102,
+    83,
+    83,
+    81,
+    73
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 171,
+   "packets_arriving_together_after_a_stall_median": 9.0,
+   "stall_times_s": [
+    107.5,
+    108.9,
+    112.9,
+    129.3,
+    130.2,
+    131.1,
+    137.9
+   ]
+  },
+  {
+   "file": "otd-1796043624.json",
+   "frame_ms": 5,
+   "minutes": 3.0,
+   "stalls": 3,
+   "stalls_per_hour": 60.1,
+   "longest_gap_ms": 103.0,
+   "gap_lengths_ms": [
+    102,
+    87,
+    76
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 180,
+   "packets_arriving_together_after_a_stall_median": 9.0,
+   "stall_times_s": [
+    32.9,
+    43.1,
+    97.4
+   ]
+  },
+  {
+   "file": "otd-1796044111.json",
+   "frame_ms": 5,
+   "minutes": 3.0,
+   "stalls": 3,
+   "stalls_per_hour": 60.2,
+   "longest_gap_ms": 100.0,
+   "gap_lengths_ms": [
+    99,
+    85,
+    84
+   ],
+   "stalls_with_a_slow_ping_nearby": 1,
+   "pings": 180,
+   "packets_arriving_together_after_a_stall_median": 7.0,
+   "stall_times_s": [
+    1.9,
+    12.6,
+    34.2
+   ]
+  },
+  {
+   "file": "otd-1796044300.json",
+   "frame_ms": 10,
+   "minutes": 3.0,
+   "stalls": 4,
+   "stalls_per_hour": 80.2,
+   "longest_gap_ms": 74.0,
+   "gap_lengths_ms": [
+    74,
+    74,
+    72,
+    71
+   ],
+   "stalls_with_a_slow_ping_nearby": 0,
+   "pings": 180,
+   "packets_arriving_together_after_a_stall_median": 5.5,
+   "stall_times_s": [
+    12.7,
+    35.8,
+    101.1,
+    158.5
+   ]
+  }
+ ],
+ "minutes": 92.2,
+ "stalls": 157
+}

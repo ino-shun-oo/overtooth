@@ -48,6 +48,11 @@ btsnoop*
 *.mobileprovision
 
 # Local development.
+research/earbud-audio/lyrat/build/
+research/earbud-audio/lyrat/managed_components/
+research/earbud-audio/lyrat/sdkconfig
+research/earbud-audio/lyrat/sdkconfig.old
+research/earbud-audio/linux/build/
 __pycache__/
 *.py[cod]
 .venv/
@@ -59,3 +64,18 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Android SDK and Showcase (research/overtooth-android): build outputs and machine-local files.
+.gradle/
+.kotlin/
+build/
+local.properties
+*.so
+*.apk
+*.aab
+*.jks
+*.keystore
+research/overtooth-android/dist/
+# Reviewed, self-generated Showcase demo tracks (see scripts/reviewed_binaries.txt).
+!research/overtooth-android/showcase/src/main/res/raw/demo_stereo.flac
+!research/overtooth-android/showcase/src/main/res/raw/demo_handsfree.flac

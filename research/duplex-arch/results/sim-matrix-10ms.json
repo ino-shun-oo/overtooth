@@ -1,0 +1,1466 @@
+[
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 1,
+    "stall": {
+      "p": 0.0,
+      "ms": 0
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.2,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 0,
+      "frames_received": 484,
+      "frames_played": 500,
+      "concealed": 16,
+      "arrived_too_late": 16,
+      "concealed_percent": 3.2,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.4,
+        20.6,
+        37.0
+      ],
+      "latency_ms_p50_p95_max": [
+        16.9,
+        16.9,
+        16.9
+      ],
+      "contour_r": 0.932,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.99,
+    "music_before_mic_s": 1.05,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 2,
+    "stall": {
+      "p": 0.0,
+      "ms": 0
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.8,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 0,
+      "frames_received": 500,
+      "frames_played": 500,
+      "concealed": 0,
+      "arrived_too_late": 0,
+      "concealed_percent": 0.0,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.5,
+        20.2,
+        29.7
+      ],
+      "latency_ms_p50_p95_max": [
+        45.5,
+        45.5,
+        45.5
+      ],
+      "contour_r": 0.976,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.98,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 4,
+    "stall": {
+      "p": 0.0,
+      "ms": 0
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.8,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 0,
+      "frames_received": 500,
+      "frames_played": 500,
+      "concealed": 0,
+      "arrived_too_late": 0,
+      "concealed_percent": 0.0,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.2,
+        20.1,
+        29.4
+      ],
+      "latency_ms_p50_p95_max": [
+        59.2,
+        59.2,
+        59.2
+      ],
+      "contour_r": 0.976,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.98,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 0.99,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 8,
+    "stall": {
+      "p": 0.0,
+      "ms": 0
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.3,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 0,
+      "frames_received": 500,
+      "frames_played": 500,
+      "concealed": 0,
+      "arrived_too_late": 0,
+      "concealed_percent": 0.0,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.2,
+        20.4,
+        29.9
+      ],
+      "latency_ms_p50_p95_max": [
+        105.3,
+        105.3,
+        105.3
+      ],
+      "contour_r": 0.976,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.98,
+    "music_before_mic_s": 1.05,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 1,
+    "stall": {
+      "p": 0.01,
+      "ms": 40
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.8,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 5,
+      "frames_received": 485,
+      "frames_played": 500,
+      "concealed": 15,
+      "arrived_too_late": 15,
+      "concealed_percent": 3.0,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.2,
+        20.2,
+        60.0
+      ],
+      "latency_ms_p50_p95_max": [
+        24.7,
+        24.7,
+        24.7
+      ],
+      "contour_r": 0.936,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.98,
+    "music_before_mic_s": 1.05,
+    "music_after_mic_s": 0.99,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 2,
+    "stall": {
+      "p": 0.01,
+      "ms": 40
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.5,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 499,
+      "dropped_at_earbud": 1,
+      "stalls": 5,
+      "frames_received": 491,
+      "frames_played": 500,
+      "concealed": 9,
+      "arrived_too_late": 8,
+      "concealed_percent": 1.8,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.3,
+        20.2,
+        67.6
+      ],
+      "latency_ms_p50_p95_max": [
+        44.5,
+        44.5,
+        44.5
+      ],
+      "contour_r": 0.946,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.98,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 0.99,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 4,
+    "stall": {
+      "p": 0.01,
+      "ms": 40
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.1,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 499,
+      "dropped_at_earbud": 1,
+      "stalls": 5,
+      "frames_received": 499,
+      "frames_played": 500,
+      "concealed": 1,
+      "arrived_too_late": 0,
+      "concealed_percent": 0.2,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.1,
+        20.6,
+        69.3
+      ],
+      "latency_ms_p50_p95_max": [
+        70.5,
+        70.5,
+        70.5
+      ],
+      "contour_r": 0.966,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.99,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 8,
+    "stall": {
+      "p": 0.01,
+      "ms": 40
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.3,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 5,
+      "frames_received": 500,
+      "frames_played": 500,
+      "concealed": 0,
+      "arrived_too_late": 0,
+      "concealed_percent": 0.0,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.1,
+        20.0,
+        63.2
+      ],
+      "latency_ms_p50_p95_max": [
+        90.6,
+        90.6,
+        90.6
+      ],
+      "contour_r": 0.976,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.98,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 1,
+    "stall": {
+      "p": 0.01,
+      "ms": 120
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.8,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 501,
+      "frames_sent": 470,
+      "dropped_at_earbud": 31,
+      "stalls": 5,
+      "frames_received": 452,
+      "frames_played": 498,
+      "concealed": 49,
+      "arrived_too_late": 18,
+      "concealed_percent": 9.84,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.2,
+        20.8,
+        147.9
+      ],
+      "latency_ms_p50_p95_max": [
+        26.0,
+        26.0,
+        26.0
+      ],
+      "contour_r": 0.82,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 5.05,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": false,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": false
+  },
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 2,
+    "stall": {
+      "p": 0.01,
+      "ms": 120
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.5,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 501,
+      "frames_sent": 470,
+      "dropped_at_earbud": 31,
+      "stalls": 5,
+      "frames_received": 463,
+      "frames_played": 495,
+      "concealed": 38,
+      "arrived_too_late": 7,
+      "concealed_percent": 7.68,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.5,
+        20.1,
+        141.0
+      ],
+      "latency_ms_p50_p95_max": [
+        45.1,
+        45.1,
+        45.1
+      ],
+      "contour_r": 0.817,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 5.05,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": false,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": false
+  },
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 4,
+    "stall": {
+      "p": 0.01,
+      "ms": 120
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.4,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 468,
+      "dropped_at_earbud": 32,
+      "stalls": 5,
+      "frames_received": 468,
+      "frames_played": 496,
+      "concealed": 32,
+      "arrived_too_late": 0,
+      "concealed_percent": 6.45,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.3,
+        20.4,
+        144.2
+      ],
+      "latency_ms_p50_p95_max": [
+        59.2,
+        59.2,
+        59.2
+      ],
+      "contour_r": 0.882,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 5.07,
+    "music_before_mic_s": 1.05,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": false,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": false
+  },
+  {
+    "transport": "l2cap",
+    "jitter_depth_frames": 8,
+    "stall": {
+      "p": 0.01,
+      "ms": 120
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.3,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 501,
+      "frames_sent": 470,
+      "dropped_at_earbud": 31,
+      "stalls": 5,
+      "frames_received": 470,
+      "frames_played": 494,
+      "concealed": 30,
+      "arrived_too_late": 0,
+      "concealed_percent": 6.07,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.4,
+        19.6,
+        143.4
+      ],
+      "latency_ms_p50_p95_max": [
+        105.3,
+        105.3,
+        105.3
+      ],
+      "contour_r": 0.885,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 5.05,
+    "music_before_mic_s": 1.03,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": false,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": false
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 1,
+    "stall": {
+      "p": 0.0,
+      "ms": 0
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.9,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 0,
+      "frames_received": 500,
+      "frames_played": 500,
+      "concealed": 0,
+      "arrived_too_late": 0,
+      "concealed_percent": 0.0,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.4,
+        20.1,
+        24.4
+      ],
+      "latency_ms_p50_p95_max": [
+        26.7,
+        26.7,
+        26.7
+      ],
+      "contour_r": 0.976,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.98,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 0.98,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 2,
+    "stall": {
+      "p": 0.0,
+      "ms": 0
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.2,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 0,
+      "frames_received": 500,
+      "frames_played": 500,
+      "concealed": 0,
+      "arrived_too_late": 0,
+      "concealed_percent": 0.0,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.6,
+        20.3,
+        28.9
+      ],
+      "latency_ms_p50_p95_max": [
+        42.4,
+        42.4,
+        42.4
+      ],
+      "contour_r": 0.976,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.99,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 4,
+    "stall": {
+      "p": 0.0,
+      "ms": 0
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.5,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 0,
+      "frames_received": 500,
+      "frames_played": 500,
+      "concealed": 0,
+      "arrived_too_late": 0,
+      "concealed_percent": 0.0,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.5,
+        19.6,
+        21.4
+      ],
+      "latency_ms_p50_p95_max": [
+        59.3,
+        59.3,
+        59.3
+      ],
+      "contour_r": 0.976,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.98,
+    "music_before_mic_s": 1.05,
+    "music_after_mic_s": 0.99,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 8,
+    "stall": {
+      "p": 0.0,
+      "ms": 0
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.6,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 0,
+      "frames_received": 500,
+      "frames_played": 500,
+      "concealed": 0,
+      "arrived_too_late": 0,
+      "concealed_percent": 0.0,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.5,
+        19.7,
+        24.9
+      ],
+      "latency_ms_p50_p95_max": [
+        104.6,
+        104.6,
+        104.6
+      ],
+      "contour_r": 0.976,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.99,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 0.99,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 1,
+    "stall": {
+      "p": 0.01,
+      "ms": 40
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.5,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 5,
+      "frames_received": 484,
+      "frames_played": 500,
+      "concealed": 16,
+      "arrived_too_late": 16,
+      "concealed_percent": 3.2,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.2,
+        20.4,
+        63.2
+      ],
+      "latency_ms_p50_p95_max": [
+        27.4,
+        27.4,
+        27.4
+      ],
+      "contour_r": 0.936,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.98,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 2,
+    "stall": {
+      "p": 0.01,
+      "ms": 40
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.2,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 500,
+      "dropped_at_earbud": 0,
+      "stalls": 5,
+      "frames_received": 492,
+      "frames_played": 500,
+      "concealed": 8,
+      "arrived_too_late": 8,
+      "concealed_percent": 1.6,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.1,
+        21.8,
+        63.9
+      ],
+      "latency_ms_p50_p95_max": [
+        42.4,
+        42.4,
+        42.4
+      ],
+      "contour_r": 0.944,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.98,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 1.01,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 4,
+    "stall": {
+      "p": 0.01,
+      "ms": 40
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.3,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 501,
+      "frames_sent": 500,
+      "dropped_at_earbud": 1,
+      "stalls": 5,
+      "frames_received": 499,
+      "frames_played": 501,
+      "concealed": 2,
+      "arrived_too_late": 1,
+      "concealed_percent": 0.4,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.4,
+        20.1,
+        64.2
+      ],
+      "latency_ms_p50_p95_max": [
+        59.0,
+        59.0,
+        59.0
+      ],
+      "contour_r": 0.966,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.99,
+    "music_before_mic_s": 1.03,
+    "music_after_mic_s": 1.01,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 8,
+    "stall": {
+      "p": 0.01,
+      "ms": 40
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.5,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 501,
+      "frames_sent": 500,
+      "dropped_at_earbud": 1,
+      "stalls": 5,
+      "frames_received": 500,
+      "frames_played": 501,
+      "concealed": 1,
+      "arrived_too_late": 0,
+      "concealed_percent": 0.2,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.4,
+        20.0,
+        67.1
+      ],
+      "latency_ms_p50_p95_max": [
+        103.0,
+        103.0,
+        103.0
+      ],
+      "contour_r": 0.976,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 4.99,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 0.99,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": true,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": true
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 1,
+    "stall": {
+      "p": 0.01,
+      "ms": 120
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.5,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 501,
+      "frames_sent": 470,
+      "dropped_at_earbud": 31,
+      "stalls": 5,
+      "frames_received": 455,
+      "frames_played": 497,
+      "concealed": 46,
+      "arrived_too_late": 15,
+      "concealed_percent": 9.26,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.5,
+        19.9,
+        142.7
+      ],
+      "latency_ms_p50_p95_max": [
+        27.1,
+        27.1,
+        27.1
+      ],
+      "contour_r": 0.836,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 5.07,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 0.98,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": false,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": false
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 2,
+    "stall": {
+      "p": 0.01,
+      "ms": 120
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.9,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 468,
+      "dropped_at_earbud": 32,
+      "stalls": 5,
+      "frames_received": 461,
+      "frames_played": 496,
+      "concealed": 39,
+      "arrived_too_late": 7,
+      "concealed_percent": 7.86,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.4,
+        20.0,
+        145.0
+      ],
+      "latency_ms_p50_p95_max": [
+        43.0,
+        43.0,
+        43.0
+      ],
+      "contour_r": 0.852,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 5.08,
+    "music_before_mic_s": 1.05,
+    "music_after_mic_s": 0.99,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": false,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": false
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 4,
+    "stall": {
+      "p": 0.01,
+      "ms": 120
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.7,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 470,
+      "dropped_at_earbud": 30,
+      "stalls": 5,
+      "frames_received": 469,
+      "frames_played": 494,
+      "concealed": 31,
+      "arrived_too_late": 1,
+      "concealed_percent": 6.28,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.3,
+        19.9,
+        144.4
+      ],
+      "latency_ms_p50_p95_max": [
+        59.3,
+        59.3,
+        59.3
+      ],
+      "contour_r": 0.88,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 5.07,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 1.0,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": false,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": false
+  },
+  {
+    "transport": "rfcomm",
+    "jitter_depth_frames": 8,
+    "stall": {
+      "p": 0.01,
+      "ms": 120
+    },
+    "codec": {
+      "codec": "opus",
+      "rate": 16000,
+      "frame_ms": 10,
+      "bitrate": 24000
+    },
+    "music": {
+      "rtp_packets": 169,
+      "seconds_decoded": 7.36,
+      "kbit_s": 332.2,
+      "left_minus_crosstalk_db": 81.4,
+      "right_minus_crosstalk_db": 74.9
+    },
+    "mic": {
+      "frames_captured": 500,
+      "frames_sent": 470,
+      "dropped_at_earbud": 30,
+      "stalls": 5,
+      "frames_received": 470,
+      "frames_played": 493,
+      "concealed": 29,
+      "arrived_too_late": 0,
+      "concealed_percent": 5.88,
+      "wire_kbit_s": 30.4,
+      "arrival_gap_ms_p50_p95_max": [
+        11.4,
+        20.1,
+        138.9
+      ],
+      "latency_ms_p50_p95_max": [
+        100.2,
+        100.2,
+        100.2
+      ],
+      "contour_r": 0.885,
+      "offset_ms": 0
+    },
+    "overlap_seconds": 5.05,
+    "music_before_mic_s": 1.04,
+    "music_after_mic_s": 0.99,
+    "sync_link_commands": [],
+    "sco_links_in_controllers": 0,
+    "hci_commands_sent": {
+      "phone": 22,
+      "earbud": 25
+    },
+    "checks": {
+      "music arrived and left/right stayed separate": true,
+      "microphone arrived and matches the source": false,
+      "both flowed at the same time": true,
+      "no synchronous link was ever requested": true
+    },
+    "pass": false
+  }
+]

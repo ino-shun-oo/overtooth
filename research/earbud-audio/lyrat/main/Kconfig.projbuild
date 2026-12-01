@@ -1,0 +1,19 @@
+menu "Overtooth Duplex LyraT"
+    config OTD_PEER
+        string "Authorized test host Classic Bluetooth address"
+        default ""
+        help
+            Store this in the local sdkconfig outside Git. An empty or malformed
+            address keeps Bluetooth disabled for the wired check.
+    config OTD_OPUS_COMPLEXITY
+        int "Opus encoder complexity"
+        range 0 10
+        default 2
+    config OTD_MIC_SLOT
+        int "ES8388 microphone input slot (0 left, 1 right)"
+        range 0 1
+        default 0
+    config OTD_TRACE
+        bool "Emit UART timing records for accepted microphone frames"
+        default n
+endmenu

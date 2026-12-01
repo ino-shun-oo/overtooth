@@ -1,0 +1,8 @@
+schema = 1
+id = "virtual-duplex"
+model = "Overtooth Virtual Duplex"
+soc = "SIM"
+backend = "host-simulator"
+revisions = ["1"]
+declared = ["a2dp.sink", "hfp.hf", "pcm.stereo", "pcm.concurrent", "hfp.uplink.8000", "hfp.uplink.16000"]
+update_path = "Virtual only."
