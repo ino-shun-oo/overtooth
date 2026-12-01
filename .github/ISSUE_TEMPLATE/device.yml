@@ -1,0 +1,34 @@
+name: Device report
+description: Report results with a phone, earbud, board or Bluetooth adapter that the compatibility page does not list.
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use model names and aggregate numbers only. See [Compatibility](https://github.com/ino-shun-oo/overtooth/blob/main/docs/compatibility.md) for what has been tested."
+  - type: input
+    id: device
+    attributes:
+      label: Device model and role
+      placeholder: "e.g. Pixel 9 (phone), Raspberry Pi 5 (earbud role)"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: OS, firmware and Overtooth versions
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: "Music codec, frame mode, the other end, and how long it ran."
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results
+      description: "What worked and what did not. Say how stereo and the microphone were checked (by ear, decoded audio, counters)."
+    validations:
+      required: true

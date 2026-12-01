@@ -1,11 +1,15 @@
 ## Change and motivation
 
-<!-- Link the issue or experiment record when available. -->
+<!-- What changes, and why. Link the issue or experiment record. -->
 
-## Evidence and validation
+## Evidence
 
-<!-- List commands, repeated conditions, and any unavailable checks. -->
+<!-- Commands you ran and their results. Say which checks need hardware you did not have.
+     Use the status words: verified on hardware / on emulator / in software, implemented, untested. -->
 
-- [ ] I reviewed the diff for identifiers, credentials, raw logs, recordings, and private settings.
-- [ ] I recorded sources and license terms for any included third-party material.
-- [ ] I updated the English and Japanese status summaries if the research findings changed.
+## Checklist
+
+- [ ] `python scripts/check_public_tree.py` passes, and I reviewed the diff for identifiers, credentials, raw logs, recordings and private settings.
+- [ ] New binary files have a recorded origin and license and are listed in `scripts/reviewed_binaries.txt`.
+- [ ] Docs, CHANGELOG and both READMEs are updated if the project status or the public API changed.
+- [ ] The SDK's `api/overtooth-sdk.api` is updated if its public API changed.

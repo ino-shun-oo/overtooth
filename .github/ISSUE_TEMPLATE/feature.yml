@@ -1,0 +1,35 @@
+name: Feature or design proposal
+description: Propose a feature, an API change or a protocol change.
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Android SDK API
+        - Showcase
+        - Overtooth Duplex protocol
+        - Raspberry Pi or embedded
+        - Tooling, CI or docs
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: "What can't be done today, and for whom?"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: "For protocol changes, describe compatibility with draft 1 (HELLO v0)."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How would we know it works?
+      description: "Tests or measurements that would show the change works, and whether they need hardware."
