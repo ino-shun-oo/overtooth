@@ -1,20 +1,36 @@
-name: Tool issue
-description: Report a problem with an Overtooth tool or its documentation.
+name: Bug report
+description: Report a problem with the SDK, the Showcase, a research tool or the documentation.
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: "Report vulnerabilities or possible data exposure privately using SECURITY.md."
+      value: "Report vulnerabilities or possible data exposure privately using SECURITY.md. Check [known issues](https://github.com/ino-shun-oo/overtooth/blob/main/docs/known-issues.md) first."
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Android SDK
+        - Showcase
+        - Raspberry Pi backend
+        - Embedded core or firmware
+        - Host research tools
+        - Documentation
+        - Other
+    validations:
+      required: true
   - type: input
     id: revision
     attributes:
-      label: Tool and commit
+      label: Commit, version or tool
+      placeholder: "e.g. main @ abc1234, SDK 0.2.0, pi_ctl.py"
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
       label: Environment and steps
-      description: "Provide software versions and device models. Keep device identifiers and raw logs private."
+      description: "Device models, OS and firmware versions, codec and frame mode. Keep Bluetooth addresses, keys and raw logs private."
     validations:
       required: true
   - type: textarea
@@ -23,3 +39,10 @@ body:
       label: Expected and observed behavior
     validations:
       required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed Bluetooth addresses, serial numbers, keys, recordings and raw logs from this report.
+          required: true

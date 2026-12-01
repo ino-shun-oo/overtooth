@@ -1,5 +1,8 @@
 name: Research checks
 
+# Hardware-free checks only. Nothing here opens a Bluetooth controller, a phone or a Raspberry Pi;
+# results that need hardware are recorded under research/ and are never produced by CI.
+
 on:
   push:
   pull_request:
@@ -7,9 +10,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  checks:
-    runs-on: windows-2025
+  privacy:
+    name: Privacy audit and links
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -20,12 +28,71 @@ jobs:
           python-version: "3.13"
       - name: Check tracked files and history for private data
         run: python scripts/check_public_tree.py
-      - name: Compile research tools
-        run: python -m compileall -q research/a2dp-mic/tools
-      - name: Run the hardware-free check
+      - name: Check relative links in Markdown
+        run: python scripts/check_links.py
+
+  python:
+    name: Python self-tests (Windows)
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Install the pinned hardware-free environment
         run: |
           python -m pip install -r requirements/selftest.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python research/a2dp-mic/tools/dual_link.py --selftest
+      - name: Compile research tools
+        run: python -m compileall -q research/a2dp-mic/tools research/duplex-arch research/earbud-audio research/overtooth-android/tools scripts
+      - name: A2DP signal self-test
+        run: python research/a2dp-mic/tools/dual_link.py --selftest
+      - name: Duplex reference self-test
+        run: python research/duplex-arch/overtooth_duplex.py
+      - name: Stall attribution self-test
+        run: python research/duplex-arch/attribute_stalls.py --self-test
+      - name: Raspberry Pi backend unit tests
+        run: python -m unittest discover -s research/earbud-audio/linux -p "test_*.py" -v
+      - name: Embedded profile and trial-audio tests
+        working-directory: research/earbud-audio
+        run: python -m unittest test_profiles test_trial_audio -v
+
+  embedded:
+    name: Embedded C checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Build and run the portable C checks with UBSan
+        run: python research/earbud-audio/run_offline_checks.py --cc gcc --sanitize
+
+  android:
+    name: SDK core tests (JVM)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: research/overtooth-android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Run the SDK core tests
+        run: ./gradlew --no-daemon :sdk-core:test
+      - name: Keep the test report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdk-core-test-report
+          path: research/overtooth-android/sdk-core/build/reports/tests/test
+          if-no-files-found: ignore

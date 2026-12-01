@@ -1,5 +1,6 @@
 name: Experiment or replication
 description: Propose an experiment or report a replication.
+labels: ["experiment"]
 body:
   - type: markdown
     attributes:
