@@ -1,67 +1,141 @@
 # Overtooth 組み込み研究の引き継ぎ
 
-更新日 2026-11-30 JST
+更新日 2026-12-01 JST
 
 作業ブランチ `research/earbud-audio`
 
-1. Pi向けのLinuxバックエンド、P4.2診断ツール、A2DP経路の修正をローカルに保存した。
-2. PipeWireが既定で生成するA2DP受信ストリームを旧 `route.py` が除外することを、配布ソースと模擬グラフで確認した。受信ノードを `Audio/Source` に指定する修正を用意した。
-3. P4.1は完了。P4.2は一度出音した後に無音となった。今回の診断コマンドはPiで未実行、修正は未適用で、無音時の原因の実機確認と再生復旧は保留中。
-4. 次回はP4.2の修正前診断から再開する。今回の引き継ぎ範囲はP4.2の再生確認まで。P4.3以降は保留する。
+1. OwnerがA2DP経路修正を適用し、SBCで音楽が再生できることを実機で確認した。
+2. ALSA直接出力は左右独立。Androidからの左専用動画では右からも聞こえた。左右独立の試験WAVと、BlueZ・PipeWireの検査と2箇所のPCM比較をまとめた診断を追加した。
+3. 専用WAVで左区間は左スピーカーのみ、右区間は右スピーカーのみから聞こえたとOwnerが確認した。SBC再生とHeadphonesモニターの結果を合わせてP4.2は合格。
+4. P4.3とP4.4は合格。SBCステレオ再生とRFCOMM上りの同時動作を実機で確認した。HCI付き試行でも左右分離が聞こえ、SCO/eSCO関連は0件だった。次は上り開始が遅れた原因を診断し、P4.5のAAC-LC試験を準備する。
 
-## P4.2の再開手順
+## P4.4の合格試行と既知の問題
 
-最後の実機報告では専用メディアサービスが稼働し、専用PipeWireに接続できた。ログは `OTD_MEDIA_WAIT` で止まり、`inspect` は `codec=unknown`、両側のリンクは0だった。旧 `inspect` の `unknown` は送信元と出力の組を解決できなかった場合にも出る。BlueZのSBC Transportそのものは修正前診断で確認する。
+HCIを90秒観測した追加試行ではACLデータ6,119件、SCO/eSCO関連4カウンターは0。Androidは接続ループ2回のうち後半の1回で、試行開始約46.26秒後からOpus 1,375フレームを受信した。受信区間の欠番・順序逆転は0。Ownerは試行の最後まで左右のスピーカーが別々に聞こえたことを確認した。 [HCI付き再試行](research/earbud-audio/linux/PHASE4.md#hci付き再試行)
 
-### 1. 修正前の状態を採取する
+60秒再試行では、Androidが上り1セッションで10 ms Opusを5,705フレーム受信し、欠番・順序逆転0、PONG 58回。上り動作中のHeadphonesモニターを18.05秒採取し、左右とも対側のテスト音は検出下限だった。Ownerは通信中にPiで左右が別々に聞こえ、全フレームを復号した57.05秒のWAVでも発話を聞き取れたと確認した。この試行のHCI集計は未受領。 [60秒の同時試行](research/earbud-audio/linux/PHASE4.md#60秒の同時試行)
 
-Windows側の更新アーカイブは、組み込みWorktreeと同階層の `overtooth-phase4-build/overtooth-p42-routing-update.tar.gz`。SHA-256は `837ef0b2fa2e11bd8dff28adcbf108decc158045725225c02117ad1ce46016ef`。診断スクリプトと `fix/` 以下の置換用ファイルが入っている。
+Piの75秒間のHCI観測はACLデータ6,974件、SCO/eSCO関連4カウンターはすべて0。Androidの同試行の記録はRFCOMM 1セッション、10 ms Opusを2,633フレーム受信、欠番・順序逆転ともに0、PONG 27回。全フレームをWindowsで26.33秒のWAVに復号した。OwnerはPiの有線スピーカーで音楽が流れたが左右が分かれて聞こえなかったと報告した。同じ音源での比較と、WAV内の声の聞き取りが残る。 [実機測定記録](research/earbud-audio/linux/PHASE4.md#p44-初回の実機試行)
 
-**Windows PowerShell**で組み込みWorktreeを開き、以前使用したSSH接続先に転送する。
+## P4.4の実行手順
+
+同じPi・Android間で、SBCステレオ音楽をPiの有線スピーカーへ出しながらC270から声を送る。A2DPとマイクサービスは稼働中の状態を使う。Piで一時承認エージェントを開き、別のSSH画面で試行前から `python3 linux/pi_ctl.py radio --seconds 75` を実行する。Androidは `play=false` で受信を保存する。曲の継続、録音した声、ACLがある試行でのSCO/eSCOの観測0を照合する。 [P4.4の実行手順](research/earbud-audio/linux/README.md#p44--sbc音楽とc270の同時試験)
+
+`radio` は計測中に画面表示がなく、観測窓が終了してから集計JSONを出力する。
+
+HCI付き試行でPiは1回だけ上りを受理し、約14.31秒で1,378フレームを送出した。収音欠落、PCMおよび送信キュー破棄、期限切れ、符号化エラー、xrun、送信待ちは0。Androidには開始27.83秒後のI/Oエラーと、その18.43秒後の初回音声受信が記録されている。BlueZは初回失敗付近と試行終了付近に、切断処理時の接続先照会で `ENOTCONN` を記録した。初回失敗の発端は未確認。再発時はAndroidの例外と接続・承認・最初の音声の時刻を試行中に記録する。P4.5ではPiの既存SBC経路を使える状態で、インストール済みのPipeWire `1.4.2-1+rpt5` に対応するAAC-LCプラグインを準備する。 [P4.4の接続経過](research/earbud-audio/linux/PHASE4.md#上り開始遅れの切り分け)
+
+## P4.5の再開手順
+
+`aac_build.py` はRaspberry PiのPipeWire `1.4.2-1+rpt5` の配布ソースに対応した。Windowsで公式アーカイブ3点のハッシュを照合し、LinuxバックエンドのPythonテスト22件が通過した。Pi上でAACプラグインのビルドと共有ライブラリの読み込み確認に成功。`stereo_probe.py --graph-only` でAAC、activeなMPEG-2 AAC-LC、重複のないFL→FL・FR→FRを実機で確認した。次はテストWAVの左右を聴感で確認し、同じAndroidでC270上りを動かして無線観測と受信録音を照合する。 [P4.5の手順](research/earbud-audio/linux/README.md#p45--aac-lcでの同時試験)
+
+Piの初回ビルドはMesonが既定でWirePlumberを取得しようとしたため構成が止まった。`-Dsession-managers=[]` と `--wrap-mode=nodownload` を追加し、Ownerによる再実行で `Installed the private AAC plugin for the Phase 4 media service.` を確認した。
+
+OwnerはAAC-LCで左右が別々に聞こえなかったと報告した。同時マイク試験は保留。SBCで左右分離を確認済みの専用WAVをAndroidからPiに流し、既存の `python3 linux/stereo_probe.py --seconds 18` でHeadphones側のPCMを確認する。受信側の観測点も採取できれば比較する。更新版はAAC Transportのチャンネル数も表示する。 [AAC-LCの左右分離の調査](research/earbud-audio/linux/PHASE4.md#p45-aac-lcの左右分離)
+
+上り開始前に専用WAVを再生した基準試行では、Ownerが左右別々に聞こえたと確認した。Headphonesモニターは17.96秒で、左68窓・右82窓の両方で反対チャンネルは検出下限。60秒の同時試行と比較する際の基準として保存した。 [再測定の詳細](research/earbud-audio/linux/PHASE4.md#p44-左右分離の再測定)
+
+## P4.3の測定と診断履歴
+
+最終試行ではOwnerがC270の声をAndroidの本体スピーカーから聞き取った。RFCOMMは1セッション、10 ms Opusを2,453フレーム受信、シーケンス欠番0、PONG 25回。Androidの実ルートはスピーカー（タイプ2）、音量84/150、書き込みエラー0。収音時刻からAndroid出力までの推定は中央値77.5 ms、P95 88.7 ms、P99 89.5 ms。 [実機測定記録](research/earbud-audio/linux/PHASE4.md#p43-合格試行)
+
+`gain=0.5 pcm=true` の接続成功試行で10 ms Opusを2,382フレーム受信し、シーケンス欠番0、PONG 24、Android側PLC 6回。Androidの再生直前PCMは48 kHz・23.77秒、RMS −16.6 dBFS、ピーク −6.0 dBFS。Android出力時刻からの遅延推定は中央値76.7 ms、P95 100.1 ms、P99 100.4 ms。Ownerはこの試行も無音と確認した。 [再生直前PCMの測定記録](research/earbud-audio/linux/PHASE4.md#p43-android再生直前のpcm測定)
+
+Ownerの画面では初回の診断版のボタンが見えなかった。改訂した `overtooth-android-playout-diagnostics-v2.apk` は表示名 **OTD Host Diagnostics**、確認用バージョン `0.1.1-playout-diag`。Ownerが端末上のバージョンと音声テストの起動を確認した。ADBの対象が複数ある場合は、USB接続が1台なら `-d`、複数なら試験端末を `-s` で指定する。
+
+初回の単独テストでは実際のルートが内蔵スピーカー（タイプ2）、その時点のメディア音量の表示は0/150で、AudioTrackは36,000フレームの書き込みと再生ヘッドの進行を記録した。その後Ownerは音量表示が0から最大へ移動し、無音が続いたと報告した。さらに、短いテスト音がAndroid本体から聞こえたと確認した。表示が変動した原因と出音までに変更した条件は未確認。
+
+次はテスト音が聞こえた音量を使い、Android上でC270の声を聞けることを確認する。Piの承認エージェントを開いた状態で既存のペアリングを使う。ADBの接続先が複数あるWindows PowerShellでは、USBで接続した試験端末の識別子をそのセッションの `ANDROID_SERIAL` に指定してから `run_phone.py` を実行する。P4.4はマイクの出音確認後に進む。
+
+再試行でAndroidはRFCOMM接続1回、10 ms・16 kHzモノラルOpusを2,306フレーム受信、シーケンス欠番0、PONG 24回を記録した。接続に約6.46秒を要し、実際の受信区間は約23.08秒だった。Android再生側の締切超過とPLCは各16回。Androidの出力時刻に基づく遅延推定は中央値108.0 ms、P95 110.7 ms、P99 111.0 ms。
+
+PiではC270を48 kHzで開き、10 ms Opusを2,310フレーム送出した。取得欠落、PCM破棄、送出キュー破棄、期限切れ、符号化失敗、ALSA xrunは各0。Ownerは出音を確認できなかった。WindowsでAndroidの受信データ2,306フレームをすべて復号し、23.06秒、全体のRMS −16.4 dBFSを確認した。試聴用WAVはホストのGit外の計測フォルダに保存した。P4.3は上り通信成立・Androidの出音未達。 [P4.3の定量記録](research/earbud-audio/linux/PHASE4.md#p43-rfcomm接続後の受信と再生)
+
+### Androidで聞こえない場合の再試験
+
+1. OwnerはWindowsの復号WAVに話した声が入っていたことを確認した。Androidでは別のアプリの音を本体スピーカーから再生し、メディア音量を確認する。
+2. `gain=0.5 pcm=true` の最初の試行は `connect_ms=-1`、受信0、PCM未生成。次はPi側のサービス承認エージェントを起動し、`Default agent request successful` を確認する。試験が終わるまで端末を維持し、登録済みAndroidのOvertooth Duplexへの要求を承認する。Androidの音量は低めから上げ、本体をC270から離す。
+3. 聴感と、Android側で音声出力に渡す直前のPCMを照合する。以前の `output_route` はアプリが選んだ優先出力で、実際のルートは未計測。P4.4は保留。
+
+**Windows PowerShell**のホスト研究フォルダで実行する。
+
+```powershell
+py -3.13 android/run_phone.py "name=Pi codec=1 seconds=30 play=true gain=0.5 pcm=true"
+```
+
+### 初回の拒否と再試行方法
+
+初回の30秒試行は `connect_ms=-1`、接続ループ36回、コーデック未選択、受信0、PONG 0。Androidのコードは `socket.connect()` が完了したあとに接続時間を記録する。RFCOMM接続がAndroid側で成功しておらず、HELLO・STARTやC270の収音に進んだ証拠はない。
+
+Pi側は `OTD_READY draft=1 wire_version=0`、`ActiveState=active`、`SubState=running`。提示されたログに `OTD_OPEN` はなかった。AndroidのOTDログは `read failed` と `ret: -1` を返した。BlueZの同試行のログに、Overtooth Duplexの `org.bluez.Error.Rejected` と `Authentication attempt without agent` が繰り返し記録され、承認エージェント不在による拒否を確認した。
+
+**Raspberry PiのSSHシェル**でBlueZ側のログを再確認する場合は、次で識別子を伏せて表示する。
+
+```sh
+sudo journalctl -b -u bluetooth.service --no-pager -n 20 \
+  -g 'Overtooth Duplex|Authentication attempt without agent|authorization failure' |
+  sed -E 's/([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}/[address]/g'
+```
+
+上りユニットが稼働したまま、別のPi端末で `bluetoothctl --agent DisplayYesNo` を開始し、`default-agent` を入力する。Windowsから同じ30秒試験を1回実行する。承認要求が出たら、登録済みAndroidからのOvertooth Duplex（UUID `0f7e0001-4f54-4455-504c-455800000000`）であることを確認して承認する。試験後は `quit` で終了する。 [BlueZのRFCOMM承認経路](https://github.com/bluez/bluez/blob/5.82/src/profile.c) · [BlueZのサービス承認](https://github.com/bluez/bluez/blob/5.82/doc/org.bluez.Agent.rst)
+
+Androidの接続エラーを再取得する場合は、**Windows PowerShell**で次を実行する。
+
+```powershell
+py -3.13 android/adb.py logcat -d -s 'OTD:I' '*:S' |
+  Select-String 'link lost or not there yet:' | Select-Object -Last 3
+```
+
+Androidの音楽を一時停止する。**Raspberry PiのSSHシェル**でマイクサービスを起動し、`OTD_READY` を確認する。
+
+```sh
+cd ~/overtooth-phase4
+python3 linux/pi_ctl.py start mic
+python3 linux/pi_ctl.py logs mic
+```
+
+最初の実機起動ではsystemdが起動要求に応答した直後にログを読み、ログなしと表示された。原因は確認中。現在のユニットを起動したまま、次で `OTD_READY` と稼働状態を確認する。更新版の制御スクリプトは、新規起動分の `OTD_READY` を最大12秒待つ。
+
+```sh
+python3 linux/pi_ctl.py logs mic
+systemctl --user show overtooth-p4-uplink.service \
+  -p LoadState -p ActiveState -p SubState -p Result -p MainPID -p ExecMainStatus
+```
+
+既存のAndroidホスト計測アプリを使い、**Windows PowerShell**のホスト研究フォルダ `research/duplex-arch` から実行する。Androidの音量を下げてC270から離し、30秒の試験中にC270へ短い言葉を話す。
+
+```powershell
+py -3.13 android/run_phone.py "name=Pi codec=1 seconds=30 play=true gain=0.1"
+```
+
+Piの `logs mic` で `OTD_OPEN`、`OTD_PCM`、`OTD_CAPTURE` の `frame_ms=10` を確認する。Androidの受信フレーム、PING/PONG、話した内容の復号を記録する。P4.3の実機確認後にP4.4を扱う。 [試験手順](research/earbud-audio/linux/README.md#androidホストをwindowsから操作する場合)
+
+## P4.2 左右分離の再現手順
+
+- 最後の実機報告は `ActiveState=active`、`private_graph=reachable`、`codec=sbc`、Bluetooth側・Headphones側ともリンク2、`OTD_MEDIA_ROUTE codec=sbc`。このリンク数だけではFL/FRの組み合わせや重複は確定しない。
+- 専用WAVの測定では、SBC Joint Stereo、44.1 kHz受信→48 kHz Headphones、全リンクがFL→FL・FR→FR、Headphonesへの重複入力0。17.96秒のHeadphonesモニターで反対側のトーンは検出されなかった。受信側PCMは0秒。 [実機測定の記録](research/earbud-audio/linux/PHASE4.md#専用wavのpi実機測定)
+- Windowsの `overtooth-phase4-build/overtooth-p42-stereo.wav` は左660 Hzと右990 Hzを交互に収録した31秒の試験WAV。SHA-256は `6b91ba2b207327f00f53027164397cedd315a6e822c21d3dad4abdecb4b600aa`。音源はGit外に保存し、`stereo_probe.py --generate` で再生成できる。
+
+**Windows PowerShell**で組み込みWorktreeを開き、診断スクリプトだけを転送する。
 
 ```powershell
 $pi = 'overtooth@overtooth'
-$repo = git rev-parse --show-toplevel
-$update = Join-Path (Split-Path -Parent $repo) 'overtooth-phase4-build\overtooth-p42-routing-update.tar.gz'
-scp $update "${pi}:~/overtooth-p42-routing-update.tar.gz"
+scp './research/earbud-audio/linux/stereo_probe.py' "${pi}:~/overtooth-phase4/linux/stereo_probe.py"
 ```
 
-**Raspberry PiのSSHシェル**で、Androidのメディア出力先をPiにして音楽を再生した状態で実行する。`PYTHONPATH` はPiに導入済みの旧 `pi_ctl.py` と `route.py` を診断に使うための指定。診断のためのサービス再起動や再ペアリングは不要。
+WAVをAndroidへコピーし、メディア出力をPiにして音楽プレーヤーで再生する。開始から数秒以内に **Raspberry PiのSSHシェル**で実行する。既存バンドルの `trial_audio.py` と、修正時に入れた `media_diag.py` を使う。
 
 ```sh
-update="$HOME/overtooth-p42-update"
-mkdir -p "$update" &&
-tar -xzf "$HOME/overtooth-p42-routing-update.tar.gz" -C "$update" &&
-cd "$HOME/overtooth-phase4" &&
-PYTHONPATH="$PWD/linux" python3 "$update/media_diag.py"
+cd ~/overtooth-phase4
+python3 linux/stereo_probe.py --seconds 18
 ```
 
-### 2. 診断結果で適用を判断する
+- 専用WAVでも対側のスピーカーから聞こえる場合は、その聴感を記録する。元の動画との差と、Headphonesモニター以降の出力を切り分ける。
+- 受信PCMを再測定する場合は、採取をノードのレートに合わせた更新版 `stereo_probe.py` を転送する。測定が成立しない場合は、新しい `link_checks` の出力を保存する。
+- 受信側の分離が良く、Headphonesモニターだけ悪ければ、FL/FRリンクやHeadphonesの同じポートに入る複数のリンクを確認する。
+- 採取のFL/FR検証が通らない場合は同じ再生で `python3 linux/stereo_probe.py --graph-only` を使う。PCMはPi上で一時処理し、集計だけを記録する。
 
-- 登録済みAndroidのSBC Transportが `pending` または `active` で、`pipewire.routing.enrolled_a2dp_stream_nodes` と `headphones_sink_nodes` の両方にIDがあれば、旧構成のクラス不一致が実機でも確認できる。
-- 条件が異なる場合は修正適用を保留し、`bluez`、`pipewire.routing`、`services` を確認する。必要に応じて `pipewire.devices` のプロファイルと出力経路、`nodes`、`ports`、`links` を調べる。
-
-クラス不一致を確認できた場合に限り、**Raspberry PiのSSHシェル**で修正を反映する。再起動するのはOvertoothのメディアサービスのみ。
-
-```sh
-cd "$HOME/overtooth-phase4" &&
-update="$HOME/overtooth-p42-update" &&
-install -m 0644 "$update/media_diag.py" linux/media_diag.py &&
-install -m 0644 "$update/fix/route.py" linux/route.py.new &&
-install -m 0644 "$update/fix/pi_ctl.py" linux/pi_ctl.py.new &&
-systemctl --user stop overtooth-p4-media.service &&
-mv linux/route.py.new linux/route.py &&
-mv linux/pi_ctl.py.new linux/pi_ctl.py &&
-python3 linux/pi_ctl.py start a2dp
-```
-
-再生中に `python3 linux/pi_ctl.py inspect` と `python3 linux/pi_ctl.py logs a2dp` を実行する。`codec=sbc`、`bt_output_links=2`、`headphones_input_links=2`、および左右別々の出音を実機で確認してP4.2を判定する。
-
-### 保存済みの実装と検証
-
-- `6227d27` で専用PipeWireの `inspect` とユーザー領域へのログ保存を追加した。`deb696a` で診断、受信A2DPのノード種別指定、WirePlumberの保存状態の分離、登録端末とALSAカードの照合、再生成されたノードの再接続を追加した。
-- WindowsでLinuxバックエンド用のPythonテスト15件、Pythonの構文検査、配布アーカイブの内容確認に合格した。修正前の診断は `6227d27` のモジュールを読み込めることをWindows上で確認した。Piでの診断実行、修正後の再生、左右分離は未確認。 [P4.2の調査記録と技術資料](research/earbud-audio/linux/PHASE4.md#後続試行の無音と修正)
-- 終了時のPiの観測値と未取得項目はPhase 4の測定記録に保存した。ホスト側のPC→Android実測とPiの結果は試験機材ごとに区別する。 [Piの測定記録](research/earbud-audio/linux/PHASE4.md) · [変更履歴](CHANGELOG.md)
+WindowsのFFmpeg SBC Stereo往復で、既知のテスト信号の反対側が計算下限のままだったことを確認した。PiではHeadphones側を測定済みで、受信側のPCM比較と更新版の実機検証が残る。 [P4.2の測定記録](research/earbud-audio/linux/PHASE4.md#2026-12-01-sbc再生復旧と左右分離) · [詳しい試験手順](research/earbud-audio/linux/README.md#p42-左右が混ざる箇所を調べる)
 
 ## 以前の研究記録
 

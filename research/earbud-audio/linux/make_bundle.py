@@ -16,6 +16,7 @@ FILES = (
     "linux/pi_rfcomm.c", "linux/pi_ctl.py", "linux/route.py", "linux/radio.py",
     "linux/metrics.py", "linux/aac_build.py", "linux/media_diag.py", "linux/test_media_diag.py",
     "linux/test_route.py", "linux/test_metrics.py", "linux/test_pi_ctl.py",
+    "linux/stereo_probe.py", "linux/test_stereo_probe.py",
 )
 
 

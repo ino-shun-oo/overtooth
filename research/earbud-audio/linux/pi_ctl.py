@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 
+from aac_build import FDK_LIBDIR, LIBRARY as AAC_LIBRARY, VERSIONS as AAC_VERSIONS, installed_pipewire_version
 from route import alsa_index, find_route, normalized, properties, stop
 
 HERE = Path(__file__).resolve().parent
@@ -193,14 +194,35 @@ def deploy():
 def start_unit(unit, *args):
     if unit_active(unit):
         print(f"{unit} already active")
-        return
+        return None
     path = unit_log(unit)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     os.close(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600))
+    offset = log_offset(unit)
     command(["systemd-run", "--user", f"--unit={unit}", "--collect", "--property=Type=exec",
              "--property=CPUAccounting=yes", "--property=MemoryAccounting=yes",
              f"--property=StandardOutput=append:{path}", "--property=StandardError=inherit",
              f"--working-directory={HERE}", sys.executable, str(Path(__file__).resolve()), *args])
+    return offset
+
+
+def wait_mic_ready(offset):
+    deadline = time.monotonic() + 12
+    while True:
+        records = read_unit_log(MIC_UNIT, offset).splitlines()
+        marker = next((line for line in reversed(records)
+                       if line.startswith(("OTD_READY ", "OTD_REGISTER_FAILED "))), "")
+        if marker.startswith("OTD_REGISTER_FAILED "):
+            raise RuntimeError(marker)
+        if not unit_active(MIC_UNIT):
+            raise RuntimeError("The mic service exited before it was ready. Run pi_ctl.py logs mic.")
+        if marker:
+            print(marker)
+            return
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise RuntimeError("The mic service is active, but BlueZ profile readiness is pending. Run pi_ctl.py logs mic.")
+        time.sleep(min(0.25, remaining))
 
 
 def stop_units(resume_existing=True):
@@ -213,8 +235,6 @@ def stop_units(resume_existing=True):
 
 
 def start_media(codec, isolate):
-    if codec == "aac" and not stock_aac() and not (STATE / "aac" / "ready").exists():
-        raise RuntimeError("AAC is unavailable. Run aac-build after the SBC duplex milestone.")
     if unit_active(MEDIA_UNIT):
         return
     paused = False
@@ -242,11 +262,22 @@ def start(mode, codec, trace, isolate):
     if mode in ("a2dp", "duplex"):
         start_media(codec, isolate)
     if mode in ("mic", "duplex"):
-        start_unit(MIC_UNIT, "_uplink", *(("--trace",) if trace else ()))
+        offset = start_unit(MIC_UNIT, "_uplink", *(("--trace",) if trace else ()))
+        if offset is not None:
+            wait_mic_ready(offset)
 
 
 def stock_aac():
-    return next(Path("/usr/lib").glob("*/spa-0.2/bluez5/libspa-codec-bluez5-aac.so"), None)
+    return next(Path("/usr/lib").glob(f"*/spa-0.2/bluez5/{AAC_LIBRARY}"), None)
+
+
+def require_aac(local):
+    ready = local / "ready"
+    if ready.is_file() and (local / "spa" / "bluez5" / AAC_LIBRARY).is_file():
+        version = installed_pipewire_version()
+        if version in AAC_VERSIONS and ready.read_text(encoding="ascii").strip() == version:
+            return
+    raise RuntimeError("AAC plugin missing or built for a different PipeWire version. Run aac-build.")
 
 
 def wireplumber_config(codec):
@@ -285,7 +316,7 @@ def media(codec):
             local = STATE / "aac"
             system = next(Path("/usr/lib").glob("*/spa-0.2/bluez5/libspa-bluez5.so"))
             env["SPA_PLUGIN_DIR"] = f"{local / 'spa'}:{system.parent.parent}"
-            env["LD_LIBRARY_PATH"] = str(local / "fdk" / "usr/lib/aarch64-linux-gnu")
+            env["LD_LIBRARY_PATH"] = str(local / "fdk" / FDK_LIBDIR)
         try:
             children.append(subprocess.Popen(["pipewire"], env=env))
             for _ in range(60):
@@ -492,6 +523,8 @@ def main():
             case "pair":
                 pair(args.isolate_wireplumber)
             case "start" | "restart":
+                if args.mode != "mic" and args.codec == "aac" and not stock_aac():
+                    require_aac(STATE / "aac")
                 if args.action == "restart":
                     stop_units(resume_existing=False)
                 start(args.mode, args.codec, args.trace, args.isolate_wireplumber)

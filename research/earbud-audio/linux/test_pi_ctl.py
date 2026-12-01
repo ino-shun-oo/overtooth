@@ -53,15 +53,63 @@ class LogTest(unittest.TestCase):
     def test_start_uses_local_log_and_leaves_an_active_unit_alone(self):
         unit = pi_ctl.MIC_UNIT
         with patch.object(pi_ctl, "unit_active", side_effect=[False, True]), redirect_stdout(io.StringIO()):
-            pi_ctl.start_unit(unit, "_uplink")
-            pi_ctl.start_unit(unit, "_uplink")
+            self.assertEqual(pi_ctl.start_unit(unit, "_uplink"), 0)
+            self.assertIsNone(pi_ctl.start_unit(unit, "_uplink"))
         path = pi_ctl.unit_log(unit)
         self.assertTrue(path.is_file())
         self.run_subprocess.assert_called_once()
         self.assertIn(f"--property=StandardOutput=append:{path}", self.run_subprocess.call_args.args[0])
 
+    def test_wait_mic_ignores_ready_from_an_earlier_invocation(self):
+        path = pi_ctl.unit_log(pi_ctl.MIC_UNIT)
+        path.parent.mkdir()
+        path.write_bytes(b"OTD_READY old\n")
+
+        def append_ready(_duration):
+            with path.open("ab") as log:
+                log.write(b"OTD_READY draft=1 wire_version=0\n")
+
+        stdout = io.StringIO()
+        with (patch.object(pi_ctl, "unit_active", return_value=True),
+              patch.object(pi_ctl.time, "sleep", side_effect=append_ready) as sleep, redirect_stdout(stdout)):
+            pi_ctl.wait_mic_ready(pi_ctl.log_offset(pi_ctl.MIC_UNIT))
+        sleep.assert_called_once()
+        self.assertEqual(stdout.getvalue(), "OTD_READY draft=1 wire_version=0\n")
+
+    def test_wait_mic_reports_registration_error_and_exit(self):
+        failure = "OTD_REGISTER_FAILED AlreadyExists"
+        with patch.object(pi_ctl, "read_unit_log", return_value=failure + "\n"):
+            with self.assertRaisesRegex(RuntimeError, failure):
+                pi_ctl.wait_mic_ready(0)
+        with patch.object(pi_ctl, "unit_active", return_value=False):
+            with self.assertRaisesRegex(RuntimeError, "exited before it was ready"):
+                pi_ctl.wait_mic_ready(0)
+
 
 class MediaInspectTest(unittest.TestCase):
+    def test_aac_restart_keeps_sbc_running_when_the_private_plugin_is_stale(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state = Path(temporary)
+            aac = state / "aac"
+            plugin = aac / "spa" / "bluez5" / pi_ctl.AAC_LIBRARY
+            plugin.parent.mkdir(parents=True)
+            plugin.touch()
+            (aac / "ready").write_text("1.4.2-1\n", encoding="ascii")
+            with (patch.object(pi_ctl, "STATE", state),
+                  patch.object(pi_ctl, "stock_aac", return_value=None),
+                  patch.object(pi_ctl, "installed_pipewire_version", return_value="1.4.2-1+rpt5"),
+                  patch.object(pi_ctl.sys, "argv", ["pi_ctl.py", "restart", "duplex", "--codec", "aac"]),
+                  patch.object(pi_ctl, "stop_units") as stop_units,
+                  patch.object(pi_ctl, "start") as start,
+                  patch.object(pi_ctl.sys, "stderr", io.StringIO())):
+                self.assertEqual(pi_ctl.main(), 1)
+                stop_units.assert_not_called()
+                start.assert_not_called()
+                (aac / "ready").write_text("1.4.2-1+rpt5\n", encoding="ascii")
+                self.assertEqual(pi_ctl.main(), 0)
+                stop_units.assert_called_once_with(resume_existing=False)
+                start.assert_called_once_with("duplex", "aac", False, False)
+
     def test_a2dp_sink_roles_do_not_register_a_headset_profile(self):
         for codec, choices in (("sbc", "sbc"), ("aac", "sbc aac")):
             config = pi_ctl.wireplumber_config(codec)
