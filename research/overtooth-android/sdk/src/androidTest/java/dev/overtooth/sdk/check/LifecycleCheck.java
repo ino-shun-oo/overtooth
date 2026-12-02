@@ -51,12 +51,14 @@ import dev.overtooth.sdk.internal.NativeOpus;
  *                 followed by an ordinary start that must work
  *   nopermission  (RECORD_AUDIO revoked by the runner beforehand) the start fails with PERMISSION_MISSING and leaves
  *                 nothing behind
- *   leaks N       N cycles, then: SDK threads 0, all threads +3 at most, file descriptors +5 at most, Java and native
+ *   leaks N       N cycles, then: SDK threads 0, threads other than Android's binder pool +3 at most, file descriptors +5 at most, Java and native
  *                 heap +2 MB at most, no active recording; and 10000 Opus encoder/decoder create-use-close cycles with
  *                 native heap +2 MB at most
  *   codecsafety N QA-001: wrong arguments to OpusCodec throw in Java; wrong arguments straight to the native layer
  *                 return an error and change nothing outside the arrays (guard values checked); then N random calls
  *                 (fuzzing): no crash, no write past what a call returns, every out-of-range call refused
+ *   apisafety     QA-003/004/005: NaN, infinite and overflowing options, a huge openStream size, Overtooth.get(null)
+ *                 and wrong MicStream.read arguments all throw the documented exception; legal edge values work
  *   codec N       time of the native Opus per 10 ms frame (16 kHz, 24 kbit/s, speech-like test signal): encode,
  *                 decode, and concealment of a lost frame. Passes if each is under 1 ms per frame (10 % of a frame)
  *
@@ -97,6 +99,7 @@ public class LifecycleCheck extends Instrumentation {
                 case "leaks": v = leaks(count); break;
                 case "codec": v = codec(count); break;
                 case "codecsafety": v = codecSafety(count); break;
+                case "apisafety": v = apiSafety(); break;
                 default: v = new Verdict("unknown suite " + suite, false);
             }
             Log.i(TAG, "SUMMARY suite=" + suite + " passed=" + v.passed + " " + v.summary);
@@ -550,6 +553,107 @@ public class LifecycleCheck extends Instrumentation {
                 apiCases.length, fuzzCalls, decoded, refused, violations, problems), problems.isEmpty());
     }
 
+    /** Live threads other than Android's binder pool, which grows on demand and is not the app's (QA note on ce8cc99). */
+    static int threadsWithoutBinder() {
+        int n = 0;
+        for (Thread t : Thread.getAllStackTraces().keySet()) if (t.isAlive() && !t.getName().startsWith("binder:")) n++;
+        return n;
+    }
+
+    /** A call whose outcome is checked. */
+    interface Call {
+        void run() throws Exception;
+    }
+
+    /** @return null if the call threw {@code wanted} (or, with wanted null, threw nothing); otherwise what went wrong */
+    static String expect(String name, Class<? extends Throwable> wanted, Call call) {
+        try {
+            call.run();
+            return wanted == null ? null : name + ": no exception (wanted " + wanted.getSimpleName() + ")";
+        } catch (Throwable t) {
+            if (wanted != null && wanted.isInstance(t)) return null;
+            return name + ": " + t.getClass().getSimpleName() + " " + t.getMessage() + (wanted == null ? "" : " (wanted " + wanted.getSimpleName() + ")");
+        }
+    }
+
+    static MicOptions with(java.util.function.Consumer<MicOptions> change) {
+        MicOptions o = new MicOptions();
+        o.fallback = FallbackMode.NONE;
+        change.accept(o);
+        return o;
+    }
+
+    static final class Case {
+        final String name;
+        final java.util.function.Consumer<MicOptions> change;
+
+        Case(String name, java.util.function.Consumer<MicOptions> change) {
+            this.name = name;
+            this.change = change;
+        }
+    }
+
+    Verdict apiSafety() {
+        Overtooth ot = Overtooth.get(context);
+        List<String> problems = new ArrayList<>();
+        int cases = 0;
+        Class<IllegalArgumentException> iae = IllegalArgumentException.class;
+        Case[] options = {
+                new Case("maxBufferMs=NaN", o -> o.maxBufferMs = Double.NaN),
+                new Case("coverage=NaN", o -> o.coverage = Double.NaN),
+                new Case("maxBufferMs=+Inf", o -> o.maxBufferMs = Double.POSITIVE_INFINITY),
+                new Case("coverage=-Inf", o -> o.coverage = Double.NEGATIVE_INFINITY),
+                new Case("maxBufferMs=19.9", o -> o.maxBufferMs = 19.9),
+                new Case("connectTimeoutMs=Long.MAX", o -> { o.connectTimeoutMs = Long.MAX_VALUE; o.approvalTimeoutMs = Long.MAX_VALUE; }),
+                new Case("retryEarbudMs=Long.MAX", o -> o.retryEarbudMs = Long.MAX_VALUE),
+                new Case("reconnectTimeoutMs=-1", o -> o.reconnectTimeoutMs = -1),
+                new Case("sampleRate=44100", o -> o.sampleRate = 44100),
+        };
+        for (Case c : options) {
+            String r = expect(c.name, iae, () -> ot.openMicrophone(null, with(c.change)).close());
+            cases++;
+            if (r != null) problems.add(r);
+        }
+        String r = expect("edges 20/0.90 and 500/0.999", null, () -> {
+            ot.openMicrophone(null, with(o -> { o.maxBufferMs = 20; o.coverage = 0.90; })).close();
+            ot.openMicrophone(null, with(o -> { o.maxBufferMs = 500; o.coverage = 0.999; })).close();
+        });
+        cases++;
+        if (r != null) problems.add(r);
+        r = expect("Overtooth.get(null)", iae, () -> Overtooth.get(null));
+        cases++;
+        if (r != null) problems.add(r);
+        OvertoothMic mic = ot.openMicrophone(null, with(o -> { }));
+        try {
+            int[] sizes = {Integer.MAX_VALUE, 100_000_000, 60_001, 60_000, -5};
+            boolean[] refused = {true, true, true, false, false};
+            for (int i = 0; i < sizes.length; i++) {
+                int size = sizes[i];
+                r = expect("openStream(" + size + ")", refused[i] ? iae : null, () -> mic.openStream(size).close());
+                cases++;
+                if (r != null) problems.add(r);
+            }
+            try (dev.overtooth.sdk.MicStream st = mic.openStream(100)) {
+                Class<IndexOutOfBoundsException> ioobe = IndexOutOfBoundsException.class;
+                String[] names = {"read(null)", "read(offset -1)", "read(length -1)", "read(past the end)", "read(offset MAX)", "read(length 0)"};
+                short[][] arrays = {null, new short[10], new short[10], new short[10], new short[10], new short[10]};
+                int[] offsets = {0, -1, 0, 6, Integer.MAX_VALUE, 0};
+                int[] lengths = {10, 5, -1, 5, 2, 0};
+                List<Class<? extends Throwable>> wanted = Arrays.asList(NullPointerException.class, ioobe, ioobe, ioobe, ioobe, null);
+                for (int i = 0; i < names.length; i++) {
+                    short[] a = arrays[i];
+                    int off = offsets[i], len = lengths[i];
+                    r = expect(names[i], wanted.get(i), () -> st.read(a, off, len, 0));
+                    cases++;
+                    if (r != null) problems.add(r);
+                }
+            }
+        } finally {
+            mic.close();
+        }
+        return new Verdict(fmt("apisafety cases=%d problems=%s", cases, problems), problems.isEmpty());
+    }
+
     static java.util.Set<String> threadNames() {
         java.util.Set<String> names = new java.util.TreeSet<>();
         for (Thread t : Thread.getAllStackTraces().keySet()) if (t.isAlive()) names.add(t.getName());
@@ -580,7 +684,7 @@ public class LifecycleCheck extends Instrumentation {
             w.stopMs();
         }
         sdkThreadsAfter(2000);
-        int threads0 = Thread.activeCount(), fd0 = fileDescriptors();
+        int threads0 = threadsWithoutBinder(), fd0 = fileDescriptors();
         java.util.Set<String> names0 = threadNames();
         long heap0 = javaHeapAfterGc(), native0 = Debug.getNativeHeapAllocatedSize();
         for (int i = 0; i < count; i++) {
@@ -592,7 +696,7 @@ public class LifecycleCheck extends Instrumentation {
         }
         int sdkLeft = sdkThreadsAfter(3000);
         int recording = activeRecordingsAfter(1000);
-        int threads1 = Thread.activeCount(), fd1 = fileDescriptors();
+        int threads1 = threadsWithoutBinder(), fd1 = fileDescriptors();
         java.util.Set<String> added = threadNames();
         added.removeAll(names0);
         if (!added.isEmpty()) Log.i(TAG, "threads that appeared during the cycles: " + added);
@@ -615,7 +719,7 @@ public class LifecycleCheck extends Instrumentation {
         long mb = 1024 * 1024;
         boolean passed = sdkLeft == 0 && recording == 0 && threads1 - threads0 <= 3 && fd1 - fd0 <= 5
                 && heap1 - heap0 < 2 * mb && native1 - native0 < 2 * mb && codec1 - codec0 < 2 * mb;
-        return new Verdict(fmt("leaks cycles=%d sdk_threads_left=%d active_recordings=%d threads %d->%d (new: " + added + ") fds %d->%d "
+        return new Verdict(fmt("leaks cycles=%d sdk_threads_left=%d active_recordings=%d threads_without_binder %d->%d (new: " + added + ") fds %d->%d "
                         + "java_heap_kb %d->%d native_heap_kb %d->%d opus_10000_native_heap_kb %d->%d",
                 count, sdkLeft, recording, threads0, threads1, fd0, fd1, heap0 / 1024, heap1 / 1024, native0 / 1024, native1 / 1024,
                 codec0 / 1024, codec1 / 1024), passed);

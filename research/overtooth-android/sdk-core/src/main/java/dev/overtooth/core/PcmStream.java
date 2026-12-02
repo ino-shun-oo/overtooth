@@ -43,11 +43,19 @@ public final class PcmStream implements PcmSink {
     /**
      * Reads up to {@code length} samples, waiting until at least one is there.
      *
-     * @param timeoutMs longest wait; 0 returns at once
-     * @return samples read; 0 if none arrived in time; -1 if the stream was closed and is empty
+     * @param timeoutMs longest wait; 0 or less returns at once
+     * @return samples read; 0 if none arrived in time or {@code length} is 0; -1 if the stream was closed and is empty
+     * @throws NullPointerException      if {@code out} is null
+     * @throws IndexOutOfBoundsException if {@code offset} and {@code length} do not lie inside {@code out}
      */
     public synchronized int read(short[] out, int offset, int length, long timeoutMs) throws InterruptedException {
-        long end = System.currentTimeMillis() + timeoutMs;
+        if (out == null) throw new NullPointerException("out");
+        if (offset < 0 || length < 0 || length > out.length - offset) {
+            throw new IndexOutOfBoundsException("offset " + offset + ", length " + length + ", array " + out.length);
+        }
+        if (length == 0) return 0;
+        long now = System.currentTimeMillis();
+        long end = timeoutMs <= 0 ? now : (timeoutMs > Long.MAX_VALUE - now ? Long.MAX_VALUE : now + timeoutMs);
         while (size == 0) {
             if (closed) return -1;
             long left = end - System.currentTimeMillis();

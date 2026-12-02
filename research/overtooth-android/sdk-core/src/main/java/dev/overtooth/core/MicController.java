@@ -137,15 +137,11 @@ public final class MicController {
     private final PcmSink fanOut = new PcmSink() {
         @Override
         public void onPcm(short[] pcm, int count, MicFrame frame) {
+            boolean handOver = false;
             if (frame.source == MicFrame.Source.EARBUD && delivering != MicFrame.Source.EARBUD) {
                 if (!earbudPending.compareAndSet(true, false)) return;   // not (yet) the earbud's turn
                 delivering = MicFrame.Source.EARBUD;          // from this block on, the earbud; the fallback's are dropped
-                final int mine = generation;
-                try {
-                    worker.execute(() -> earbudFlowing(mine)); // ACTIVE + EARBUD after this block has been delivered
-                } catch (java.util.concurrent.RejectedExecutionException stopped) {
-                    return;
-                }
+                handOver = true;
             } else if (frame.source != delivering) {
                 return;                                       // the other source, not (or no longer) delivering
             }
@@ -154,6 +150,17 @@ public final class MicController {
                     s.onPcm(pcm, count, frame);
                 } catch (RuntimeException ignored) {
                     // an app's sink must not take the audio thread down
+                }
+            }
+            if (handOver) {
+                // Only now, with this block delivered, may the worker say ACTIVE + EARBUD. Posting it before the loop
+                // above let a quick worker report ACTIVE while this thread had not yet delivered (seen on a loaded
+                // CI machine, 0.4.4).
+                final int mine = generation;
+                try {
+                    worker.execute(() -> earbudFlowing(mine));
+                } catch (java.util.concurrent.RejectedExecutionException stopped) {
+                    // the controller has already stopped
                 }
             }
         }

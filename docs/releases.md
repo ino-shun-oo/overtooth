@@ -6,7 +6,7 @@ Overtooth has made no releases. This page fixes how releases will work so that n
 
 | Item | Version | Where it is written |
 | --- | --- | --- |
-| Android SDK | `MAJOR.MINOR.PATCH`, now `0.4.2` | `research/overtooth-android/gradle.properties` ([rules](../research/overtooth-android/docs/VERSIONING.md)) |
+| Android SDK | `MAJOR.MINOR.PATCH`, now `0.4.4` | `research/overtooth-android/gradle.properties` ([rules](../research/overtooth-android/docs/VERSIONING.md)) |
 | Overtooth Duplex protocol | Draft number and the HELLO `v` field, now draft 1, `v: 0` | [PROTOCOL.md](../research/duplex-arch/PROTOCOL.md) |
 | Repository snapshots | Tags `research-YYYY-MM-DD` (none yet) | Git tags |
 

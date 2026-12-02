@@ -283,6 +283,45 @@ public class MicControllerTest {
         assertEquals(phone.starts.get(), phone.stops.get());
     }
 
+    /**
+     * ACTIVE + EARBUD must wait until every sink has had the earbud's first block, however slow a sink is. Before 0.4.4
+     * the report was posted to the worker before the blocks were handed out, so a slow sink (or a loaded machine, as on
+     * CI) let ACTIVE through first. Deterministic: the first sink sleeps on its first block.
+     */
+    @Test
+    public void earbudActiveWaitsForASlowSink() throws Exception {
+        for (MicFrame.Source first : new MicFrame.Source[]{MicFrame.Source.EARBUD, MicFrame.Source.PHONE}) {
+            DuplexSessionTest.Earbuds earbuds = new DuplexSessionTest.Earbuds(TestSupport.defaultOffer());
+            if (first == MicFrame.Source.PHONE) earbuds.refuse = new OvertoothException(OvertoothError.SERVICE_NOT_FOUND, "no service");
+            FakePhoneMic phone = new FakePhoneMic();
+            Events events = new Events();
+            MicController c = new MicController(
+                    () -> new DuplexSession(earbuds, (config, rate) -> new TestSupport.FakeDecoder(), DuplexSessionTest.quick(), Clock.SYSTEM),
+                    phone, new MicController.Options());
+            c.addListener(events);
+            java.util.concurrent.atomic.AtomicBoolean slept = new java.util.concurrent.atomic.AtomicBoolean();
+            c.addSink((pcm, count, frame) -> {                  // an app's slow sink, ahead of the recorder
+                if (slept.compareAndSet(false, true)) {
+                    try {
+                        Thread.sleep(150);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+            });
+            c.addSink(events);
+            try {
+                c.start();
+                String active = first == MicFrame.Source.EARBUD ? "ACTIVE/EARBUD" : "ACTIVE/PHONE/SERVICE_NOT_FOUND";
+                assertTrue(first + ": " + events.copy(), events.await(active, 6000));
+                int a = events.indexOf("AUDIO/" + first, 0), st = events.indexOf(active, 0);
+                assertTrue(first + ": sound before " + active + ": " + events.copy(), a >= 0 && a < st);
+            } finally {
+                c.stop();
+            }
+        }
+    }
+
     /** The same order with the CPU busy: busy threads compete with the audio and the controller (QA-002 saw it under load). */
     @Test
     public void soundComesBeforeActiveUnderLoad() throws Exception {
@@ -305,13 +344,16 @@ public class MicControllerTest {
                 FakePhoneMic phone = new FakePhoneMic();
                 Events events = new Events();
                 MicController c = controller(earbuds, phone, new MicController.Options(), events);
-                c.start();
-                String active = round % 2 == 0 ? "ACTIVE/PHONE/SERVICE_NOT_FOUND" : "ACTIVE/EARBUD";
-                String audio = round % 2 == 0 ? "AUDIO/PHONE" : "AUDIO/EARBUD";
-                assertTrue("round " + round, events.await(active, 6000));
-                int a = events.indexOf(audio, 0), s = events.indexOf(active, 0);
-                assertTrue("round " + round + ": sound before " + active + ": " + events.copy(), a >= 0 && a < s);
-                c.stop();
+                try {
+                    c.start();
+                    String active = round % 2 == 0 ? "ACTIVE/PHONE/SERVICE_NOT_FOUND" : "ACTIVE/EARBUD";
+                    String audio = round % 2 == 0 ? "AUDIO/PHONE" : "AUDIO/EARBUD";
+                    assertTrue("round " + round, events.await(active, 6000));
+                    int a = events.indexOf(audio, 0), s = events.indexOf(active, 0);
+                    assertTrue("round " + round + ": sound before " + active + ": " + events.copy(), a >= 0 && a < s);
+                } finally {
+                    c.stop();                                 // a failed round must not leave threads for the next tests
+                }
             }
         } finally {
             busy.set(false);

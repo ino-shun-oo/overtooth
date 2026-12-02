@@ -26,9 +26,11 @@ public final class MicStream implements AutoCloseable {
      * @param out       where the samples go
      * @param offset    first index of {@code out} to fill
      * @param length    most samples to read
-     * @param timeoutMs longest wait in ms; 0 returns at once
-     * @return samples read; 0 if none arrived in time; -1 once the stream is closed and empty
-     * @throws InterruptedException if the waiting thread is interrupted
+     * @param timeoutMs longest wait in ms; 0 or less returns at once
+     * @return samples read; 0 if none arrived in time or {@code length} is 0; -1 once the stream is closed and empty
+     * @throws InterruptedException      if the waiting thread is interrupted
+     * @throws NullPointerException      if {@code out} is null
+     * @throws IndexOutOfBoundsException if {@code offset} and {@code length} do not lie inside {@code out}
      */
     public int read(@NonNull short[] out, int offset, int length, long timeoutMs) throws InterruptedException {
         return stream.read(out, offset, length, timeoutMs);

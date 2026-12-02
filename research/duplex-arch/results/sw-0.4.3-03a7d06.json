@@ -1,0 +1,129 @@
+{
+ "environment": {
+  "serial": "emulator-5584",
+  "abi": "x86_64",
+  "android": "16",
+  "date": "2026-12-03 08:26:20",
+  "commit": "83ee30d"
+ },
+ "sdk_build": "0.4.3+50a85fd.dirty.local",
+ "results": [
+  {
+   "suite": "apisafety",
+   "count": null,
+   "seconds": 1.6,
+   "passed": true,
+   "summary": "apisafety cases=22 problems=[]",
+   "sdk_build": "0.4.3+50a85fd.dirty.local",
+   "warnings": []
+  },
+  {
+   "suite": "codecsafety",
+   "count": 100000,
+   "seconds": 10.0,
+   "passed": true,
+   "summary": "codecsafety api_cases=9 fuzz_calls=100000 fuzz_decoded=29911 fuzz_refused=70089 violations=0 problems=[]",
+   "sdk_build": null,
+   "warnings": []
+  },
+  {
+   "suite": "cycles",
+   "count": 300,
+   "seconds": 44.6,
+   "passed": true,
+   "summary": "cycles=300 failures=0 sdk_threads_left=0 to_active_ms p50=109.2 p99=220.4 max=254.5 audio_after_active_ms p50=-0.3 p99=-0.2 max=-0.2 stop_ms p50=27.0 p99=67.8 max=114.4",
+   "sdk_build": "0.4.3+50a85fd.dirty.local",
+   "warnings": []
+  },
+  {
+   "suite": "rapid",
+   "count": 100,
+   "seconds": 8.1,
+   "passed": true,
+   "summary": "rapid=100 exceptions=0 unfinished=0 sdk_threads_left=0 active_recordings=0",
+   "sdk_build": "0.4.3+50a85fd.dirty.local",
+   "warnings": [
+    "12-02 23:27:19.465  7488  7503 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:19.496  7488  7515 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:19.628  7488  7521 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:19.701  7488  7530 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:19.827  7488  7538 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:19.902  7488  7549 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:19.949  7488  7558 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:19.977  7488  7571 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:20.100  7488  7580 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:20.180  7488  7591 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:20.243  7488  7602 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:20.353  7488  7611 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:20.378  7488  7620 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:20.448  7488  7626 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:20.478  7488  7634 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:20.545  7488  7643 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:20.603  7488  7651 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:20.631  7488  7659 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:20.705  7488  7665 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:20.780  7488  7673 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound"
+   ]
+  },
+  {
+   "suite": "cancel",
+   "count": null,
+   "seconds": 8.2,
+   "passed": true,
+   "summary": "cancel=90 failures=0 worst_stop_ms=143 sdk_threads_left=0",
+   "sdk_build": "0.4.3+50a85fd.dirty.local",
+   "warnings": [
+    "12-02 23:27:27.929  8441  8488 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:27.956  8441  8494 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:27.978  8441  8500 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:27.996  8441  8506 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.018  8441  8515 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.038  8441  8521 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.068  8441  8527 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.097  8441  8536 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.118  8441  8542 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.137  8441  8548 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.295  8441  8554 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:28.325  8441  8563 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.345  8441  8569 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.453  8441  8575 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:28.470  8441  8583 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.548  8441  8589 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:28.586  8441  8597 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.703  8441  8603 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound",
+    "12-02 23:27:28.728  8441  8611 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while the phone microphone was opening",
+    "12-02 23:27:28.785  8441  8617 W Overtooth: phone microphone could not start: FALLBACK_FAILED: stopped while waiting for the first sound"
+   ]
+  },
+  {
+   "suite": "recover",
+   "count": null,
+   "seconds": 2.3,
+   "passed": true,
+   "summary": "recover [no earbud, no fallback -> FAILED/EARBUD/SERVICE_NOT_FOUND, ordinary start after a failed start -> ACTIVE with audio, unreachable earbud -> STOPPED/PHONE/null with audio, ordinary start after the unreachable earbud -> ACTIVE with audio] sdk_threads_left=0",
+   "sdk_build": "0.4.3+50a85fd.dirty.local",
+   "warnings": []
+  },
+  {
+   "suite": "nopermission",
+   "count": null,
+   "seconds": 0.8,
+   "passed": true,
+   "summary": "nopermission last=FAILED/PHONE/PERMISSION_MISSING sdk_threads_left=0 active_recordings=0",
+   "sdk_build": "0.4.3+50a85fd.dirty.local",
+   "warnings": [
+    "12-02 23:27:39.034  9179  9193 W Overtooth: phone microphone could not start: PERMISSION_MISSING: RECORD_AUDIO has not been granted (needed for the phone microphone)"
+   ]
+  },
+  {
+   "suite": "leaks",
+   "count": 200,
+   "seconds": 29.9,
+   "passed": true,
+   "summary": "leaks cycles=200 sdk_threads_left=0 active_recordings=0 threads_without_binder 10->10 (new: [binder:9289_4, binder:9289_5, binder:9289_6]) fds 89->88 java_heap_kb 1779->1783 native_heap_kb 5427->5464 opus_10000_native_heap_kb 5464->5484",
+   "sdk_build": "0.4.3+50a85fd.dirty.local",
+   "warnings": []
+  }
+ ],
+ "all_passed": true
+}
