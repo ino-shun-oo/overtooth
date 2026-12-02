@@ -96,3 +96,53 @@ jobs:
           name: sdk-core-test-report
           path: research/overtooth-android/sdk-core/build/reports/tests/test
           if-no-files-found: ignore
+
+  android-native:
+    name: SDK native library, AAR, API and Showcase tests
+    runs-on: ubuntu-24.04
+    env:
+      # Pinned so that the library is built the same way every time (Issue #7). The checksum is the one Xiph
+      # publishes in https://downloads.xiph.org/releases/opus/SHA256SUMS.txt
+      OPUS_VERSION: "1.6.1"
+      OPUS_SHA256: 6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1
+      OVERTOOTH_NDK_VERSION: 28.2.13676358
+      OVERTOOTH_CMAKE_VERSION: 3.22.1
+    defaults:
+      run:
+        working-directory: research/overtooth-android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Install the pinned NDK and CMake
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$OVERTOOTH_NDK_VERSION" "cmake;$OVERTOOTH_CMAKE_VERSION" > /dev/null
+          ls "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake"
+      - name: Fetch the libopus release and check its SHA-256
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/opus-$OPUS_VERSION.tar.gz" "https://downloads.xiph.org/releases/opus/opus-$OPUS_VERSION.tar.gz"
+          echo "$OPUS_SHA256  $RUNNER_TEMP/opus-$OPUS_VERSION.tar.gz" | sha256sum -c -
+      - name: Build libopus and libovertooth.so for arm64-v8a, armeabi-v7a and x86_64
+        run: OPUS_TARBALL="$RUNNER_TEMP/opus-$OPUS_VERSION.tar.gz" python tools/build_native.py
+      - name: Build the SDK, publish it to dist/maven and compare the public API
+        run: |
+          ./gradlew --no-daemon :sdk:assembleRelease :sdk:publish
+          python tools/api_check.py
+      - name: Showcase unit tests and the minimal sample (built against dist/maven)
+        run: ./gradlew --no-daemon :showcase:testDebugUnitTest :sample-minimal:assembleDebug
+      - name: Keep the AAR and the test report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdk-aar-and-showcase-tests
+          path: |
+            research/overtooth-android/sdk/build/outputs/aar/sdk-release.aar
+            research/overtooth-android/showcase/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore

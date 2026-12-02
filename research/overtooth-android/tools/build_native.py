@@ -11,6 +11,8 @@ Runs on Windows, Linux and macOS. Needs the Android SDK with an NDK and the SDK'
 
 Environment (all optional):
     ANDROID_HOME / ANDROID_SDK_ROOT   the Android SDK (default: %LOCALAPPDATA%/Android/Sdk or ~/Android/Sdk)
+    OVERTOOTH_NDK_VERSION             use this NDK (a folder name under <sdk>/ndk, e.g. 28.2.13676358); default: the newest
+    OVERTOOTH_CMAKE_VERSION           use this CMake (a folder name under <sdk>/cmake, e.g. 3.22.1); default: the newest
     OPUS_SRC                          an unpacked opus-1.6.1 source tree
     OPUS_TARBALL                      or the release tarball (opus-1.6.1.tar.gz), unpacked into build/native/
     OPUS_SHA256                       checked against the tarball when given
@@ -42,6 +44,17 @@ def newest(folder: Path) -> Path:
     if not found:
         sys.exit(f"nothing in {folder}")
     return found[-1]
+
+
+def pick(folder: Path, env: str) -> Path:
+    """The version named in the environment variable, else the newest one installed."""
+    want = os.environ.get(env)
+    if not want:
+        return newest(folder)
+    chosen = folder / want
+    if not chosen.is_dir():
+        sys.exit(f"{env}={want}, but {chosen} is not installed")
+    return chosen
 
 
 def host_tag() -> str:
@@ -106,8 +119,8 @@ def main():
     ap.add_argument("--abi", action="append", choices=ABIS, help="build only these (default: all)")
     args = ap.parse_args()
     sdk = sdk_root()
-    ndk = newest(sdk / "ndk")
-    cmake_bin = newest(sdk / "cmake") / "bin"
+    ndk = pick(sdk / "ndk", "OVERTOOTH_NDK_VERSION")
+    cmake_bin = pick(sdk / "cmake", "OVERTOOTH_CMAKE_VERSION") / "bin"
     src = opus_source()
     if not (src / "include" / "opus.h").exists():
         sys.exit(f"{src} is not an Opus source tree")
