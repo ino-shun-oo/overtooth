@@ -18,10 +18,11 @@ What has been run, on what. An empty or "untested" cell means no evidence, not a
 | --- | --- | --- |
 | Measurement app (`research/duplex-arch/android`) | One Android 16 phone (Xiaomi, no root) | Verified on hardware with the PC earbud role and the Pi |
 | SDK 0.2.0 in the Showcase | Same phone; Android emulator API 36 | Verified on hardware (single runs) and on the emulator |
+| SDK 0.3.0 in the Showcase | Android emulator API 36 (x86_64), portrait, landscape, tablet size | Verified on emulator; on the phone only installed and started |
 | SDK `sample-minimal` | Android emulator API 36 | Verified on emulator (phone-microphone path) |
 | Other phones, Android versions, tablets | — | Untested |
 
-The SDK targets Android 8.0 (API 26) and later on arm64-v8a. Only Android 16 has been run.
+The SDK targets Android 8.0 (API 26) and later and ships its native library for arm64-v8a, armeabi-v7a and x86_64. Only Android 16 has been run; armeabi-v7a has not run on a device.
 
 ## Duplex frame modes
 

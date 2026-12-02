@@ -19,6 +19,7 @@ The dated records are the primary evidence. They are kept as written, mostly in 
 | 2026-12-01 | Host and SDK | [Phase 5](../research/duplex-arch/results/2026-12-01-phase5.md) | Built-in SDK, Showcase, verdict protocol, stall analysis |
 | 2026-12-01 | Host and SDK | [Phase 6](../research/duplex-arch/results/2026-12-01-phase6.md) | SDK 0.2.0, Showcase v2, emulator call tests, device test plan |
 | 2026-12-01 | Host and SDK | [Phase 7](../research/duplex-arch/results/2026-12-01-phase7.md) | SDK and Showcase on a real phone with the PC earbud role and the Pi |
+| 2026-12-02 | Host and SDK | [Phase 8](../research/duplex-arch/results/2026-12-02-phase8.md) | SDK 0.3.0, Showcase status/help/TalkBack/tablet, stall attribution on real data, clock drift, Pi test plan |
 
 Raw logs, captures and recordings are not published. Aggregates that the records cite are in `research/duplex-arch/results/*.json`.
 
