@@ -170,6 +170,19 @@ def check_music(results: list, seconds: int):
         print(f"{s['label']:28} music packets {m['music_packets']}, longest gap {m['music_longest_gap_ms']} ms -> {'VALID' if s['valid'] else 'INVALID: ' + '; '.join(s['why_not'])}")
 
 
+def conditions(args, seconds: int, earbud_args: list[str]) -> dict:
+    """What every run of this invocation shares, written into each result so a report can say what was measured."""
+    def git(*a):
+        return sh("git", "-C", str(HERE.parent), *a).strip()
+    props = HERE.parents[1] / "overtooth-android" / "gradle.properties"
+    sdk = next((l.split("=", 1)[1].strip() for l in props.read_text(encoding="utf-8").splitlines() if l.startswith("overtoothSdkVersion=")), None) if props.exists() else None
+    return {"date": time.strftime("%Y-%m-%d %H:%M:%S"), "commit": git("rev-parse", "--short", "HEAD"),
+            "uncommitted_changes": bool(git("status", "--porcelain", "--", ".")), "plan": args.plan, "seconds": seconds,
+            "peer": args.peer, "peer_name_part": args.name, "music": "sbc" if args.plan == "sbc" else "aac (offered first)",
+            "music_source": "Showcase demo loop" if args.showcase_music else "played by a person", "phone_settings": FIXED,
+            "earbud_args": earbud_args if args.peer == "pc" else None, "sdk_version": sdk}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("plan", choices=["aac", "sbc", "long"])
@@ -198,6 +211,7 @@ def main():
     if seconds < 600:
         print("NOTE: shorter than 600 s. These are screening runs and must not be reported as verdicts.")
     if args.dry_run:
+        print("conditions recorded with every run:", json.dumps(conditions(args, seconds, earbud_args), ensure_ascii=False))
         return
 
     if "device" not in sh(str(Path(r"C:\platform-tools\adb.exe")), "devices").replace("List of devices attached", ""):
@@ -221,6 +235,7 @@ def main():
             stop_earbud()
             sys.exit("still no music: stopped without measuring")
 
+    shared = conditions(args, seconds, earbud_args)
     results = []
     for label, spec in runs:
         for attempt in (1, 2):
@@ -233,7 +248,8 @@ def main():
                 s["music_seen"] = True                    # not visible from here: judged from the Pi's logs
                 s["earbud_events"] = []
             why = valid(s, seconds, int(spec.split("engine=")[1].split()[0]))
-            s.update(label=label, attempt=attempt, valid=not why, why_not=why, music=args.plan if args.plan != "long" else "aac", planned_seconds=seconds)
+            s.update(label=label, attempt=attempt, valid=not why, why_not=why, music=args.plan if args.plan != "long" else "aac", planned_seconds=seconds,
+                     peer=args.peer, conditions={**shared, "phone_spec": spec})
             results.append(s)
             w = s["delay_whole_ms"]
             print(f"{label:28} {'VALID  ' if not why else 'INVALID'} whole run: p50 {w['p50']} p95 {w['p95']} p99 {w['p99']} max {w['max']} ms | "
@@ -250,6 +266,13 @@ def main():
     out = HERE.parent / "results" / f"phase5-verdict-{args.plan}-{time.strftime('%m%d-%H%M')}.json"
     out.write_text(json.dumps(results, indent=1, default=str), encoding="utf-8")
     print("saved", out.name, "- every run is in it, valid or not." + (" The earbud role has been stopped." if args.peer == "pc" else ""))
+    # the report: statistics, anomalies (stalls with their class when the PC trace exists), SBC/AAC comparison, conditions
+    report = [sys.executable, str(HERE.parent / "verdict_report.py"), str(out), "--title", f"Verdict {args.plan} ({args.peer}) {time.strftime('%Y-%m-%d')}",
+              "--out", str(out.with_suffix(""))]
+    traces = sorted(PRIVATE.glob("*_pc-trace.json"), key=lambda p: p.stat().st_mtime)
+    if args.peer == "pc" and traces:
+        report += ["--trace", str(traces[-1])]
+    subprocess.run(report, cwd=HERE.parent)
 
 
 if __name__ == "__main__":
