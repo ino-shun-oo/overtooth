@@ -1,5 +1,7 @@
 package dev.overtooth.sdk;
 
+import androidx.annotation.NonNull;
+
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -30,12 +32,21 @@ public final class LegacyHeadsetMic {
     private int previousMode = AudioManager.MODE_NORMAL;
     private boolean routed;
 
-    public LegacyHeadsetMic(Context context) {
+    /**
+     * Prepares the comparison microphone. Nothing is opened until {@link #start}.
+     *
+     * @param context any context of the app (only its application context is kept)
+     */
+    public LegacyHeadsetMic(@NonNull Context context) {
         this.context = context.getApplicationContext();
         this.audio = (AudioManager) this.context.getSystemService(Context.AUDIO_SERVICE);
     }
 
-    /** True if a headset with a hands-free microphone is connected right now. */
+    /**
+     * Whether a headset with a hands-free microphone is connected right now.
+     *
+     * @return true if one is connected
+     */
     public boolean headsetPresent() {
         return scoDevice(AudioManager.GET_DEVICES_INPUTS) != null;
     }
@@ -49,11 +60,14 @@ public final class LegacyHeadsetMic {
 
     /**
      * Opens the hands-free link and starts delivering the headset microphone (16 kHz, 10 ms blocks) to {@code listener}.
+     * While it runs, music on that headset drops to call quality: this is the conventional behaviour it demonstrates.
+     * Does nothing if already running.
      *
+     * @param listener receives the headset microphone, on a thread of its own
      * @throws OvertoothException PERMISSION_MISSING, or FALLBACK_FAILED if no headset is connected or the link does not open
      */
     @SuppressLint("MissingPermission")
-    public synchronized void start(final MicAudioListener listener) throws OvertoothException {
+    public synchronized void start(@NonNull final MicAudioListener listener) throws OvertoothException {
         if (thread != null) return;
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             throw new OvertoothException(OvertoothError.PERMISSION_MISSING, "RECORD_AUDIO has not been granted");
@@ -68,11 +82,7 @@ public final class LegacyHeadsetMic {
             }
             ok = target != null && audio.setCommunicationDevice(target);
         } else {
-            ok = audio.isBluetoothScoAvailableOffCall();
-            if (ok) {
-                audio.startBluetoothSco();
-                audio.setBluetoothScoOn(true);
-            }
+            ok = startScoBeforeApi31();
         }
         if (!ok) {
             restore();
@@ -133,19 +143,38 @@ public final class LegacyHeadsetMic {
         restore();
     }
 
+    /** Android 8 to 11 have only the SCO calls that Android 12 deprecated in favour of setCommunicationDevice. */
+    @SuppressWarnings("deprecation")
+    private boolean startScoBeforeApi31() {
+        if (!audio.isBluetoothScoAvailableOffCall()) return false;
+        audio.startBluetoothSco();
+        audio.setBluetoothScoOn(true);
+        return true;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void stopScoBeforeApi31() {
+        audio.setBluetoothScoOn(false);
+        audio.stopBluetoothSco();
+    }
+
     private void restore() {
         if (routed) {
             if (Build.VERSION.SDK_INT >= 31) {
                 audio.clearCommunicationDevice();
             } else {
-                audio.setBluetoothScoOn(false);
-                audio.stopBluetoothSco();
+                stopScoBeforeApi31();
             }
             routed = false;
         }
         audio.setMode(previousMode);
     }
 
+    /**
+     * Whether the hands-free microphone is running.
+     *
+     * @return true between {@link #start} and {@link #stop}
+     */
     public boolean running() {
         return thread != null;
     }

@@ -5,7 +5,9 @@
 
 For each ABI it builds libopus (Opus 1.6.1, BSD 3-clause) from source with the NDK's CMake toolchain, then compiles
 the JNI layer (sdk/src/main/cpp/overtooth_jni.c) and links the two into sdk/src/main/jniLibs/<abi>/libovertooth.so.
-Build products go under build/native/ and none of them are kept in Git.
+The shipped library exports only its seven JNI functions (libopus stays internal), drops unused code and is stripped;
+the same library with its symbols and debug information is kept in build/native/symbols/<abi>/ for reading crash
+stack traces (ndk-stack). Build products go under build/native/ and none of them are kept in Git.
 
 Runs on Windows, Linux and macOS. Needs the Android SDK with an NDK and the SDK's CMake (which brings Ninja).
 
@@ -105,13 +107,25 @@ def build_abi(abi: str, sdk: Path, ndk: Path, cmake_bin: Path, src: Path):
              f"-DANDROID_ABI={abi}", f"-DANDROID_PLATFORM=android-{MIN_API}", "-DCMAKE_BUILD_TYPE=Release",
              "-DOPUS_BUILD_PROGRAMS=OFF", "-DOPUS_BUILD_TESTING=OFF", "-DBUILD_SHARED_LIBS=OFF"])
         run([cmake_bin / exe("cmake"), "--build", bindir, "--target", "opus"])
-    clang = ndk / "toolchains" / "llvm" / "prebuilt" / host_tag() / "bin" / exe("clang")
+    tools = ndk / "toolchains" / "llvm" / "prebuilt" / host_tag() / "bin"
     out = HERE / "sdk" / "src" / "main" / "jniLibs" / abi
     out.mkdir(parents=True, exist_ok=True)
-    run([clang, f"--target={TRIPLES[abi]}{MIN_API}", "-shared", "-O2", "-fPIC", "-Wall", "-Wextra",
-         "-Wl,-z,max-page-size=16384", "-I", src / "include", "-o", out / "libovertooth.so",
-         HERE / "sdk" / "src" / "main" / "cpp" / "overtooth_jni.c", lib, "-lm"])
-    print(f"built {abi:12} {(out / 'libovertooth.so').stat().st_size:>9} bytes")
+    symbols = WORK / "symbols" / abi
+    symbols.mkdir(parents=True, exist_ok=True)
+    full = symbols / "libovertooth.so"
+    # -fvisibility=hidden + --exclude-libs: only the JNIEXPORT functions are visible; --gc-sections drops what they
+    # do not reach (the NDK toolchain builds libopus with -ffunction-sections -fdata-sections)
+    run([tools / exe("clang"), f"--target={TRIPLES[abi]}{MIN_API}", "-shared", "-O2", "-g", "-fPIC", "-Wall", "-Wextra",
+         "-fvisibility=hidden", "-ffunction-sections", "-fdata-sections",
+         "-Wl,--gc-sections", "-Wl,--exclude-libs,ALL", "-Wl,--build-id=sha1", "-Wl,-z,max-page-size=16384",
+         "-I", src / "include", "-o", full, HERE / "sdk" / "src" / "main" / "cpp" / "overtooth_jni.c", lib, "-lm"])
+    run([tools / exe("llvm-strip"), "--strip-unneeded", "-o", out / "libovertooth.so", full])
+    exported = [line.split()[-1] for line in run([tools / exe("llvm-nm"), "-D", "--defined-only", out / "libovertooth.so"]).stdout.splitlines()]
+    unexpected = [name for name in exported if not name.startswith("Java_")]
+    if unexpected:
+        sys.exit(f"{abi}: exports more than the JNI functions: {unexpected[:5]}")
+    print(f"built {abi:12} {(out / 'libovertooth.so').stat().st_size:>9} bytes, {len(exported)} exported "
+          f"(with symbols: {full.stat().st_size} bytes in {full.parent.relative_to(HERE)})")
 
 
 def main():

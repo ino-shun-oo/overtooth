@@ -61,7 +61,12 @@ public final class Overtooth {
         this.context = context.getApplicationContext();
     }
 
-    /** The SDK for this app. Holds only the application context; cheap to call. */
+    /**
+     * The SDK for this app. Holds only the application context; cheap to call from anywhere.
+     *
+     * @param context any context of the app (only its application context is kept)
+     * @return the single instance for this process
+     */
     @NonNull
     public static Overtooth get(@NonNull Context context) {
         Overtooth o = instance;
@@ -77,6 +82,8 @@ public final class Overtooth {
     /**
      * Runtime permissions the app must hold before {@link #devices()} or {@link #openMicrophone}: BLUETOOTH_CONNECT on
      * Android 12 and later, plus RECORD_AUDIO (for the phone-microphone fallback). Request them from an Activity.
+     *
+     * @return the permission names, ready for {@code requestPermissions}
      */
     @NonNull
     public String[] requiredPermissions() {
@@ -86,7 +93,11 @@ public final class Overtooth {
         return list.toArray(new String[0]);
     }
 
-    /** True if every permission in {@link #requiredPermissions()} is granted. */
+    /**
+     * Whether the app may use the earbud and the fallback.
+     *
+     * @return true if every permission in {@link #requiredPermissions()} is granted
+     */
     public boolean hasPermissions() {
         for (String p : requiredPermissions()) {
             if (context.checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) return false;
@@ -94,14 +105,21 @@ public final class Overtooth {
         return true;
     }
 
-    /** True if only the Bluetooth permission is held (enough for the earbud; the fallback will not work). */
+    /**
+     * Whether the Bluetooth permission is held. That is enough for the earbud; the phone-microphone fallback also
+     * needs RECORD_AUDIO.
+     *
+     * @return true if the app may talk to paired Bluetooth devices
+     */
     public boolean hasBluetoothPermission() {
         return RfcommConnector.permitted(context);
     }
 
     /**
-     * Why the SDK cannot work at the moment, or null if it can: Bluetooth off, permission missing, or this phone's
-     * processor not supported (the native decoder ships for arm64).
+     * Why the SDK cannot work at the moment: Bluetooth off, permission missing, or this phone's processor not
+     * supported (the native decoder ships for arm64-v8a, armeabi-v7a and x86_64).
+     *
+     * @return the reason, or null if the SDK can work
      */
     @Nullable
     public OvertoothError unavailableReason() {
@@ -116,6 +134,8 @@ public final class Overtooth {
      * Paired Bluetooth audio devices: the one music is playing on first, then devices that list the Overtooth service,
      * then the rest by name. Empty if Bluetooth is off or the permission is missing (see {@link #unavailableReason()}).
      * Pairing itself is done in the phone's Bluetooth settings; the SDK never pairs.
+     *
+     * @return the devices, possibly empty; a new list on every call
      */
     @SuppressLint("MissingPermission")
     @NonNull
@@ -155,6 +175,8 @@ public final class Overtooth {
     /**
      * The paired device connected as this phone's Bluetooth audio output, or null if there is none. If several are
      * connected, the first of {@link #devices()}.
+     *
+     * @return the device, or null
      */
     @Nullable
     public OvertoothDevice activeDevice() {
@@ -166,7 +188,12 @@ public final class Overtooth {
         return dev.overtooth.sdk.internal.AudioLinks.get(context).connected();
     }
 
-    /** True if sound from this phone is going to a headset (Bluetooth, wired or USB) and not to its own speaker. */
+    /**
+     * Whether sound from this phone goes to a headset rather than its own speaker. Useful before an echo test, which
+     * would otherwise feed the speaker back into the microphone.
+     *
+     * @return true for a Bluetooth, wired or USB headset
+     */
     public boolean headsetOutputPresent() {
         AudioManager manager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         if (manager == null) return false;
@@ -184,7 +211,8 @@ public final class Overtooth {
      *
      * @param device  a device from {@link #devices()}, or null to use the phone microphone straight away
      *                (useful when no headset is connected: the app keeps one code path)
-     * @param options behaviour; null for the defaults
+     * @param options behaviour; null for the defaults. The SDK keeps a copy: later changes have no effect
+     * @return a new, not yet started microphone; call {@link OvertoothMic#stop()} when done
      * @throws IllegalArgumentException if an option is out of range (the message names it)
      */
     @NonNull
@@ -195,6 +223,8 @@ public final class Overtooth {
     /**
      * An executor that runs on the main thread, for {@link OvertoothMic#addListener(java.util.concurrent.Executor, MicListener)}.
      * The same as {@code Context.getMainExecutor()}, which only exists from Android 9; this works from Android 8.
+     *
+     * @return an executor posting to the main looper
      */
     @NonNull
     public java.util.concurrent.Executor mainExecutor() {
@@ -210,7 +240,12 @@ public final class Overtooth {
         }
     };
 
-    /** Same as {@code openMicrophone(device, null)}: the defaults. */
+    /**
+     * Same as {@code openMicrophone(device, null)}: the defaults.
+     *
+     * @param device a device from {@link #devices()}, or null for the phone microphone
+     * @return a new, not yet started microphone
+     */
     @NonNull
     public OvertoothMic openMicrophone(@Nullable OvertoothDevice device) {
         return new OvertoothMic(context, device, new MicOptions());

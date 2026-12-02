@@ -47,7 +47,7 @@ With today's Bluetooth headsets, opening the microphone usually switches the aud
 
 | Component | What it is | Location |
 | --- | --- | --- |
-| Android SDK 0.3.0 | Overtooth Built-in SDK for Android 8+: connection, playout engine, fallback to the phone microphone. Development version, not published to a package registry | [research/overtooth-android](research/overtooth-android/) · [guide](docs/android-sdk.md) |
+| Android SDK 0.3.1 | Overtooth Built-in SDK for Android 8+: connection, playout engine, fallback to the phone microphone. Development version, not published to a package registry | [research/overtooth-android](research/overtooth-android/) · [guide](docs/android-sdk.md) |
 | Showcase | Reference app built on the SDK: stereo demo track, echo call, Wi-Fi call, live link quality. Japanese and English, light and dark | [research/overtooth-android/showcase](research/overtooth-android/showcase/) · [guide](docs/showcase.md) |
 | Raspberry Pi 4 reference | An earbud stand-in: A2DP sink to wired speakers through BlueZ and PipeWire, USB-microphone uplink over Overtooth Duplex | [research/earbud-audio/linux](research/earbud-audio/linux/) · [setup](docs/raspberry-pi.md) |
 | Embedded core and firmware | Portable C audio core, Duplex endpoint, ESP32-LyraT firmware (built, not yet run on the board) | [research/earbud-audio](research/earbud-audio/) |

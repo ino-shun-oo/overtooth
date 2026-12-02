@@ -1,5 +1,7 @@
 package dev.overtooth.sdk;
 
+import androidx.annotation.NonNull;
+
 import dev.overtooth.core.PcmStream;
 
 /**
@@ -21,24 +23,40 @@ public final class MicStream implements AutoCloseable {
     /**
      * Reads up to {@code length} samples (mono, 16 bit), waiting until at least one is there.
      *
-     * @param timeoutMs longest wait; 0 returns at once
+     * @param out       where the samples go
+     * @param offset    first index of {@code out} to fill
+     * @param length    most samples to read
+     * @param timeoutMs longest wait in ms; 0 returns at once
      * @return samples read; 0 if none arrived in time; -1 once the stream is closed and empty
+     * @throws InterruptedException if the waiting thread is interrupted
      */
-    public int read(short[] out, int offset, int length, long timeoutMs) throws InterruptedException {
+    public int read(@NonNull short[] out, int offset, int length, long timeoutMs) throws InterruptedException {
         return stream.read(out, offset, length, timeoutMs);
     }
 
-    /** Samples waiting to be read. */
+    /**
+     * Samples waiting to be read.
+     *
+     * @return the number of samples available without waiting
+     */
     public int available() {
         return stream.available();
     }
 
-    /** Samples thrown away because the reader was too slow. */
+    /**
+     * Samples thrown away because the reader was too slow.
+     *
+     * @return the number of samples dropped since the stream was opened
+     */
     public long droppedSamples() {
         return stream.droppedSamples();
     }
 
-    /** Sample rate of the sound, Hz; 0 before the first block. */
+    /**
+     * Sample rate of the sound.
+     *
+     * @return the rate in Hz; 0 before the first block
+     */
     public int sampleRate() {
         return stream.sampleRate();
     }
