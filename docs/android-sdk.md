@@ -4,7 +4,7 @@ The SDK lets an Android app use the microphone of an Overtooth earbud while musi
 
 | | |
 | --- | --- |
-| Version | 0.4.2, development. Not published to Maven Central or any other registry |
+| Version | 0.4.4, development. Not published to Maven Central or any other registry |
 | Android | 8.0 (API 26) and later; native library for arm64-v8a, armeabi-v7a and x86_64 |
 | Language | Java API, usable from Kotlin |
 | Source | [research/overtooth-android](../research/overtooth-android/) |
@@ -32,7 +32,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts  (minSdk 26 or higher)
 dependencies {
-    implementation("dev.overtooth:overtooth-sdk:0.4.2")
+    implementation("dev.overtooth:overtooth-sdk:0.4.4")
 }
 ```
 
@@ -107,11 +107,11 @@ Needs JDK 17 (the SDK treats every javac warning as an error, so a newer JDK may
 cd research/overtooth-android
 ./gradlew :sdk-core:test                     # JVM tests, no device
 python tools/build_native.py                 # libopus + libovertooth.so for three ABIs (OPUS_TARBALL or OPUS_SRC)
-./gradlew :sdk:assembleRelease :sdk:publish  # dist/maven/dev/overtooth/overtooth-sdk/0.4.2/
+./gradlew :sdk:assembleRelease :sdk:publish  # dist/maven/dev/overtooth/overtooth-sdk/0.4.4/
 python tools/api_check.py                    # fails if the public API changed
 ```
 
-`dist/maven` is a plain Maven-layout folder. Point a project at it with `maven { url = uri(".../dist/maven") }` and depend on `dev.overtooth:overtooth-sdk:0.4.2`. `tools/build_native.py` builds libopus 1.6.1 from source with the NDK's CMake toolchain and links `libovertooth.so` for arm64-v8a, armeabi-v7a and x86_64, on Windows, Linux or macOS. Give it the Opus source with `OPUS_SRC=<unpacked opus-1.6.1>` or `OPUS_TARBALL=<opus-1.6.1.tar.gz>` (plus `OPUS_SHA256` to check it); `OVERTOOTH_NDK_VERSION` and `OVERTOOTH_CMAKE_VERSION` pin the toolchain. CI runs exactly this on Linux (job "SDK native library, AAR, API and Showcase tests"). Versioning rules: [VERSIONING.md](../research/overtooth-android/docs/VERSIONING.md) and [Releases](releases.md).
+`dist/maven` is a plain Maven-layout folder. Point a project at it with `maven { url = uri(".../dist/maven") }` and depend on `dev.overtooth:overtooth-sdk:0.4.4`. `tools/build_native.py` builds libopus 1.6.1 from source with the NDK's CMake toolchain and links `libovertooth.so` for arm64-v8a, armeabi-v7a and x86_64, on Windows, Linux or macOS. Give it the Opus source with `OPUS_SRC=<unpacked opus-1.6.1>` or `OPUS_TARBALL=<opus-1.6.1.tar.gz>` (plus `OPUS_SHA256` to check it); `OVERTOOTH_NDK_VERSION` and `OVERTOOTH_CMAKE_VERSION` pin the toolchain. CI runs exactly this on Linux (job "SDK native library, AAR, API and Showcase tests"). Versioning rules: [VERSIONING.md](../research/overtooth-android/docs/VERSIONING.md) and [Releases](releases.md).
 
 ## What has been verified
 
@@ -126,9 +126,10 @@ python tools/api_check.py                    # fails if the public API changed
 
 ## Known limits
 
-- `ACTIVE` means sound is there: the first block of the reported source has already reached your audio listeners when you hear `ACTIVE`, for the earbud and the phone microphone alike, and blocks come from one source at a time, also while switching (0.4.2).
+- `ACTIVE` means sound is there: the first block of the reported source has already reached your audio listeners when you hear `ACTIVE`, for the earbud and the phone microphone alike, and blocks come from one source at a time, also while switching (0.4.2; the earbud hand-over fixed in 0.4.4).
 - When the earbud link drops, the default is `RECONNECTING` (silent) until the link is back or `reconnectTimeoutMs` passes, then the phone microphone. `MicOptions.bridgeWhileReconnecting = true` carries on with the phone microphone at once and returns to the earbud when it streams again (0.4.0; the Showcase uses it in calls). It is off by default so that the microphone never changes without the app asking for it.
 - `OpusCodec` checks its arguments: a null array throws `NullPointerException`, a frame size that is not an Opus frame or does not fit the array throws `IllegalArgumentException`; the native layer never reads or writes outside the arrays (0.4.1).
+- Options are checked before use: NaN, infinite and out-of-range `MicOptions` values throw `IllegalArgumentException` naming the field, times are limited to one hour, `openStream(bufferMs)` accepts at most 60000 ms, `Overtooth.get(null)` always throws, and `MicStream.read` checks its array arguments up front (0.4.3).
 - The SDK logs one line when it starts: `Overtooth SDK <version>+<commit>[.dirty].<build>, protocol 0`. Add it to bug reports.
 - The default connection wait is 8 seconds. For earbuds that ask for approval on every connection (the Pi in its current setup), 0.3.0 waits up to `MicOptions.approvalTimeoutMs` (30 s) while the device is connected for audio. Tested on the JVM only so far ([#5](https://github.com/ino-shun-oo/overtooth/issues/5)).
 - The SDK does not route audio to the earbud; that stays with Android's media stack.

@@ -1,0 +1,705 @@
+{
+ "note": "SIMULATION on emulator-5584 (x86_64), speexdsp 1.2.1; made-up noise and echo on a 6 s voice segment (voice files are private). CPU times taken while another emulator ran a load test on the same PC.",
+ "noise_suppression": [
+  {
+   "noise": "white",
+   "snr_db": 0,
+   "method": "speex-15",
+   "seg_snr_gain": 8.2,
+   "noise_drop": 8.2,
+   "lsd_speech": 28.2,
+   "lsd_noisy_input": 39.0,
+   "us_per_frame": 24.08
+  },
+  {
+   "noise": "white",
+   "snr_db": 0,
+   "method": "speex-25",
+   "seg_snr_gain": 9.4,
+   "noise_drop": 9.1,
+   "lsd_speech": 24.7,
+   "lsd_noisy_input": 39.0,
+   "us_per_frame": 23.66
+  },
+  {
+   "noise": "white",
+   "snr_db": 0,
+   "method": "speex-35",
+   "seg_snr_gain": 9.9,
+   "noise_drop": 9.4,
+   "lsd_speech": 22.6,
+   "lsd_noisy_input": 39.0,
+   "us_per_frame": 16.83
+  },
+  {
+   "noise": "white",
+   "snr_db": 0,
+   "method": "wiener",
+   "seg_snr_gain": 9.6,
+   "noise_drop": 14.6,
+   "lsd_speech": 24.0,
+   "lsd_noisy_input": 39.0,
+   "us_per_frame": null
+  },
+  {
+   "noise": "white",
+   "snr_db": 5,
+   "method": "speex-15",
+   "seg_snr_gain": 7.6,
+   "noise_drop": 8.2,
+   "lsd_speech": 24.7,
+   "lsd_noisy_input": 34.7,
+   "us_per_frame": 18.98
+  },
+  {
+   "noise": "white",
+   "snr_db": 5,
+   "method": "speex-25",
+   "seg_snr_gain": 8.6,
+   "noise_drop": 9.1,
+   "lsd_speech": 21.7,
+   "lsd_noisy_input": 34.7,
+   "us_per_frame": 20.76
+  },
+  {
+   "noise": "white",
+   "snr_db": 5,
+   "method": "speex-35",
+   "seg_snr_gain": 8.9,
+   "noise_drop": 9.4,
+   "lsd_speech": 20.0,
+   "lsd_noisy_input": 34.7,
+   "us_per_frame": 23.12
+  },
+  {
+   "noise": "white",
+   "snr_db": 5,
+   "method": "wiener",
+   "seg_snr_gain": 8.6,
+   "noise_drop": 14.6,
+   "lsd_speech": 21.2,
+   "lsd_noisy_input": 34.7,
+   "us_per_frame": null
+  },
+  {
+   "noise": "white",
+   "snr_db": 10,
+   "method": "speex-15",
+   "seg_snr_gain": 7.0,
+   "noise_drop": 8.2,
+   "lsd_speech": 21.5,
+   "lsd_noisy_input": 30.7,
+   "us_per_frame": 26.07
+  },
+  {
+   "noise": "white",
+   "snr_db": 10,
+   "method": "speex-25",
+   "seg_snr_gain": 7.6,
+   "noise_drop": 9.1,
+   "lsd_speech": 19.0,
+   "lsd_noisy_input": 30.7,
+   "us_per_frame": 16.72
+  },
+  {
+   "noise": "white",
+   "snr_db": 10,
+   "method": "speex-35",
+   "seg_snr_gain": 7.9,
+   "noise_drop": 9.3,
+   "lsd_speech": 17.6,
+   "lsd_noisy_input": 30.7,
+   "us_per_frame": 21.41
+  },
+  {
+   "noise": "white",
+   "snr_db": 10,
+   "method": "wiener",
+   "seg_snr_gain": 7.3,
+   "noise_drop": 14.6,
+   "lsd_speech": 18.9,
+   "lsd_noisy_input": 30.7,
+   "us_per_frame": null
+  },
+  {
+   "noise": "white",
+   "snr_db": 20,
+   "method": "speex-15",
+   "seg_snr_gain": 5.1,
+   "noise_drop": 8.1,
+   "lsd_speech": 15.9,
+   "lsd_noisy_input": 23.3,
+   "us_per_frame": 24.12
+  },
+  {
+   "noise": "white",
+   "snr_db": 20,
+   "method": "speex-25",
+   "seg_snr_gain": 5.4,
+   "noise_drop": 9.0,
+   "lsd_speech": 14.2,
+   "lsd_noisy_input": 23.3,
+   "us_per_frame": 21.22
+  },
+  {
+   "noise": "white",
+   "snr_db": 20,
+   "method": "speex-35",
+   "seg_snr_gain": 5.5,
+   "noise_drop": 9.2,
+   "lsd_speech": 13.4,
+   "lsd_noisy_input": 23.3,
+   "us_per_frame": 19.31
+  },
+  {
+   "noise": "white",
+   "snr_db": 20,
+   "method": "wiener",
+   "seg_snr_gain": 4.3,
+   "noise_drop": 14.6,
+   "lsd_speech": 15.1,
+   "lsd_noisy_input": 23.3,
+   "us_per_frame": null
+  },
+  {
+   "noise": "pink",
+   "snr_db": 0,
+   "method": "speex-15",
+   "seg_snr_gain": 5.2,
+   "noise_drop": 6.3,
+   "lsd_speech": 24.3,
+   "lsd_noisy_input": 34.7,
+   "us_per_frame": 23.23
+  },
+  {
+   "noise": "pink",
+   "snr_db": 0,
+   "method": "speex-25",
+   "seg_snr_gain": 5.5,
+   "noise_drop": 6.9,
+   "lsd_speech": 21.1,
+   "lsd_noisy_input": 34.7,
+   "us_per_frame": 22.3
+  },
+  {
+   "noise": "pink",
+   "snr_db": 0,
+   "method": "speex-35",
+   "seg_snr_gain": 5.7,
+   "noise_drop": 7.1,
+   "lsd_speech": 19.3,
+   "lsd_noisy_input": 34.7,
+   "us_per_frame": 36.11
+  },
+  {
+   "noise": "pink",
+   "snr_db": 0,
+   "method": "wiener",
+   "seg_snr_gain": 6.4,
+   "noise_drop": 13.4,
+   "lsd_speech": 21.0,
+   "lsd_noisy_input": 34.7,
+   "us_per_frame": null
+  },
+  {
+   "noise": "pink",
+   "snr_db": 5,
+   "method": "speex-15",
+   "seg_snr_gain": 4.4,
+   "noise_drop": 6.3,
+   "lsd_speech": 21.1,
+   "lsd_noisy_input": 30.5,
+   "us_per_frame": 23.55
+  },
+  {
+   "noise": "pink",
+   "snr_db": 5,
+   "method": "speex-25",
+   "seg_snr_gain": 4.6,
+   "noise_drop": 6.9,
+   "lsd_speech": 18.5,
+   "lsd_noisy_input": 30.5,
+   "us_per_frame": 22.77
+  },
+  {
+   "noise": "pink",
+   "snr_db": 5,
+   "method": "speex-35",
+   "seg_snr_gain": 4.7,
+   "noise_drop": 7.1,
+   "lsd_speech": 17.2,
+   "lsd_noisy_input": 30.5,
+   "us_per_frame": 25.42
+  },
+  {
+   "noise": "pink",
+   "snr_db": 5,
+   "method": "wiener",
+   "seg_snr_gain": 5.4,
+   "noise_drop": 13.4,
+   "lsd_speech": 18.7,
+   "lsd_noisy_input": 30.5,
+   "us_per_frame": null
+  },
+  {
+   "noise": "pink",
+   "snr_db": 10,
+   "method": "speex-15",
+   "seg_snr_gain": 3.8,
+   "noise_drop": 6.3,
+   "lsd_speech": 18.2,
+   "lsd_noisy_input": 26.6,
+   "us_per_frame": 27.93
+  },
+  {
+   "noise": "pink",
+   "snr_db": 10,
+   "method": "speex-25",
+   "seg_snr_gain": 3.9,
+   "noise_drop": 6.9,
+   "lsd_speech": 16.1,
+   "lsd_noisy_input": 26.6,
+   "us_per_frame": 23.47
+  },
+  {
+   "noise": "pink",
+   "snr_db": 10,
+   "method": "speex-35",
+   "seg_snr_gain": 4.0,
+   "noise_drop": 7.1,
+   "lsd_speech": 15.0,
+   "lsd_noisy_input": 26.6,
+   "us_per_frame": 24.5
+  },
+  {
+   "noise": "pink",
+   "snr_db": 10,
+   "method": "wiener",
+   "seg_snr_gain": 4.4,
+   "noise_drop": 13.4,
+   "lsd_speech": 16.7,
+   "lsd_noisy_input": 26.6,
+   "us_per_frame": null
+  },
+  {
+   "noise": "pink",
+   "snr_db": 20,
+   "method": "speex-15",
+   "seg_snr_gain": 2.8,
+   "noise_drop": 6.3,
+   "lsd_speech": 13.2,
+   "lsd_noisy_input": 19.6,
+   "us_per_frame": 23.54
+  },
+  {
+   "noise": "pink",
+   "snr_db": 20,
+   "method": "speex-25",
+   "seg_snr_gain": 2.9,
+   "noise_drop": 6.9,
+   "lsd_speech": 12.0,
+   "lsd_noisy_input": 19.6,
+   "us_per_frame": 17.74
+  },
+  {
+   "noise": "pink",
+   "snr_db": 20,
+   "method": "speex-35",
+   "seg_snr_gain": 2.9,
+   "noise_drop": 7.1,
+   "lsd_speech": 11.4,
+   "lsd_noisy_input": 19.6,
+   "us_per_frame": 22.56
+  },
+  {
+   "noise": "pink",
+   "snr_db": 20,
+   "method": "wiener",
+   "seg_snr_gain": 2.7,
+   "noise_drop": 13.4,
+   "lsd_speech": 13.2,
+   "lsd_noisy_input": 19.6,
+   "us_per_frame": null
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 0,
+   "method": "speex-15",
+   "seg_snr_gain": 6.5,
+   "noise_drop": 8.3,
+   "lsd_speech": 9.1,
+   "lsd_noisy_input": 11.8,
+   "us_per_frame": 25.17
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 0,
+   "method": "speex-25",
+   "seg_snr_gain": 7.1,
+   "noise_drop": 9.2,
+   "lsd_speech": 8.5,
+   "lsd_noisy_input": 11.8,
+   "us_per_frame": 23.92
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 0,
+   "method": "speex-35",
+   "seg_snr_gain": 7.3,
+   "noise_drop": 9.4,
+   "lsd_speech": 8.2,
+   "lsd_noisy_input": 11.8,
+   "us_per_frame": 22.93
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 0,
+   "method": "wiener",
+   "seg_snr_gain": 7.0,
+   "noise_drop": 17.5,
+   "lsd_speech": 8.2,
+   "lsd_noisy_input": 11.8,
+   "us_per_frame": null
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 5,
+   "method": "speex-15",
+   "seg_snr_gain": 5.7,
+   "noise_drop": 8.3,
+   "lsd_speech": 8.0,
+   "lsd_noisy_input": 9.9,
+   "us_per_frame": 26.18
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 5,
+   "method": "speex-25",
+   "seg_snr_gain": 6.2,
+   "noise_drop": 9.2,
+   "lsd_speech": 7.5,
+   "lsd_noisy_input": 9.9,
+   "us_per_frame": 27.13
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 5,
+   "method": "speex-35",
+   "seg_snr_gain": 6.4,
+   "noise_drop": 9.4,
+   "lsd_speech": 7.4,
+   "lsd_noisy_input": 9.9,
+   "us_per_frame": 27.56
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 5,
+   "method": "wiener",
+   "seg_snr_gain": 6.3,
+   "noise_drop": 17.5,
+   "lsd_speech": 7.2,
+   "lsd_noisy_input": 9.9,
+   "us_per_frame": null
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 10,
+   "method": "speex-15",
+   "seg_snr_gain": 5.1,
+   "noise_drop": 8.3,
+   "lsd_speech": 7.2,
+   "lsd_noisy_input": 8.2,
+   "us_per_frame": 28.44
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 10,
+   "method": "speex-25",
+   "seg_snr_gain": 5.4,
+   "noise_drop": 9.1,
+   "lsd_speech": 6.9,
+   "lsd_noisy_input": 8.2,
+   "us_per_frame": 24.94
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 10,
+   "method": "speex-35",
+   "seg_snr_gain": 5.5,
+   "noise_drop": 9.4,
+   "lsd_speech": 6.8,
+   "lsd_noisy_input": 8.2,
+   "us_per_frame": 18.32
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 10,
+   "method": "wiener",
+   "seg_snr_gain": 5.4,
+   "noise_drop": 17.5,
+   "lsd_speech": 6.4,
+   "lsd_noisy_input": 8.2,
+   "us_per_frame": null
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 20,
+   "method": "speex-15",
+   "seg_snr_gain": 3.9,
+   "noise_drop": 8.1,
+   "lsd_speech": 5.9,
+   "lsd_noisy_input": 5.4,
+   "us_per_frame": 23.79
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 20,
+   "method": "speex-25",
+   "seg_snr_gain": 4.1,
+   "noise_drop": 9.0,
+   "lsd_speech": 5.8,
+   "lsd_noisy_input": 5.4,
+   "us_per_frame": 22.78
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 20,
+   "method": "speex-35",
+   "seg_snr_gain": 4.1,
+   "noise_drop": 9.2,
+   "lsd_speech": 5.8,
+   "lsd_noisy_input": 5.4,
+   "us_per_frame": 18.63
+  },
+  {
+   "noise": "fan+hum",
+   "snr_db": 20,
+   "method": "wiener",
+   "seg_snr_gain": 3.5,
+   "noise_drop": 17.3,
+   "lsd_speech": 5.4,
+   "lsd_noisy_input": 5.4,
+   "us_per_frame": null
+  },
+  {
+   "noise": "babble",
+   "snr_db": 0,
+   "method": "speex-15",
+   "seg_snr_gain": -0.6,
+   "noise_drop": 1.8,
+   "lsd_speech": 17.7,
+   "lsd_noisy_input": 17.9,
+   "us_per_frame": 44.87
+  },
+  {
+   "noise": "babble",
+   "snr_db": 0,
+   "method": "speex-25",
+   "seg_snr_gain": -0.7,
+   "noise_drop": 1.9,
+   "lsd_speech": 17.9,
+   "lsd_noisy_input": 17.9,
+   "us_per_frame": 72.95
+  },
+  {
+   "noise": "babble",
+   "snr_db": 0,
+   "method": "speex-35",
+   "seg_snr_gain": -0.7,
+   "noise_drop": 1.9,
+   "lsd_speech": 17.9,
+   "lsd_noisy_input": 17.9,
+   "us_per_frame": 48.05
+  },
+  {
+   "noise": "babble",
+   "snr_db": 0,
+   "method": "wiener",
+   "seg_snr_gain": -0.5,
+   "noise_drop": 2.0,
+   "lsd_speech": 17.7,
+   "lsd_noisy_input": 17.9,
+   "us_per_frame": null
+  },
+  {
+   "noise": "babble",
+   "snr_db": 5,
+   "method": "speex-15",
+   "seg_snr_gain": -0.5,
+   "noise_drop": 1.9,
+   "lsd_speech": 14.9,
+   "lsd_noisy_input": 15.1,
+   "us_per_frame": 38.62
+  },
+  {
+   "noise": "babble",
+   "snr_db": 5,
+   "method": "speex-25",
+   "seg_snr_gain": -0.5,
+   "noise_drop": 1.9,
+   "lsd_speech": 15.0,
+   "lsd_noisy_input": 15.1,
+   "us_per_frame": 49.56
+  },
+  {
+   "noise": "babble",
+   "snr_db": 5,
+   "method": "speex-35",
+   "seg_snr_gain": -0.6,
+   "noise_drop": 2.0,
+   "lsd_speech": 15.1,
+   "lsd_noisy_input": 15.1,
+   "us_per_frame": 46.45
+  },
+  {
+   "noise": "babble",
+   "snr_db": 5,
+   "method": "wiener",
+   "seg_snr_gain": -0.7,
+   "noise_drop": 2.2,
+   "lsd_speech": 15.1,
+   "lsd_noisy_input": 15.1,
+   "us_per_frame": null
+  },
+  {
+   "noise": "babble",
+   "snr_db": 10,
+   "method": "speex-15",
+   "seg_snr_gain": -0.4,
+   "noise_drop": 1.9,
+   "lsd_speech": 12.4,
+   "lsd_noisy_input": 12.6,
+   "us_per_frame": 44.96
+  },
+  {
+   "noise": "babble",
+   "snr_db": 10,
+   "method": "speex-25",
+   "seg_snr_gain": -0.4,
+   "noise_drop": 2.0,
+   "lsd_speech": 12.5,
+   "lsd_noisy_input": 12.6,
+   "us_per_frame": 24.84
+  },
+  {
+   "noise": "babble",
+   "snr_db": 10,
+   "method": "speex-35",
+   "seg_snr_gain": -0.4,
+   "noise_drop": 2.0,
+   "lsd_speech": 12.5,
+   "lsd_noisy_input": 12.6,
+   "us_per_frame": 64.72
+  },
+  {
+   "noise": "babble",
+   "snr_db": 10,
+   "method": "wiener",
+   "seg_snr_gain": -0.8,
+   "noise_drop": 2.3,
+   "lsd_speech": 12.7,
+   "lsd_noisy_input": 12.6,
+   "us_per_frame": null
+  },
+  {
+   "noise": "babble",
+   "snr_db": 20,
+   "method": "speex-15",
+   "seg_snr_gain": 0.2,
+   "noise_drop": 1.8,
+   "lsd_speech": 8.2,
+   "lsd_noisy_input": 8.4,
+   "us_per_frame": 37.67
+  },
+  {
+   "noise": "babble",
+   "snr_db": 20,
+   "method": "speex-25",
+   "seg_snr_gain": 0.2,
+   "noise_drop": 1.9,
+   "lsd_speech": 8.2,
+   "lsd_noisy_input": 8.4,
+   "us_per_frame": 44.67
+  },
+  {
+   "noise": "babble",
+   "snr_db": 20,
+   "method": "speex-35",
+   "seg_snr_gain": 0.2,
+   "noise_drop": 1.9,
+   "lsd_speech": 8.2,
+   "lsd_noisy_input": 8.4,
+   "us_per_frame": 38.94
+  },
+  {
+   "noise": "babble",
+   "snr_db": 20,
+   "method": "wiener",
+   "seg_snr_gain": -0.6,
+   "noise_drop": 2.7,
+   "lsd_speech": 8.3,
+   "lsd_noisy_input": 8.4,
+   "us_per_frame": null
+  },
+  {
+   "summary": true,
+   "abi": "x86_64",
+   "processing_delay_samples": [
+    160
+   ],
+   "speex_bench_bytes": 75024,
+   "us_per_frame_min": 16.72,
+   "us_per_frame_max": 185.95
+  }
+ ],
+ "echo_cancellation": [
+  {
+   "case": "aec delay 120 ms drift 0 ppm tail 200 ms",
+   "erle_1_3s_db": 4.1,
+   "erle_8_18s_db": 21.0,
+   "near_lsd_db": 11.0,
+   "near_lsd_input_db": 16.2,
+   "us_per_frame": 67.42
+  },
+  {
+   "case": "aec delay 120 ms drift 0 ppm tail 500 ms",
+   "erle_1_3s_db": 3.9,
+   "erle_8_18s_db": 18.7,
+   "near_lsd_db": 11.0,
+   "near_lsd_input_db": 16.2,
+   "us_per_frame": 89.15
+  },
+  {
+   "case": "aec delay 250 ms drift 0 ppm tail 200 ms",
+   "erle_1_3s_db": 0.7,
+   "erle_8_18s_db": 2.0,
+   "near_lsd_db": 11.6,
+   "near_lsd_input_db": 15.5,
+   "us_per_frame": 68.71
+  },
+  {
+   "case": "aec delay 250 ms drift 0 ppm tail 500 ms",
+   "erle_1_3s_db": 2.5,
+   "erle_8_18s_db": 15.0,
+   "near_lsd_db": 11.1,
+   "near_lsd_input_db": 15.5,
+   "us_per_frame": 84.11
+  },
+  {
+   "case": "aec delay 120 ms drift 100 ppm tail 500 ms",
+   "erle_1_3s_db": 3.9,
+   "erle_8_18s_db": 7.6,
+   "near_lsd_db": 12.1,
+   "near_lsd_input_db": 16.1,
+   "us_per_frame": 87.79
+  },
+  {
+   "case": "aec delay 120 ms drift -150 ppm tail 500 ms",
+   "erle_1_3s_db": 3.7,
+   "erle_8_18s_db": 6.7,
+   "near_lsd_db": 12.0,
+   "near_lsd_input_db": 16.0,
+   "us_per_frame": 85.41
+  }
+ ]
+}

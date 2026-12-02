@@ -66,9 +66,11 @@ public final class Overtooth {
      *
      * @param context any context of the app (only its application context is kept)
      * @return the single instance for this process
+     * @throws IllegalArgumentException if {@code context} is null (on every call, not only the first)
      */
     @NonNull
     public static Overtooth get(@NonNull Context context) {
+        if (context == null) throw new IllegalArgumentException("context must not be null");   // QA-005: every call
         Overtooth o = instance;
         if (o == null) {
             synchronized (Overtooth.class) {

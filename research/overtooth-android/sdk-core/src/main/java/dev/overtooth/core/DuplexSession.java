@@ -79,6 +79,27 @@ public final class DuplexSession {
          * real-time audio priority (on Android, THREAD_PRIORITY_URGENT_AUDIO), which plain Java priorities cannot express.
          */
         public Runnable audioThreadSetup;
+
+        /**
+         * Checks every field; the session does this when it is created.
+         *
+         * @throws IllegalArgumentException naming the first field out of range
+         */
+        public void validate() {
+            if (preference == null) throw new IllegalArgumentException("preference must not be null");
+            if (playout == null) throw new IllegalArgumentException("playout must not be null");
+            playout.validate();
+            if (outputRate != 16000 && outputRate != 48000) throw new IllegalArgumentException("outputRate must be 16000 or 48000, not " + outputRate);
+            Limits.range("connectTimeoutMs", connectTimeoutMs, 0, Limits.MAX_TIME_MS);
+            Limits.range("reconnectTimeoutMs", reconnectTimeoutMs, 0, Limits.MAX_TIME_MS);
+            Limits.range("firstBackoffMs", firstBackoffMs, 0, Limits.MAX_TIME_MS);
+            Limits.range("maxBackoffMs", maxBackoffMs, 0, Limits.MAX_TIME_MS);
+            Limits.range("helloTimeoutMs", helloTimeoutMs, 1, Limits.MAX_TIME_MS);
+            Limits.range("silenceTimeoutMs", silenceTimeoutMs, 1, Limits.MAX_TIME_MS);
+            Limits.range("approvalTimeoutMs", approvalTimeoutMs, 0, Limits.MAX_TIME_MS);
+            Limits.range("minAttemptMs", minAttemptMs, 0, Limits.MAX_TIME_MS);
+            Limits.range("pingIntervalMs", pingIntervalMs, 1, Limits.MAX_TIME_MS);
+        }
     }
 
     private static final int AGE_RING = 256;
@@ -106,6 +127,8 @@ public final class DuplexSession {
     public DuplexSession(Transport.Connector connector, FrameDecoder.Factory decoders, Options options, Clock clock) {
         this.connector = connector;
         this.decoders = decoders;
+        if (options == null) throw new NullPointerException("options");
+        options.validate();
         this.options = options;
         this.clock = clock == null ? Clock.SYSTEM : clock;
     }

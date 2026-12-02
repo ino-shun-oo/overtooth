@@ -39,6 +39,9 @@ import dev.overtooth.sdk.internal.RfcommConnector;
  * from it. Every method of this class may be called from any thread.
  */
 public final class OvertoothMic implements AutoCloseable {
+    /** Most sound a stream from {@link #openStream} may hold, ms (one minute). Kept out of the public API (0.4.x). */
+    static final int MAX_STREAM_BUFFER_MS = 60_000;
+
     private final MicController controller;
     private final MicOptions options;
     private final OvertoothDevice device;
@@ -193,13 +196,18 @@ public final class OvertoothMic implements AutoCloseable {
 
     /**
      * The same sound as something to read from, for code that pulls audio. The stream holds at most {@code bufferMs}
-     * of sound (at least 40); older sound is dropped if the reader is slow. Close it when done.
+     * of sound (40 to 60000); older sound is dropped if the reader is slow. Close it when done.
      *
      * @param bufferMs how much sound the stream may hold, ms (values below 40 count as 40)
      * @return a new stream, already receiving
+     * @throws IllegalArgumentException if {@code bufferMs} is above 60000 (one minute; 0.4.3, QA-004:
+     *                                  a huge value used to overflow into a 10 ms buffer or run out of memory)
      */
     @NonNull
     public MicStream openStream(int bufferMs) {
+        if (bufferMs > MAX_STREAM_BUFFER_MS) {
+            throw new IllegalArgumentException("bufferMs must be at most " + MAX_STREAM_BUFFER_MS + ", not " + bufferMs);
+        }
         PcmStream inner = new PcmStream(options.sampleRate / 1000 * Math.max(40, bufferMs));
         controller.addSink(inner);
         return new MicStream(this, inner);

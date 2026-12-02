@@ -2,6 +2,34 @@
 
 版の付け方は `docs/VERSIONING.md`。0.2.0 から、PCのイヤホン役と Raspberry Pi 4 試作機を相手に実機で動作を確かめている（遅延・安定性の判定用測定は未実施）。
 
+## 0.4.4（2026-12-03）
+
+QA-002 の残り：イヤホンの経路の順序の修正。公開APIは同じ。
+
+直したこと
+- **イヤホンの最初の音より先に `ACTIVE` + `EARBUD` が届くことがあった**：0.4.2 で「最初の音の塊を渡した時点で `ACTIVE`」にしたが、制御側の作業スレッドへ `ACTIVE` を頼むのが、音のスレッドがアプリへ塊を渡す**前**だった。速い PC では音のスレッドが先に終わるので見えず、GitHub の CI（負荷をかけた単体テスト）で見つかった。今は全部の受け手に渡し終えてから頼む
+- スマホのマイクの経路は 0.4.2 のとおり（開始を呼んだスレッドで最初の塊を渡してから戻る）で、この問題はなかった
+
+確かめたこと
+- 【PC】`earbudActiveWaitsForASlowSink`：最初の塊で 150ms 止まるアプリの受け手を置き、イヤホンでもスマホのマイクでも音が先であること。**0.4.3 のコードでは必ず失敗し（`ACTIVE/EARBUD` が先）、0.4.4 では合格**。エンジンのテスト全部を3回
+- エミュレーターの `LifecycleCheck` はイヤホンがないのでスマホのマイクの経路しか通らず、この問題は見つけられない（限界として記録）
+
+## 0.4.3（2026-12-03）
+
+設定値と引数の確かめの修正（QA-003・QA-004・QA-005）。公開APIの形は同じ（不正な値で例外を投げるようになった）。
+
+直したこと
+- **`MicOptions` が NaN を通していた**（QA-003）：`maxBufferMs`・`coverage` の確かめが `x < 下限 || x > 上限` の形で、NaN はどちらの比較も偽になって通った。NaN の `maxBufferMs` ではジッターバッファの再生時計が止まり、イヤホンの音が無音のまま戻らない（PC の模擬）。今は NaN・無限大も `IllegalArgumentException`（項目の名前つき）
+- 時間の項目（`retryEarbudMs`・`connectTimeoutMs` など）は 0〜1時間（`dev.overtooth.core.Limits.MAX_TIME_MS`）。大きすぎる値はナノ秒の計算で桁あふれしていた
+- エンジンの側でも確かめる：`PlayoutEngine.Settings.validate()`・`DuplexSession.Options.validate()`（作るときに呼ぶ）
+- **`openStream(bufferMs)` に上限がなかった**（QA-004）：`Integer.MAX_VALUE` は桁あふれして 10ms のバッファに、1億は `OutOfMemoryError`。今は 60000ms（1分）を超えると `IllegalArgumentException`。40 未満は今までどおり 40
+- **`Overtooth.get(null)` は2回目以降なら通っていた**（QA-005）：今は毎回 `IllegalArgumentException`
+- `MicStream.read`：`out` が null なら `NullPointerException`、`offset`・`length` が配列の外なら `IndexOutOfBoundsException`。音があるかどうかに関係なく、すぐ確かめる（前は音が来たときだけ見つかった）。`length` 0 は待たずに 0。とても長い待ち時間（`Long.MAX_VALUE`）が桁あふれしてすぐ戻っていたのを直した
+
+確かめたこと
+- 【PC】`SettingsValidationTest`（NaN・無限大・桁あふれ、空の流れでの引数の確かめ、長い待ち時間）。エンジンのテスト全部
+- 【エミュレーター】`LifecycleCheck` に `apisafety` を足した（公開APIの誤った呼び出しが決めた例外になること、端の値は使えること）。結果は研究記録
+
 ## 0.4.2（2026-12-03）
 
 `ACTIVE` と最初の音の順序の修正（QA-002）。公開APIは同じ。

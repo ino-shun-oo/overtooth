@@ -4,8 +4,9 @@
 
 Noise suppression: the same speech, noises and SNRs as ns_feasibility.py; speexdsp at suppression -15, -25 and -35 dB
 next to the numpy Wiener of ns_feasibility.py. Echo cancellation: a made-up echo (the far end's speech through a
-short room response, delayed 120 ms or 250 ms, -6 dB) on top of the near end's speech and light noise, scored by
-    erle_db         echo reduction while only the far end talks (higher is better)
+short room response, delayed 120 ms or 250 ms, -6 dB; also with the earbud's clock 100 or -150 ppm off) on top of the near end's speech and light noise. 24 s: the far
+end talks throughout, the near end only in the last 6 s. Scored by
+    erle_*_db       echo reduction while only the far end talks, 1-3 s (converging) and 8-18 s (higher is better)
     near_lsd_db     log-spectral distance of the near voice from its clean version while both talk (lower is better)
 Only emulator serials are accepted. Test signals and results go to private/duplex/sw-nsbench/ (made from a voice
 recording, never published). SIMULATION: made-up noise and echo, no listening test.
@@ -59,6 +60,7 @@ def main():
     ap.add_argument("--start", type=float, required=True)
     ap.add_argument("--seconds", type=float, required=True)
     ap.add_argument("--abi", default="x86_64")
+    ap.add_argument("--aec-only", action="store_true", help="skip the noise-suppression part")
     args = ap.parse_args()
     if not re.fullmatch(r"emulator-\d+", args.serial):
         sys.exit("refused: only an emulator serial is accepted")
@@ -82,7 +84,7 @@ def main():
         return float(m.group(1))
 
     # ---- noise suppression
-    for name, noise in nf.noises(len(clean), clean, rng).items():
+    for name, noise in ({} if args.aec_only else nf.noises(len(clean), clean, rng)).items():
         sp_power = (fc[speech] ** 2).mean()
         fn, _ = nf.frames(noise)
         n_power = (fn[speech] ** 2).mean()
@@ -110,44 +112,52 @@ def main():
                 rows.append(row)
                 print(f"{name:8} {snr:>2} dB {method:9} | seg SNR {row['seg_snr_gain']:+5.1f} | pauses -{row['noise_drop']:5.1f} | "
                       f"voice distortion {row['lsd_speech']:5.1f} (input {row['lsd_noisy_input']:5.1f})" + (f" | {us:.1f} us/frame" if us else ""), flush=True)
-    # ---- echo cancellation
-    n = len(clean)
-    far = np.roll(clean[::-1], 7919)                      # the far end: other speech
+    # ---- echo cancellation: 24 s; the far end talks throughout, the near end only in the last 6 s
+    seg = len(clean)
+    far = np.concatenate([np.roll(clean[::-1], k * 7919) for k in range(4)])     # the far end: other speech
+    n = len(far)
     near = np.zeros(n)
-    near[n // 2:] = clean[n // 2:]                        # first half: far end only; second half: both talk
-    for delay in (120, 250):
-        echo = np.convolve(far, room(delay, rng))[:n]
+    near[n - seg:] = clean                                                         # last 6 s: both talk
+    for delay, ppm in ((120, 0), (250, 0), (120, 100), (120, -150)):
+        # the earbud's clock differs from the phone's: the echo path drifts (ppm), as in a real Bluetooth link
+        t = np.arange(n) * (1 + ppm * 1e-6)
+        warped = np.interp(t, np.arange(n), far)
+        echo = np.convolve(warped, room(delay, np.random.default_rng(delay)))[:n]
         mic = near + echo + 0.003 * rng.standard_normal(n)
-        to_raw(mic, PRIVATE / f"aec_mic_{delay}.raw")
-        to_raw(far, PRIVATE / f"aec_far_{delay}.raw")
-        adb(args.serial, "push", str(PRIVATE / f"aec_mic_{delay}.raw"), f"{REMOTE}/mic.raw")
-        adb(args.serial, "push", str(PRIVATE / f"aec_far_{delay}.raw"), f"{REMOTE}/far.raw")
-        for tail in (200, 500):
+        to_raw(mic, PRIVATE / f"aec_mic_{delay}_{ppm}.raw")
+        to_raw(far, PRIVATE / f"aec_far_{delay}_{ppm}.raw")
+        adb(args.serial, "push", str(PRIVATE / f"aec_mic_{delay}_{ppm}.raw"), f"{REMOTE}/mic.raw")
+        adb(args.serial, "push", str(PRIVATE / f"aec_far_{delay}_{ppm}.raw"), f"{REMOTE}/far.raw")
+        for tail in ((200, 500) if ppm == 0 else (500,)):
             us = run_remote("aec", f"{REMOTE}/mic.raw", f"{REMOTE}/far.raw", f"{REMOTE}/out.raw", str(tail))
-            local_out = PRIVATE / f"aec_out_{delay}_{tail}.raw"
+            local_out = PRIVATE / f"aec_out_{delay}_{ppm}_{tail}.raw"
             adb(args.serial, "pull", f"{REMOTE}/out.raw", str(local_out))
             out = from_raw(local_out)
-            out = out[min(lags):] if lags else out          # the same processing delay as measured above
             k = min(len(out), n)
-            half = k // 2
-            settle = int(1.0 * nf.RATE)                   # let the canceller converge for 1 s
-            e_in = (mic[settle:half] ** 2).mean()
-            e_out = (out[settle:half] ** 2).mean()
-            erle = 10 * np.log10(e_in / max(e_out, 1e-12))
-            m_dt = nf.measures(near[half:k], out[half:k], speech[len(speech) // 2:])
-            m_in = nf.measures(near[half:k], mic[half:k], speech[len(speech) // 2:])
-            row = {"case": f"aec delay {delay} ms tail {tail} ms", "erle_db": round(erle, 1), "near_lsd_db": round(m_dt["lsd_speech"], 1),
+
+            def erle(a, b):
+                a, b = int(a * nf.RATE), int(b * nf.RATE)
+                return float(10 * np.log10((mic[a:b] ** 2).mean() / max((out[a:b] ** 2).mean(), 1e-12)))
+
+            start_dt = n - seg
+            sp_dt = speech[:len(nf.frames(clean)[0])]
+            lag = min(lags) if lags else 160                  # the preprocessor's delay (160 samples in the NS part)
+            out_al = out[lag:]
+            m_dt = nf.measures(near[start_dt:k - lag], out_al[start_dt:k - lag], sp_dt)
+            m_in = nf.measures(near[start_dt:k], mic[start_dt:k], sp_dt)
+            row = {"case": f"aec delay {delay} ms drift {ppm} ppm tail {tail} ms", "erle_1_3s_db": round(erle(1, 3), 1),
+                   "erle_8_18s_db": round(erle(8, 18), 1), "near_lsd_db": round(m_dt["lsd_speech"], 1),
                    "near_lsd_input_db": round(m_in["lsd_speech"], 1), "us_per_frame": us}
             rows.append(row)
-            print(f"{row['case']:28} | echo reduction {row['erle_db']:5.1f} dB | near voice distortion {row['near_lsd_db']:5.1f} "
-                  f"(input {row['near_lsd_input_db']:5.1f}) | {us:.1f} us/frame", flush=True)
+            print(f"{row['case']:40} | echo reduction 1-3 s {row['erle_1_3s_db']:5.1f} dB, 8-18 s {row['erle_8_18s_db']:5.1f} dB | "
+                  f"near voice distortion while both talk {row['near_lsd_db']:5.1f} (input {row['near_lsd_input_db']:5.1f}) | {us:.1f} us/frame", flush=True)
     adb(args.serial, "shell", "rm", "-rf", REMOTE)
     size = (HERE / "out" / args.abi / "speex_bench").stat().st_size
     rows.append({"summary": True, "abi": args.abi, "processing_delay_samples": sorted(lags), "speex_bench_bytes": size,
                  "us_per_frame_min": min(cpu), "us_per_frame_max": max(cpu)})
     print(f"processing delay {sorted(lags)} samples; us/frame {min(cpu):.1f}..{max(cpu):.1f}; binary {size} bytes")
-    (PRIVATE / "results.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
-    print("wrote", PRIVATE / "results.json")
+    (PRIVATE / ("results-aec.json" if args.aec_only else "results.json")).write_text(json.dumps(rows, indent=1), encoding="utf-8")
+    print("wrote", PRIVATE / ("results-aec.json" if args.aec_only else "results.json"))
 
 
 if __name__ == "__main__":

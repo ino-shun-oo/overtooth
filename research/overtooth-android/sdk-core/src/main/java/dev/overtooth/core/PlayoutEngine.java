@@ -60,6 +60,21 @@ public final class PlayoutEngine {
         /** Follow the sender's clock by stretching ticks. False: whole frames only (for comparison). */
         public boolean followClock = true;
 
+        /**
+         * Checks every field. NaN and infinities are refused (a NaN hold would stop the playout clock: QA-003).
+         *
+         * @throws IllegalArgumentException naming the first field out of range
+         */
+        public void validate() {
+            if (frameMs < 1 || frameMs > 120) throw new IllegalArgumentException("frameMs must be 1 to 120, not " + frameMs);
+            Limits.range("initialHoldMs", initialHoldMs, 0, 2_000);
+            if (!(percentile > 0 && percentile <= 1)) throw new IllegalArgumentException("percentile must be above 0 and at most 1, not " + percentile);
+            Limits.range("safetyMs", safetyMs, 0, 1_000);
+            Limits.range("capMs", capMs, 1, 5_000);
+            Limits.range("concealLimitMs", concealLimitMs, 0, 10_000);
+            Limits.range("windowMs", windowMs, 100, 600_000);
+        }
+
         public Settings copy() {
             Settings s = new Settings();
             s.frameMs = frameMs;
@@ -113,6 +128,7 @@ public final class PlayoutEngine {
     private volatile double holdMs = Double.NaN, targetMs = Double.NaN, lastErrorMs = Double.NaN;
 
     public PlayoutEngine(Settings settings, RedundancyProbe probe) {
+        settings.validate();
         this.s = settings.copy();
         this.probe = probe;
         int window = (int) Math.min(8192, Math.max(256, s.windowMs / s.frameMs));

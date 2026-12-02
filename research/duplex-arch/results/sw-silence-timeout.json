@@ -1,0 +1,91 @@
+{
+ "files": 110,
+ "sessions": 112,
+ "hours": 2.23,
+ "gaps_longer_than_ms": {
+  "100": 57,
+  "200": 9,
+  "300": 6,
+  "400": 6,
+  "500": 5,
+  "600": 5,
+  "700": 5,
+  "800": 0,
+  "1000": 0
+ },
+ "longest_gaps_ms": [
+  727,
+  723,
+  721,
+  712,
+  708
+ ],
+ "candidates": [
+  {
+   "timeout_ms": 500,
+   "false_closes": 5,
+   "false_closes_per_hour": 2.24,
+   "margin_over_longest_gap": 0.69,
+   "detection_ms_after_loss": [
+    500,
+    600
+   ],
+   "silence_saved_vs_3000_ms": 2500
+  },
+  {
+   "timeout_ms": 750,
+   "false_closes": 0,
+   "false_closes_per_hour": 0.0,
+   "margin_over_longest_gap": 1.03,
+   "detection_ms_after_loss": [
+    750,
+    850
+   ],
+   "silence_saved_vs_3000_ms": 2250
+  },
+  {
+   "timeout_ms": 1000,
+   "false_closes": 0,
+   "false_closes_per_hour": 0.0,
+   "margin_over_longest_gap": 1.37,
+   "detection_ms_after_loss": [
+    1000,
+    1100
+   ],
+   "silence_saved_vs_3000_ms": 2000
+  },
+  {
+   "timeout_ms": 1500,
+   "false_closes": 0,
+   "false_closes_per_hour": 0.0,
+   "margin_over_longest_gap": 2.06,
+   "detection_ms_after_loss": [
+    1500,
+    1600
+   ],
+   "silence_saved_vs_3000_ms": 1500
+  },
+  {
+   "timeout_ms": 2000,
+   "false_closes": 0,
+   "false_closes_per_hour": 0.0,
+   "margin_over_longest_gap": 2.75,
+   "detection_ms_after_loss": [
+    2000,
+    2100
+   ],
+   "silence_saved_vs_3000_ms": 1000
+  },
+  {
+   "timeout_ms": 3000,
+   "false_closes": 0,
+   "false_closes_per_hour": 0.0,
+   "margin_over_longest_gap": 4.12,
+   "detection_ms_after_loss": [
+    3000,
+    3100
+   ],
+   "silence_saved_vs_3000_ms": 0
+  }
+ ]
+}

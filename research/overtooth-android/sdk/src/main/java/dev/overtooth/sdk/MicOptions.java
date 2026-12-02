@@ -1,5 +1,7 @@
 package dev.overtooth.sdk;
 
+import dev.overtooth.core.Limits;
+
 /**
  * How a microphone should behave. The defaults suit a call. Set fields before passing the object to
  * {@link Overtooth#openMicrophone}; the SDK copies it, so later changes have no effect.
@@ -77,16 +79,23 @@ public final class MicOptions {
         return o;
     }
 
-    /** @throws IllegalArgumentException naming the field that is out of range */
+    /**
+     * NaN and infinities are refused (0.4.3, QA-003: a NaN {@code maxBufferMs} passed and stopped the earbud's sound).
+     * Times may be at most one hour (3,600,000 ms).
+     *
+     * @throws IllegalArgumentException naming the field that is out of range
+     */
     void validate() {
         if (sampleRate != 16000 && sampleRate != 48000) throw new IllegalArgumentException("sampleRate must be 16000 or 48000, not " + sampleRate);
         if (latency == null) throw new IllegalArgumentException("latency must not be null");
         if (fallback == null) throw new IllegalArgumentException("fallback must not be null");
-        if (maxBufferMs < 20 || maxBufferMs > 500) throw new IllegalArgumentException("maxBufferMs must be 20 to 500, not " + maxBufferMs);
-        if (coverage < 0.90 || coverage > 0.999) throw new IllegalArgumentException("coverage must be 0.90 to 0.999, not " + coverage);
+        Limits.range("maxBufferMs", maxBufferMs, 20, 500);
+        Limits.range("coverage", coverage, 0.90, 0.999);
+        Limits.range("retryEarbudMs", retryEarbudMs, 0, Limits.MAX_TIME_MS);
+        Limits.range("retryUnsupportedMs", retryUnsupportedMs, 0, Limits.MAX_TIME_MS);
+        Limits.range("reconnectTimeoutMs", reconnectTimeoutMs, 0, Limits.MAX_TIME_MS);
+        Limits.range("connectTimeoutMs", connectTimeoutMs, 1000, Limits.MAX_TIME_MS);
+        Limits.range("approvalTimeoutMs", approvalTimeoutMs, 1000, Limits.MAX_TIME_MS);
         if (approvalTimeoutMs < connectTimeoutMs) throw new IllegalArgumentException("approvalTimeoutMs must not be shorter than connectTimeoutMs");
-        if (retryEarbudMs < 0 || retryUnsupportedMs < 0 || reconnectTimeoutMs < 0 || connectTimeoutMs < 1000) {
-            throw new IllegalArgumentException("times must not be negative, and connectTimeoutMs at least 1000");
-        }
     }
 }
