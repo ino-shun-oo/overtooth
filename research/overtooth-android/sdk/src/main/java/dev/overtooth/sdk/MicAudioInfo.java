@@ -1,5 +1,7 @@
 package dev.overtooth.sdk;
 
+import androidx.annotation.NonNull;
+
 /** Describes one block of microphone sound. The same object is reused for every block: copy what you keep. */
 public final class MicAudioInfo {
     MicSource source = MicSource.EARBUD;
@@ -10,10 +12,12 @@ public final class MicAudioInfo {
     MicAudioInfo() {
     }
 
+    @NonNull
     public MicSource source() {
         return source;
     }
 
+    @NonNull
     public AudioKind kind() {
         return kind;
     }

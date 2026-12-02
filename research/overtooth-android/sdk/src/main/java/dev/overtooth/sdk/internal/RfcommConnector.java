@@ -124,6 +124,11 @@ public final class RfcommConnector implements Transport.Connector {
     }
 
     @Override
+    public boolean peerReachable() {
+        return AudioLinks.get(context).isConnected(address);
+    }
+
+    @Override
     public void cancel() {
         BluetoothSocket socket = connecting;
         if (socket != null) {

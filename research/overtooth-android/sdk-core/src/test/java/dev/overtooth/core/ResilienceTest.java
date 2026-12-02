@@ -29,6 +29,12 @@ public class ResilienceTest {
         volatile CountDownLatch hang;                         // connect() waits on this when set
         final AtomicInteger cancels = new AtomicInteger();
         volatile Thread hanging;
+        volatile boolean reachable;
+
+        @Override
+        public boolean peerReachable() {
+            return reachable;
+        }
 
         Ledger(DuplexSessionTest.Earbuds earbuds) {
             this.earbuds = earbuds;
@@ -209,17 +215,84 @@ public class ResilienceTest {
         ledger.hang = new CountDownLatch(1);                   // never released except by cancel()
         DuplexSessionTest.Recorder rec = new DuplexSessionTest.Recorder();
         DuplexSession.Options o = DuplexSessionTest.quick();
-        o.connectTimeoutMs = 700;                             // the attempt still gets its minimum of 6 s
+        o.connectTimeoutMs = 700;
+        o.minAttemptMs = 1_500;                               // every attempt still gets this minimum
         DuplexSession s = session(ledger, o, rec);
         long began = System.nanoTime();
         s.start();
-        assertTrue("failed", rec.await(DuplexSession.State.FAILED, 9000));
+        assertTrue("failed", rec.await(DuplexSession.State.FAILED, 6000));
         long tookMs = (System.nanoTime() - began) / 1_000_000L;
-        assertTrue("gave up after " + tookMs + " ms", tookMs >= 5_900 && tookMs < 6_000 + 700);
+        assertTrue("gave up after " + tookMs + " ms", tookMs >= 1_400 && tookMs < 1_500 + 800);
         assertTrue(ledger.cancels.get() >= 1);
         assertEquals(OvertoothError.CONNECT_FAILED, rec.errors.get(rec.errors.size() - 1));
         s.join(2000);
         assertNothingLeft(ledger);
+    }
+
+    /** Seen with the Raspberry Pi: the device is present (audio link up) and holds the connect until a person approves it. */
+    @Test
+    public void aPresentDeviceIsGivenTimeToApproveTheConnection() throws Exception {
+        DuplexSessionTest.Earbuds earbuds = new DuplexSessionTest.Earbuds(TestSupport.defaultOffer());
+        Ledger ledger = new Ledger(earbuds);
+        ledger.hang = new CountDownLatch(1);
+        ledger.reachable = true;
+        DuplexSessionTest.Recorder rec = new DuplexSessionTest.Recorder();
+        DuplexSession.Options o = DuplexSessionTest.quick();
+        o.connectTimeoutMs = 700;
+        o.minAttemptMs = 700;
+        o.approvalTimeoutMs = 2_500;
+        DuplexSession s = session(ledger, o, rec);
+        long began = System.nanoTime();
+        s.start();
+        Thread.sleep(1_500);
+        assertEquals("still waiting past the normal timeout", 0, ledger.cancels.get());
+        assertTrue(rec.await(DuplexSession.State.FAILED, 6000));
+        long tookMs = (System.nanoTime() - began) / 1_000_000L;
+        assertTrue("gave up after " + tookMs + " ms", tookMs >= 2_400 && tookMs < 2_500 + 900);
+        s.join(2000);
+        assertNothingLeft(ledger);
+    }
+
+    /** The approval arrives while the session waits: it streams. */
+    @Test
+    public void anApprovalThatArrivesLateStillConnects() throws Exception {
+        final DuplexSessionTest.Earbuds earbuds = new DuplexSessionTest.Earbuds(TestSupport.defaultOffer());
+        final java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean();
+        Transport.Connector slow = new Transport.Connector() {
+            @Override
+            public Transport connect() throws IOException, OvertoothException {
+                try {
+                    Thread.sleep(1_800);                          // a person typing "yes" on the device
+                } catch (InterruptedException e) {
+                    throw new IOException("interrupted");
+                }
+                if (cancelled.get()) throw new IOException("cancelled");
+                return earbuds.connect();
+            }
+
+            @Override
+            public boolean peerReachable() {
+                return true;
+            }
+
+            @Override
+            public void cancel() {
+                cancelled.set(true);
+            }
+        };
+        DuplexSessionTest.Recorder rec = new DuplexSessionTest.Recorder();
+        DuplexSession.Options o = DuplexSessionTest.quick();
+        o.connectTimeoutMs = 700;
+        o.minAttemptMs = 700;
+        o.approvalTimeoutMs = 5_000;
+        DuplexSession s = new DuplexSession(slow, (config, rate) -> new TestSupport.FakeDecoder(), o, Clock.SYSTEM);
+        s.addListener(rec);
+        s.addSink(rec);
+        s.start();
+        assertTrue(rec.await(DuplexSession.State.STREAMING, 6000));
+        assertTrue(!cancelled.get());
+        s.stop();
+        s.join(2000);
     }
 
     @Test

@@ -1,36 +1,119 @@
-"""Builds the SDK's native library (libovertooth.so, arm64) with the NDK's compiler and a prebuilt libopus.
+"""Builds the SDK's native library, libovertooth.so, for every Android ABI the SDK ships.
 
-    python tools/build_native.py
+    python tools/build_native.py                      # all ABIs: arm64-v8a, armeabi-v7a, x86_64
+    python tools/build_native.py --abi arm64-v8a      # one ABI
 
-libopus for Android is built separately from the Opus 1.6.1 sources with the SDK's CMake (see
-research/duplex-arch/results/2026-11-30-phase4.md); this script only compiles the JNI layer and links. The result goes
-to sdk/src/main/jniLibs/arm64-v8a/ and is not kept in Git.
+For each ABI it builds libopus (Opus 1.6.1, BSD 3-clause) from source with the NDK's CMake toolchain, then compiles
+the JNI layer (sdk/src/main/cpp/overtooth_jni.c) and links the two into sdk/src/main/jniLibs/<abi>/libovertooth.so.
+Build products go under build/native/ and none of them are kept in Git.
 
-Environment (optional): ANDROID_HOME, OPUS_LIB (path to libopus.a), OPUS_INCLUDE (directory with opus.h).
+Runs on Windows, Linux and macOS. Needs the Android SDK with an NDK and the SDK's CMake (which brings Ninja).
+
+Environment (all optional):
+    ANDROID_HOME / ANDROID_SDK_ROOT   the Android SDK (default: %LOCALAPPDATA%/Android/Sdk or ~/Android/Sdk)
+    OPUS_SRC                          an unpacked opus-1.6.1 source tree
+    OPUS_TARBALL                      or the release tarball (opus-1.6.1.tar.gz), unpacked into build/native/
+    OPUS_SHA256                       checked against the tarball when given
 """
-import os, subprocess, sys
+from __future__ import annotations
+
+import argparse, hashlib, os, platform, shutil, subprocess, sys, tarfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-SDK = Path(os.environ.get("ANDROID_HOME") or Path(os.environ["LOCALAPPDATA"]) / "Android" / "Sdk")
-OPUS_LIB = Path(os.environ.get("OPUS_LIB", str(HERE.parents[1] / "private" / "duplex" / "opus-android" / "libopus.a")))
-OPUS_INCLUDE = Path(os.environ.get("OPUS_INCLUDE", str(Path(os.environ["LOCALAPPDATA"]) / "Temp" / "overtooth-opus-1.6.1" / "opus-1.6.1" / "include")))
+WORK = HERE / "build" / "native"
+ABIS = ["arm64-v8a", "armeabi-v7a", "x86_64"]
+TRIPLES = {"arm64-v8a": "aarch64-linux-android", "armeabi-v7a": "armv7a-linux-androideabi", "x86_64": "x86_64-linux-android"}
+MIN_API = 26
+
+
+def sdk_root() -> Path:
+    for key in ("ANDROID_HOME", "ANDROID_SDK_ROOT"):
+        if os.environ.get(key):
+            return Path(os.environ[key])
+    if os.name == "nt":
+        return Path(os.environ["LOCALAPPDATA"]) / "Android" / "Sdk"
+    home = Path.home()
+    return home / ("Library/Android/sdk" if sys.platform == "darwin" else "Android/Sdk")
+
+
+def newest(folder: Path) -> Path:
+    found = sorted((p for p in folder.iterdir() if p.is_dir()), key=lambda p: [int(x) if x.isdigit() else x for x in p.name.replace("-", ".").split(".")])
+    if not found:
+        sys.exit(f"nothing in {folder}")
+    return found[-1]
+
+
+def host_tag() -> str:
+    if os.name == "nt":
+        return "windows-x86_64"
+    return "darwin-x86_64" if sys.platform == "darwin" else "linux-x86_64"
+
+
+def exe(name: str) -> str:
+    return name + (".exe" if os.name == "nt" else "")
+
+
+def run(cmd: list, cwd: Path | None = None):
+    done = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True)
+    if done.returncode:
+        sys.exit(f"failed: {' '.join(str(c) for c in cmd)[:300]}\n{done.stdout[-3000:]}\n{done.stderr[-3000:]}")
+    return done
+
+
+def opus_source() -> Path:
+    if os.environ.get("OPUS_SRC"):
+        return Path(os.environ["OPUS_SRC"])
+    tarball = os.environ.get("OPUS_TARBALL")
+    if tarball:
+        data = Path(tarball).read_bytes()
+        want = os.environ.get("OPUS_SHA256")
+        got = hashlib.sha256(data).hexdigest()
+        if want and want.lower() != got:
+            sys.exit(f"{tarball}: SHA-256 {got} does not match OPUS_SHA256")
+        WORK.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(tarball) as t:
+            t.extractall(WORK, filter="data")
+        return WORK / "opus-1.6.1"
+    default = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Temp" / "overtooth-opus-1.6.1" / "opus-1.6.1"
+    if default.exists():
+        return default
+    sys.exit("no Opus source: set OPUS_SRC to an unpacked opus-1.6.1, or OPUS_TARBALL to the release tarball")
+
+
+def build_abi(abi: str, sdk: Path, ndk: Path, cmake_bin: Path, src: Path):
+    bindir = WORK / "opus" / abi
+    bindir.mkdir(parents=True, exist_ok=True)
+    lib = bindir / "libopus.a"
+    if not lib.exists():
+        run([cmake_bin / exe("cmake"), "-S", src, "-B", bindir, "-G", "Ninja",
+             f"-DCMAKE_MAKE_PROGRAM={cmake_bin / exe('ninja')}",
+             f"-DCMAKE_TOOLCHAIN_FILE={ndk / 'build' / 'cmake' / 'android.toolchain.cmake'}",
+             f"-DANDROID_ABI={abi}", f"-DANDROID_PLATFORM=android-{MIN_API}", "-DCMAKE_BUILD_TYPE=Release",
+             "-DOPUS_BUILD_PROGRAMS=OFF", "-DOPUS_BUILD_TESTING=OFF", "-DBUILD_SHARED_LIBS=OFF"])
+        run([cmake_bin / exe("cmake"), "--build", bindir, "--target", "opus"])
+    clang = ndk / "toolchains" / "llvm" / "prebuilt" / host_tag() / "bin" / exe("clang")
+    out = HERE / "sdk" / "src" / "main" / "jniLibs" / abi
+    out.mkdir(parents=True, exist_ok=True)
+    run([clang, f"--target={TRIPLES[abi]}{MIN_API}", "-shared", "-O2", "-fPIC", "-Wall", "-Wextra",
+         "-Wl,-z,max-page-size=16384", "-I", src / "include", "-o", out / "libovertooth.so",
+         HERE / "sdk" / "src" / "main" / "cpp" / "overtooth_jni.c", lib, "-lm"])
+    print(f"built {abi:12} {(out / 'libovertooth.so').stat().st_size:>9} bytes")
 
 
 def main():
-    for needed in (OPUS_LIB, OPUS_INCLUDE / "opus.h"):
-        if not needed.exists():
-            sys.exit(f"missing {needed}: build libopus first, or set OPUS_LIB / OPUS_INCLUDE")
-    clang = sorted((SDK / "ndk").iterdir())[-1] / "toolchains" / "llvm" / "prebuilt" / "windows-x86_64" / "bin" / "clang.exe"
-    out = HERE / "sdk" / "src" / "main" / "jniLibs" / "arm64-v8a"
-    out.mkdir(parents=True, exist_ok=True)
-    cmd = [str(clang), "--target=aarch64-linux-android26", "-shared", "-O2", "-fPIC", "-Wall", "-Wextra", "-Wl,-z,max-page-size=16384",
-           "-I", str(OPUS_INCLUDE), "-o", str(out / "libovertooth.so"), str(HERE / "sdk" / "src" / "main" / "cpp" / "overtooth_jni.c"),
-           str(OPUS_LIB), "-lm"]
-    done = subprocess.run(cmd, capture_output=True, text=True)
-    if done.returncode:
-        sys.exit(done.stdout + done.stderr)
-    print("built", out / "libovertooth.so", (out / "libovertooth.so").stat().st_size, "bytes", done.stderr.strip())
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--abi", action="append", choices=ABIS, help="build only these (default: all)")
+    args = ap.parse_args()
+    sdk = sdk_root()
+    ndk = newest(sdk / "ndk")
+    cmake_bin = newest(sdk / "cmake") / "bin"
+    src = opus_source()
+    if not (src / "include" / "opus.h").exists():
+        sys.exit(f"{src} is not an Opus source tree")
+    print(f"NDK {ndk.name}, CMake {cmake_bin.parent.name}, Opus source {src.name}, host {host_tag()} ({platform.machine()})")
+    for abi in args.abi or ABIS:
+        build_abi(abi, sdk, ndk, cmake_bin, src)
 
 
 if __name__ == "__main__":

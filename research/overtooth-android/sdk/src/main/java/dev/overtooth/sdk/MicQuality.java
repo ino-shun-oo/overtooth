@@ -1,5 +1,7 @@
 package dev.overtooth.sdk;
 
+import androidx.annotation.NonNull;
+
 import dev.overtooth.core.LinkQuality;
 import dev.overtooth.core.PlayoutStats;
 
@@ -27,6 +29,7 @@ public final class MicQuality {
         return measured;
     }
 
+    @NonNull
     public Level level() {
         if (!measured) return Level.UNKNOWN;
         switch (q.level) {

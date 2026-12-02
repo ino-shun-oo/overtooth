@@ -1,8 +1,8 @@
 # Overtooth Built-in SDK 導入ガイド（Android）
 
-- SDKの版：0.2.0（`Overtooth.VERSION`）。通信の版：0（`Overtooth.PROTOCOL_VERSION`）
-- 対象：Android 8.0（API 26）以上、arm64
-- 状態：**PC上の自動テスト、ビルド、エミュレーターでのライフサイクル確認まで。実機のBluetoothでは未実行**（確認項目は `DEVICE_CHECKLIST.md`）
+- SDKの版：0.3.0（`Overtooth.VERSION`）。通信の版：0（`Overtooth.PROTOCOL_VERSION`）
+- 対象：Android 8.0（API 26）以上。ネイティブライブラリは arm64-v8a・armeabi-v7a・x86_64（エミュレーター、ChromeOS）
+- 状態：PC上の自動テスト、ビルド、エミュレーターでのライフサイクル確認。**実機では 2026-12-01 に、スマホ1台（Xiaomi XIG05）で PC のイヤホン役と Raspberry Pi 4 試作機（SBC）を相手に動作を確認**。遅延・安定性の判定用の測定（10分×8本、1時間）は未実施（確認項目は `DEVICE_CHECKLIST.md`）
 - 最小の動く例：`../sample-minimal/`（Activity 1つ、約170行、ほかのライブラリなし）
 
 ## 1. 何をしてくれるか
@@ -35,11 +35,11 @@ dependencyResolutionManagement {
 }
 
 // app/build.gradle.kts
-android { defaultConfig { ndk { abiFilters += "arm64-v8a" } } }
-dependencies { implementation("dev.overtooth:overtooth-sdk:0.2.0") }
+android { defaultConfig { ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") } } }   // 絞るなら必要なものだけ
+dependencies { implementation("dev.overtooth:overtooth-sdk:0.3.0") }
 ```
 
-AARを直接置く場合は `implementation(files("libs/overtooth-sdk-0.2.0.aar"))`。`sample-minimal` は上の Maven 形式で SDK を参照しており、この手順どおりにビルドできることの確認を兼ねています。
+AARを直接置く場合は `implementation(files("libs/overtooth-sdk-0.3.0.aar"))`。公開APIには `@NonNull` / `@Nullable`（androidx.annotation）が付いているので、Kotlin では null を返しうる戻り値（`activeDevice()`、`lastError()`、`device()`、`unavailableReason()`）が `?` の型になります。注釈はコンパイル時だけのもので、実行時の依存は増えません。`sample-minimal` は上の Maven 形式で SDK を参照しており、この手順どおりにビルドできることの確認を兼ねています。
 
 ### 2.2 権限
 
@@ -107,11 +107,14 @@ Kotlin でも同じ形です（`mic.addListener(overtooth.mainExecutor()) { stat
 | `retryEarbudMs` | 15000 | 内蔵マイク中に、イヤホンを探し直す間隔。0で探さない |
 | `retryUnsupportedMs` | 60000 | 「非対応」と見えた機器に聞き直す間隔。0で聞き直さない |
 | `autoReconnect` | true | 切れたら自動でつなぎ直す |
-| `reconnectTimeoutMs` / `connectTimeoutMs` | 8000 / 8000 | これを過ぎたらフォールバックへ |
+| `reconnectTimeoutMs` / `connectTimeoutMs` | 8000 / 8000 | これを過ぎたらフォールバックへ（`connectTimeoutMs` は1000以上） |
+| `approvalTimeoutMs` | 30000 | 機器がその場にいる（オーディオ接続中）のに接続が通らないとき、機器側の承認待ちとみなして待つ長さ。`connectTimeoutMs` 以上。機器がいなければ `connectTimeoutMs` でフォールバックする（0.3.0） |
 | `maxBufferMs` | 60 | ジッターバッファの上限（20〜500）。超える停止は補間・無音にして、遅延を増やさない |
 | `coverage` | 0.99 | バッファが間に合わせるパケットの割合（0.90〜0.999） |
 
-渡した `MicOptions` はSDKが写しを取ります。渡した後に書き換えても反映されません。
+渡した `MicOptions` はSDKが写しを取ります。渡した後に書き換えても反映されません。範囲外の値は `openMicrophone` が `IllegalArgumentException`（項目名つき）で知らせます。
+
+Kotlin で `MicOptions().apply { … }` と書くとき、ブロックの中の名前は `MicOptions` の項目を指します。アプリ側の同じ名前の変数を使うつもりで `connectTimeoutMs` と書くと、項目どうしの代入になります（Showcase が 2026-12-01 にこれで、待ち時間0を渡して落ちた）。アプリ側の値は `this@MyClass.connectTimeoutMs` のように書くか、`apply` を使わずに代入してください。
 
 ### 4.3 `OvertoothMic`
 
@@ -180,7 +183,12 @@ Kotlin でも同じ形です（`mic.addListener(overtooth.mainExecutor()) { stat
 - Bluetoothのオン・オフ、圏外、復帰はSDKの中で処理します
 - 画面回転では作り直さない（`ViewModel` などに持たせる）
 - 状態の通知は順番どおり。PCMは音声スレッドで届くので、UIに触らない・待たない。アプリのリスナーが例外を投げても、SDKは止まりません
-- 確かめてあること：開始・停止を繰り返しても、SDKのスレッド・復号器・接続が残らない（PC上のテストで25回。Androidのエミュレーター上で、内蔵マイクの経路を30回）。イヤホンの経路のAndroid上での確認はまだ
+- どのメソッドも、どのスレッドから同時に呼んでかまいません（PC上のテスト：6スレッドから操作しながら回線が4回切れる、5スレッドから同時に `stop()`、マイク制御を4スレッドから操作しながらフォールバックと復帰）
+- 確かめてあること：開始・停止を繰り返しても、SDKのスレッド・復号器・接続が残らない（PC上のテストで25回。Androidのエミュレーター上で、内蔵マイクの経路を30回）。イヤホンの経路のAndroid上での繰り返しの確認はまだ
+
+### 5.1 接続のたびに承認を求める機器
+
+Raspberry Pi などは、接続のたびに機器側で人の承認（yes）を求めます。0.3.0 では、機器がオーディオでつながっているのに接続が `connectTimeoutMs` を過ぎても通らないとき、承認待ちとみなして `approvalTimeoutMs`（既定30秒）まで待ちます。その間の状態は `CONNECTING` のままです。アプリは、`CONNECTING` が数秒以上続いたら「機器の側で接続を承認してください」と案内すると親切です（Showcase は8秒で案内を出します）。
 
 ## 6. 非対応の機器・従来方式
 
@@ -200,6 +208,7 @@ Kotlin でも同じ形です（`mic.addListener(overtooth.mainExecutor()) { stat
 | FECを選ばない | 同実測：再送つきの回線では、冗長データが間に合わない |
 | 保持の上限60ms | 同実測：上限なしだと、回線の停止のあと遅延が100ms超のまま数十秒残った |
 
-- 上の実測は**測定アプリのエンジン**の値です。このSDKの遅延・安定性は**実機で未測定**です
-- 音楽を流した状態での測定、1時間の連続、消費電力は未実施です
-- 確認した機種は1台（Xiaomi XIG05、Android 16）で、相手はPCのイヤホン役だけです。Overtooth対応の市販イヤホンは、この時点で存在しません
+- 上の実測は**測定アプリのエンジン**の値です。SDKを通した実機の値は、Showcase で見たマイクの遅延（約61ms、PCのイヤホン役、2026-12-01）と、Raspberry Pi 相手の 35〜46ms の2つだけで、判定用の測定ではありません
+- 判定用の測定（10分×8本）、1時間の連続、消費電力は未実施です
+- 確認した機種は1台（Xiaomi XIG05、Android 16）で、相手はPCのイヤホン役と Raspberry Pi 4 試作機です。Overtooth対応の市販イヤホンは、この時点で存在しません
+- 時計のずれ：2026-12-01 のスマホ側の到着記録のうち、Raspberry Pi（USBマイク C270）が相手とみられる5本で、音声の時計の差は約 +140〜+155ppm（記録に相手の名前は無く、3本は時刻と受信数で Pi と対応、2本は未確認）。速度補正の範囲（±0.5%）に収まります

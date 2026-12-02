@@ -63,6 +63,7 @@ import dev.overtooth.sdk.MicQuality
 import dev.overtooth.sdk.MicSource
 import dev.overtooth.sdk.MicState
 import dev.overtooth.showcase.UiState
+import dev.overtooth.showcase.clock
 import dev.overtooth.showcase.audio.MusicPlayer
 import dev.overtooth.showcase.call.CallEngine
 import dev.overtooth.showcase.call.CallLink
@@ -85,6 +86,7 @@ class ExperienceActions(
     val setMode: (CallEngine.Mode) -> Unit,
     val grant: () -> Unit,
     val openQuality: () -> Unit,
+    val help: HelpActions,
 )
 
 @Composable
@@ -120,7 +122,7 @@ private fun scene(state: UiState): Scene {
             tr(if (state.musicPlaying) T.StagePlayingBody else T.StageIdleBody), if (state.musicPlaying) c.overtooth else c.textSoft, false, false,
         )
         legacy -> Scene(tr(T.HeroLegacy), tr(T.HeroLegacyBody), c.legacy, true, false)
-        state.micState == MicState.FAILED -> Scene(tr(T.HeroFailed), state.micError?.let { errorText(it) } ?: "", c.poor, false, false)
+        state.micState == MicState.FAILED -> Scene(tr(T.HeroFailed), "", c.poor, false, false)   // the reason and what to do: HelpCard
         state.micState == MicState.RECONNECTING -> Scene(tr(T.HeroReconnecting), tr(T.ErrLinkLost), c.fair, false, true)
         state.micState != MicState.ACTIVE -> Scene(tr(T.HeroConnecting), "", c.overtooth, false, true)
         state.micSource == MicSource.PHONE -> Scene(
@@ -136,11 +138,51 @@ private fun scene(state: UiState): Scene {
     }
 }
 
+/**
+ * The first screen. On a phone held upright, one column: the stage and the two things to do, then the cards. On a
+ * wide screen (a tablet, or a phone on its side) the stage stays in view on the left and the cards go to the right.
+ */
 @Composable
-fun ExperienceScreen(state: UiState, actions: ExperienceActions) {
+fun ExperienceScreen(state: UiState, actions: ExperienceActions, twoPane: Boolean = false) {
+    if (twoPane) {
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.weight(1f)) { ExperienceStage(state, actions) }
+            Column(Modifier.weight(1f)) {
+                ExperienceActionsBlock(state, actions)        // the two things to do stay at the top, in view
+                Spacer(Modifier.height(16.dp))
+                ExperienceCards(state, actions, first = true)
+            }
+        }
+    } else {
+        Column {
+            ExperienceStage(state, actions)
+            Spacer(Modifier.height(20.dp))
+            ExperienceActionsBlock(state, actions)
+            ExperienceCards(state, actions, first = false)
+        }
+    }
+}
+
+@Composable
+private fun ExperienceCards(state: UiState, actions: ExperienceActions, first: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = if (first) 0.dp else 16.dp)) {
+        CompareCard(state, actions)
+        MixerCard(state, actions)
+        TwoPhonesCard(state, actions)
+    }
+}
+
+@Composable
+private fun ExperienceStage(state: UiState, actions: ExperienceActions) {
     val c = showcase
     val legacyLive = state.mode == CallEngine.Mode.LEGACY && state.inCall
     val scene = scene(state)
+    val mono = state.musicVariant == MusicPlayer.Variant.HANDS_FREE_SIMULATION || legacyLive
+    val stageDescription = listOfNotNull(
+        scene.title,
+        if (state.musicPlaying) tr(if (mono) T.StageMono else T.StageStereo) else null,
+        if (scene.micOn && !state.muted) tr(T.StageMicOn) else null,
+    ).joinToString(". ")
     Column {
         if (!state.permissionsGranted) {
             PermissionCard(actions.grant)
@@ -160,6 +202,7 @@ fun ExperienceScreen(state: UiState, actions: ExperienceActions) {
                 state.micSource == MicSource.PHONE && scene.micOn -> Icons.Rounded.PhoneAndroid
                 else -> Icons.Rounded.Mic
             },
+            description = stageDescription,
         )
         StageCaption(scene.title, scene.body, scene.color)
         Spacer(Modifier.height(12.dp))
@@ -179,8 +222,13 @@ fun ExperienceScreen(state: UiState, actions: ExperienceActions) {
                 Badge(tr(T.Ms, String.format(Locale.US, "%.0f", q.delayMs())), scene.color)
             }
         }
-        Spacer(Modifier.height(20.dp))
+    }
+}
 
+@Composable
+private fun ExperienceActionsBlock(state: UiState, actions: ExperienceActions) {
+    val c = showcase
+    Column {
         // ---- the two things to do, side by side
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ActionTile(
@@ -195,10 +243,10 @@ fun ExperienceScreen(state: UiState, actions: ExperienceActions) {
                 ActionTile(
                     icon = Icons.Rounded.CallEnd, title = tr(T.HangUp),
                     subtitle = tr(when (state.phase) {
-                        CallEngine.Phase.ACTIVE -> if (state.kind == CallEngine.Kind.ECHO) T.TileEchoActive else T.Calling
+                        CallEngine.Phase.ACTIVE -> if (state.kind == CallEngine.Kind.ECHO) T.EchoTime else T.CallTime
                         CallEngine.Phase.WAITING_FOR_PEER -> T.WaitingForPeer
                         else -> T.CallConnecting
-                    }),
+                    }, clock(state.callSeconds)),
                     color = c.poor, onColor = Color.White, active = true, step = null,
                     modifier = Modifier.weight(1f).fillMaxHeight(), onClick = actions.hangUp,
                 )
@@ -238,17 +286,13 @@ fun ExperienceScreen(state: UiState, actions: ExperienceActions) {
             }
         }
 
+        // ---- what stands in the way, and the one thing to do about it
+        HelpCard(state, actions.help)
+
         // ---- while a call is on: who is speaking, mute, and how the link is doing
         AnimatedVisibility(state.inCall, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             Column(Modifier.padding(top = 12.dp)) { InCallCard(state, actions) }
         }
-
-        Spacer(Modifier.height(16.dp))
-        CompareCard(state, actions)
-        Spacer(Modifier.height(16.dp))
-        MixerCard(state, actions)
-        Spacer(Modifier.height(16.dp))
-        TwoPhonesCard(state, actions)
     }
 }
 

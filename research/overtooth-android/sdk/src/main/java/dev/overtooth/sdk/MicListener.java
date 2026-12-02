@@ -1,5 +1,8 @@
 package dev.overtooth.sdk;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import dev.overtooth.core.OvertoothError;
 
 /** Told when the state of a microphone, its source, or the reason behind them changes. */
@@ -11,5 +14,5 @@ public interface MicListener {
      *               for the fallback, with FAILED the reason for the failure, with RECONNECTING what was lost.
      *               Null when the earbud is in use or nothing went wrong.
      */
-    void onMicState(MicState state, MicSource source, OvertoothError reason);
+    void onMicState(@NonNull MicState state, @NonNull MicSource source, @Nullable OvertoothError reason);
 }

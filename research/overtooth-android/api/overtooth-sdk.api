@@ -78,6 +78,7 @@ public final class dev.overtooth.sdk.MicOptions {
   public boolean autoReconnect;
   public long reconnectTimeoutMs;
   public long connectTimeoutMs;
+  public long approvalTimeoutMs;
   public double maxBufferMs;
   public double coverage;
   public dev.overtooth.sdk.MicOptions();

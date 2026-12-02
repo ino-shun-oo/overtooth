@@ -55,6 +55,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -74,12 +77,18 @@ fun Stage(
     busy: Boolean,                      // connecting or reconnecting
     accent: Color,                      // the colour of the current state
     micIcon: ImageVector,
+    description: String,                // what TalkBack says for the picture
     modifier: Modifier = Modifier,
 ) {
     val c = showcase
     // On a short screen the picture gives way, so that the two things to do stay in view without scrolling.
-    val tall = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 700
-    val stageHeight = if (tall) 236.dp else 168.dp
+    val screenHeight = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
+    val tall = screenHeight >= 700
+    val stageHeight = when {
+        tall -> 236.dp
+        screenHeight >= 480 -> 180.dp
+        else -> 140.dp                  // a phone on its side
+    }
     val l by animateFloatAsState(left.coerceIn(0f, 1f), spring(stiffness = Spring.StiffnessMediumLow), label = "left")
     val r by animateFloatAsState(right.coerceIn(0f, 1f), spring(stiffness = Spring.StiffnessMediumLow), label = "right")
     val voice by animateFloatAsState(if (micOn) micLevel.coerceIn(0f, 1f) else 0f, spring(stiffness = Spring.StiffnessMedium), label = "voice")
@@ -93,7 +102,7 @@ fun Stage(
     val surface = MaterialTheme.colorScheme.surface
     val idleInk = c.textSoft
 
-    Box(modifier.fillMaxWidth().height(stageHeight), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().height(stageHeight).clearAndSetSemantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxWidth().height(stageHeight)) {
             val centre = Offset(size.width / 2, size.height / 2)
             val radius = size.height * 0.40f
@@ -145,7 +154,8 @@ fun StageCaption(title: String, body: String, color: Color) {
         targetState = title to body,
         transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) }, label = "caption",
     ) { (t, b) ->
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // a live region: TalkBack reads out the new state when the connection changes, without the person looking
+        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(t, style = MaterialTheme.typography.headlineSmall, color = color, textAlign = TextAlign.Center)
             if (b.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
@@ -177,7 +187,7 @@ fun ActionTile(
             .semantics { contentDescription = "$title. $subtitle" }
             .padding(18.dp),
     ) {
-        Column {
+        Column(Modifier.clearAndSetSemantics { }) {           // the tile's description says it all, once
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(44.dp).clip(CircleShape).background(if (active) onColor.copy(alpha = 0.16f) else color),

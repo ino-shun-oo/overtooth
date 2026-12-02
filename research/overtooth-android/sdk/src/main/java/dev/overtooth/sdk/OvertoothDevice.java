@@ -1,5 +1,7 @@
 package dev.overtooth.sdk;
 
+import androidx.annotation.NonNull;
+
 /** A paired Bluetooth audio device, as {@link Overtooth#devices()} lists it. Immutable. */
 public final class OvertoothDevice {
 
@@ -14,9 +16,12 @@ public final class OvertoothDevice {
     }
 
     /** Name shown in the phone's Bluetooth settings (the user's alias if there is one). Never null. */
+    @NonNull
     public final String name;
     /** Bluetooth address. Treat it as personal data: do not log it or send it anywhere. */
+    @NonNull
     public final String address;
+    @NonNull
     public final Support support;
     /** True if this device is connected as an audio output of this phone (the stereo music link is up). */
     public final boolean audioConnected;

@@ -27,3 +27,8 @@ bbddd390363206f652d66e87ab61b75a9b9ee14f research/overtooth-android/showcase/src
 8144d6545531bad3a1a5adf8287165733c8a2ab4 research/overtooth-android/showcase/src/main/res/raw/demo_handsfree.flac
 11ed094a543e8399254f2f2f76f2c9c809a6afc2 research/overtooth-android/showcase/src/main/res/raw/demo_levels.dat
 a47431e229ebd342b6566340026e2c82ec578c32 research/overtooth-android/showcase/src/main/res/raw/demo_stereo.flac
+71066a12478c1bf8b5c549649cb90968a6fa6eee research/overtooth-android/docs/screens/v3-call-ja.png
+afacb055dc43b53aea0f5a00db62ec5b5c27662f research/overtooth-android/docs/screens/v3-land.png
+08da5d54c2050d6c0b5aec82de3bdd0ca11f7e9b research/overtooth-android/docs/screens/v3-portrait.png
+286f7c56c62bb3cce6bef7bfd2c4941dc7986603 research/overtooth-android/docs/screens/v3-tablet-devices.png
+b77d406c2d428ad57ba1ee515b50202cd2a58a34 research/overtooth-android/docs/screens/v3-tablet.png
