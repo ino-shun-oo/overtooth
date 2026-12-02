@@ -220,6 +220,8 @@ enum class T(val ja: String, val en: String) {
     StageMono("左右の音が1つにまとまっています", "The two ears move as one"),
     StageMicOn("マイク入力中", "microphone on"),
 
+    BuildLabel("ビルド %s", "Build %s"),
+
     // errors
     ErrBluetooth("Bluetoothがオフです。オンにすると自動でつなぎ直します。", "Bluetooth is off. It reconnects by itself once it is on."),
     ErrPermission("必要な許可がありません。", "A required permission is missing."),

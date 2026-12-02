@@ -69,6 +69,7 @@ public final class OvertoothMic implements AutoCloseable {
         MicController.Options control = new MicController.Options();
         control.fallback = options.fallback == FallbackMode.NONE ? MicController.Fallback.NONE : MicController.Fallback.USE_FALLBACK;
         control.retryEarbudMs = device == null ? 0 : options.retryEarbudMs;
+        control.bridgeWhileReconnecting = options.bridgeWhileReconnecting;
         control.retryUnsupportedMs = device == null ? 0 : options.retryUnsupportedMs;
         controller = new MicController(
                 () -> new DuplexSession(connector, OpusFrameDecoder.FACTORY, session, Clock.SYSTEM),

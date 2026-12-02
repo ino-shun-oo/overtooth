@@ -15,6 +15,8 @@ android {
         // the ABIs tools/build_native.py builds: phones (arm64, 32-bit arm) and emulators / ChromeOS (x86_64)
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         buildConfigField("String", "SDK_VERSION", "\"$sdkVersion\"")
+        buildConfigField("String", "SDK_BUILD", "\"${rootProject.extra["overtoothBuildId"]}\"")   // which build (not public API)
+        testInstrumentationRunner = "dev.overtooth.sdk.check.LifecycleCheck"   // our own runner: no test library needed
     }
     buildFeatures { buildConfig = true }
     // The platform-independent core is compiled into this library, so an app needs one AAR. The same sources are
@@ -41,6 +43,9 @@ dependencies {
     // ...whose class files name Kotlin's annotation enums; javac warns without them. Compile time only, as above.
     compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.0.21") { isTransitive = false }
     testImplementation(libs.junit)
+    // Life-cycle and endurance checks on an Android runtime (an emulator) live in src/androidTest: a plain
+    // android.app.Instrumentation, run with "adb -s <serial> shell am instrument" (tools/run_lifecycle_check.py),
+    // never on every connected device at once (so not connectedAndroidTest)
 }
 
 // The decoder is a native library built outside Gradle (tools/build_native.py) and not kept in Git. Without it the

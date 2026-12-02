@@ -69,8 +69,8 @@ def exe(name: str) -> str:
     return name + (".exe" if os.name == "nt" else "")
 
 
-def run(cmd: list, cwd: Path | None = None):
-    done = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True)
+def run(cmd: list, cwd: Path | None = None, env: dict | None = None):
+    done = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True, env=env)
     if done.returncode:
         sys.exit(f"failed: {' '.join(str(c) for c in cmd)[:300]}\n{done.stdout[-3000:]}\n{done.stderr[-3000:]}")
     return done
@@ -100,12 +100,17 @@ def build_abi(abi: str, sdk: Path, ndk: Path, cmake_bin: Path, src: Path):
     bindir = WORK / "opus" / abi
     bindir.mkdir(parents=True, exist_ok=True)
     lib = bindir / "libopus.a"
+    # Paths of this machine must not end up in the binary: the same commit then builds the same bytes anywhere
+    # (a test target is named by its commit; see docs/VERSIONING.md), and no local folder (user name) is shipped.
+    # CMAKE_C_FLAGS adds to the NDK toolchain's own flags (checked: -ffunction-sections etc. stay).
+    reproducible = f"-ffile-prefix-map={src}=opus-1.6.1 -ffile-prefix-map={bindir}=build -ffile-prefix-map={HERE}=."
     if not lib.exists():
         run([cmake_bin / exe("cmake"), "-S", src, "-B", bindir, "-G", "Ninja",
              f"-DCMAKE_MAKE_PROGRAM={cmake_bin / exe('ninja')}",
              f"-DCMAKE_TOOLCHAIN_FILE={ndk / 'build' / 'cmake' / 'android.toolchain.cmake'}",
              f"-DANDROID_ABI={abi}", f"-DANDROID_PLATFORM=android-{MIN_API}", "-DCMAKE_BUILD_TYPE=Release",
-             "-DOPUS_BUILD_PROGRAMS=OFF", "-DOPUS_BUILD_TESTING=OFF", "-DBUILD_SHARED_LIBS=OFF"])
+             "-DOPUS_BUILD_PROGRAMS=OFF", "-DOPUS_BUILD_TESTING=OFF", "-DBUILD_SHARED_LIBS=OFF",
+             f"-DCMAKE_C_FLAGS={reproducible}"])
         run([cmake_bin / exe("cmake"), "--build", bindir, "--target", "opus"])
     tools = ndk / "toolchains" / "llvm" / "prebuilt" / host_tag() / "bin"
     out = HERE / "sdk" / "src" / "main" / "jniLibs" / abi
@@ -115,7 +120,7 @@ def build_abi(abi: str, sdk: Path, ndk: Path, cmake_bin: Path, src: Path):
     full = symbols / "libovertooth.so"
     # -fvisibility=hidden + --exclude-libs: only the JNIEXPORT functions are visible; --gc-sections drops what they
     # do not reach (the NDK toolchain builds libopus with -ffunction-sections -fdata-sections)
-    run([tools / exe("clang"), f"--target={TRIPLES[abi]}{MIN_API}", "-shared", "-O2", "-g", "-fPIC", "-Wall", "-Wextra",
+    run([tools / exe("clang"), f"--target={TRIPLES[abi]}{MIN_API}", "-shared", "-O2", "-g", "-fPIC", "-Wall", "-Wextra", *reproducible.split(),
          "-fvisibility=hidden", "-ffunction-sections", "-fdata-sections",
          "-Wl,--gc-sections", "-Wl,--exclude-libs,ALL", "-Wl,--build-id=sha1", "-Wl,-z,max-page-size=16384",
          "-I", src / "include", "-o", full, HERE / "sdk" / "src" / "main" / "cpp" / "overtooth_jni.c", lib, "-lm"])
@@ -124,6 +129,10 @@ def build_abi(abi: str, sdk: Path, ndk: Path, cmake_bin: Path, src: Path):
     unexpected = [name for name in exported if not name.startswith("Java_")]
     if unexpected:
         sys.exit(f"{abi}: exports more than the JNI functions: {unexpected[:5]}")
+    shipped = (out / "libovertooth.so").read_bytes()
+    for local in {str(HERE), str(HERE).replace("\\", "/"), str(src), str(src).replace("\\", "/"), str(Path.home())}:
+        if local.encode() in shipped:
+            sys.exit(f"{abi}: the shipped library contains a local path ({local}); check -ffile-prefix-map")
     print(f"built {abi:12} {(out / 'libovertooth.so').stat().st_size:>9} bytes, {len(exported)} exported "
           f"(with symbols: {full.stat().st_size} bytes in {full.parent.relative_to(HERE)})")
 

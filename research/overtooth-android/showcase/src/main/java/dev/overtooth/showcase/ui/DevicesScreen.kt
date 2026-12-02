@@ -146,6 +146,11 @@ fun DevicesScreen(state: UiState, actions: DeviceActions, twoPane: Boolean = fal
             SectionTitle(tr(T.About), Icons.Rounded.Info)
             Spacer(Modifier.height(8.dp))
             Text(tr(T.AboutBody, Overtooth.VERSION), style = MaterialTheme.typography.bodySmall, color = c.textSoft)
+            // which build this is, as a test report names it (commit and build number)
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val build = androidx.compose.runtime.remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "" }
+            Spacer(Modifier.height(6.dp))
+            Text(tr(T.BuildLabel, build), style = MaterialTheme.typography.labelSmall, color = c.textSoft)
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {

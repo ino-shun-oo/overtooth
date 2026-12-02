@@ -7,6 +7,7 @@ import dev.overtooth.sdk.OvertoothDevice
 import dev.overtooth.showcase.call.CallEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** What the screens say about the connection, errors and link figures. Run on the build machine. */
@@ -99,6 +100,7 @@ class PresentationTest {
                 val o = CallEngine.micOptions(latency, override)
                 validate.invoke(o)                                   // throws if the SDK would refuse them
                 assertEquals(latency, o.latency)
+                assertTrue("a call bridges the reconnection with the phone microphone", o.bridgeWhileReconnecting)
                 assertEquals(if (override > 0) override else 8_000L, o.connectTimeoutMs)
             }
         }

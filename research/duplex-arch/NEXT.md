@@ -1,7 +1,14 @@
-# 再開のための引き継ぎ（2026-12-02 夜の終了時点）
 
-R&D（ホスト側）が次回すぐ再開できるようにまとめたもの。最新の結果は `results/2026-12-02-phase9.md`（SDK 0.3.1 の公開品質、既存の記録と模擬による通信品質、測定の自動集計）と `phase8.md`（SDK 0.3.0、Showcase、Showcase × Pi の試験準備）。
-それ以前：`results/2026-12-01-phase7.md`（実機：SDK と Showcase、Pi・SBC との統合）、`phase5.md`、`phase6.md`。実機試験の手順は `DEVICE_TEST_PLAN.md`（7章が Showcase × Pi）。
+
+**最新**：
+- SDK 0.4.0：`ACTIVE` は音が来てから（0.3.2）、録音の作り直し・開始中の停止・失敗の通知、`bridgeWhileReconnecting`（既定 false）、ビルドの識別、ネイティブライブラリの再現可能なビルド
+- エミュレーターでの耐久試験：`tools/run_lifecycle_check.py --serial emulator-5584 --start-emulator <AVD>`（1000回で失敗0）
+
+## SOFTWARE の次の作業（承認や実機を待たずにできるもの）
+
+2. QA からの不具合報告への対応（再現 → 原因 → 修正 → 単体テスト → 回帰 → コミット → 再試験の依頼）
+3. ノイズ抑制：承認と QA の聴感試験の後、Java での Wiener の試作（外部ライブラリなし）
+4. CI：エミュレーターでの `LifecycleCheck` を GitHub Actions に足す（反映の承認の後）
 
 ## 0. 次回の最初にやること
 
@@ -12,7 +19,6 @@ R&D（ホスト側）が次回すぐ再開できるようにまとめたもの�
 3. PC のイヤホン役での判定用測定（1章、`--showcase-music`）。終わると `verdict_report.py` が自動で報告（P50/P95/P99/最大、欠落・無音、停止の発生時刻と分類、SBC と AAC の比較、試験条件）を `results/` に書く
 
 許可が無い間に進められること：
-- Showcase：実機での見え方の確認項目を `docs/DEVICE_CHECKLIST.md` に足す（状態表示、承認待ちの案内、エラーの案内、TalkBack）
 - 通信品質：11-30 と 12-01 の停止の差の原因（phase9 2.1）は、PC の時刻記録つきの判定用測定でしか切り分けられない。測定の自動集計は準備済み
 - ノイズ抑制：外部ライブラリ（speexdsp・WebRTC NS など）を試すには Owner の承認が要る（phase9 2.7）
 - Issue #5 は実機の Pi で確かめてから閉じる。#7 は完了（CI は Linux でネイティブライブラリ・AAR・公開API・Javadoc・lint・Showcase のテスト・最小サンプルのリリースビルドまで）
@@ -32,7 +38,6 @@ R&D（ホスト側）が次回すぐ再開できるようにまとめたもの�
 | PCのBluetoothアダプター（0BDA:C820） | 実験用ドライバ（WinUSB）のまま |
 | スマホ（Redmi Note 13 Pro 5G、XIG05と同型） | 測定アプリは `engine=3` 入りの最新版（組み込み担当 の診断版を上書き。上書き前の端末内の結果228件は `private/duplex/phone_backup_before_engine3/`、元のAPKは `overtooth-phase4-build/`）。Showcase（デバッグ版）と最小サンプルを導入済み、権限は許可済み。**この端末は `pm grant` と `input tap` を拒否する**ので、Showcase はデバッグ版の `am start` 追加情報で操作する。Pi はペアリング済みで、終了時点で接続中のまま |
 | 実験用プロセス | すべて停止済み |
-| Git | `ot_pj` にローカルリポジトリ（遠隔先なし、`research/` のみ、`private/` は無視）。2026-12-01 に作成 |
 
 ## 3. どこに何があるか
 

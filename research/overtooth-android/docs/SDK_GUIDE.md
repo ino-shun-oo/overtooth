@@ -1,6 +1,6 @@
 # Overtooth Built-in SDK 導入ガイド（Android）
 
-- SDKの版：0.3.1（`Overtooth.VERSION`）。通信の版：0（`Overtooth.PROTOCOL_VERSION`）
+- SDKの版：0.4.0（`Overtooth.VERSION`）。通信の版：0（`Overtooth.PROTOCOL_VERSION`）
 - 対象：Android 8.0（API 26）以上。ネイティブライブラリは arm64-v8a・armeabi-v7a・x86_64（エミュレーター、ChromeOS）
 - 状態：PC上の自動テスト、ビルド、エミュレーターでのライフサイクル確認。**実機では 2026-12-01 に、スマホ1台（Xiaomi XIG05）で PC のイヤホン役と Raspberry Pi 4 試作機（SBC）を相手に動作を確認**。遅延・安定性の判定用の測定（10分×8本、1時間）は未実施（確認項目は `DEVICE_CHECKLIST.md`）
 - 最小の動く例：`../sample-minimal/`（Activity 1つ、約170行、ほかのライブラリなし）
@@ -36,10 +36,10 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 android { defaultConfig { ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") } } }   // 絞るなら必要なものだけ
-dependencies { implementation("dev.overtooth:overtooth-sdk:0.3.1") }
+dependencies { implementation("dev.overtooth:overtooth-sdk:0.4.0") }
 ```
 
-AARを直接置く場合は `implementation(files("libs/overtooth-sdk-0.3.1.aar"))`。公開APIには `@NonNull` / `@Nullable`（androidx.annotation）が付いているので、Kotlin では null を返しうる戻り値（`activeDevice()`、`lastError()`、`device()`、`unavailableReason()`）が `?` の型になります。注釈はコンパイル時だけのもので、実行時の依存は増えません。`sample-minimal` は上の Maven 形式で SDK を参照しており、この手順どおりにビルドできることの確認を兼ねています。
+AARを直接置く場合は `implementation(files("libs/overtooth-sdk-0.4.0.aar"))`。公開APIには `@NonNull` / `@Nullable`（androidx.annotation）が付いているので、Kotlin では null を返しうる戻り値（`activeDevice()`、`lastError()`、`device()`、`unavailableReason()`）が `?` の型になります。注釈はコンパイル時だけのもので、実行時の依存は増えません。`sample-minimal` は上の Maven 形式で SDK を参照しており、この手順どおりにビルドできることの確認を兼ねています。
 
 - 実行時の依存はありません。R8/ProGuard の規則は SDK が持っているので、縮小したリリースビルドでもアプリ側の追加は不要です（2026-12-02、新しいプロジェクトで確認。端末での実行は未確認）
 - **ライセンス表示**：AAR の中のネイティブライブラリに libopus（BSD 3-Clause）が入っています。アプリのライセンス画面などに、その表示を載せてください。全文は AAR の `META-INF/overtooth-sdk/THIRD_PARTY_NOTICES.txt` にあります。SDK 自体は Apache License 2.0 です
@@ -112,6 +112,7 @@ Kotlin でも同じ形です（`mic.addListener(overtooth.mainExecutor()) { stat
 | `retryUnsupportedMs` | 60000 | 「非対応」と見えた機器に聞き直す間隔。0で聞き直さない |
 | `autoReconnect` | true | 切れたら自動でつなぎ直す |
 | `reconnectTimeoutMs` / `connectTimeoutMs` | 8000 / 8000 | これを過ぎたらフォールバックへ（`connectTimeoutMs` は1000以上） |
+| `bridgeWhileReconnecting` | false | 接続が切れたとき、つなぎ直しの間もスマホのマイクで続ける（0.4.0）。false では、つなぎ直しの間は無音（`RECONNECTING`） |
 | `approvalTimeoutMs` | 30000 | 機器がその場にいる（オーディオ接続中）のに接続が通らないとき、機器側の承認待ちとみなして待つ長さ。`connectTimeoutMs` 以上。機器がいなければ `connectTimeoutMs` でフォールバックする（0.3.0） |
 | `maxBufferMs` | 60 | ジッターバッファの上限（20〜500）。超える停止は補間・無音にして、遅延を増やさない |
 | `coverage` | 0.99 | バッファが間に合わせるパケットの割合（0.90〜0.999） |
@@ -193,6 +194,21 @@ Kotlin で `MicOptions().apply { … }` と書くとき、ブロックの中の�
 ### 5.1 接続のたびに承認を求める機器
 
 Raspberry Pi などは、接続のたびに機器側で人の承認（yes）を求めます。0.3.0 では、機器がオーディオでつながっているのに接続が `connectTimeoutMs` を過ぎても通らないとき、承認待ちとみなして `approvalTimeoutMs`（既定30秒）まで待ちます。その間の状態は `CONNECTING` のままです。アプリは、`CONNECTING` が数秒以上続いたら「機器の側で接続を承認してください」と案内すると親切です（Showcase は8秒で案内を出します）。
+
+### 5.2 状態の意味（0.3.2 から）
+
+- `ACTIVE` は「音が来ている」。イヤホンでもスマホのマイクでも、最初の音が届いてから知らせる（0.3.1 まで、スマホのマイクだけは録音を始めた直後に知らせていた）
+- スマホのマイクは、Android が録音を一時的に断ったとき（起動の直後など）最長2秒作り直し、録音が始まらない・1.5秒以内に音が来ない・途中で読めなくなったときは `FAILED`（`FALLBACK_FAILED`）。理由はログ（タグ `Overtooth`）に出る。アプリには理由の種類だけが届く
+- 開始の途中で `stop()` しても、開始が終わるのを待たない。そのときの終わりは `STOPPED`（`FAILED` ではない）。ただし Android の録音の作成・解放そのものは中断できず、音声サービスが忙しいとき（エミュレーターの起動直後で最大約2秒）はその分 `stop()` が戻るのが遅れる。メインスレッドの応答が大事な場面では、`stop()` を別のスレッドで呼んでもよい（どのスレッドから呼んでも安全）
+- 接続が切れたとき、既定では `RECONNECTING`（無音）のあと `reconnectTimeoutMs` を過ぎてからスマホのマイクに切り替わる。`bridgeWhileReconnecting = true` なら、すぐスマホのマイクで続け、イヤホンが戻れば戻す（通話向き。Showcase は通話でこれを使う）
+
+### 5.3 どのビルドか
+
+SDK は起動時に1回、ログ（タグ `Overtooth`）に `Overtooth SDK <版>+<コミット>[.dirty].<ビルド>, protocol 0` を出す。不具合の報告にはこの1行を添えてください。
+
+### 5.4 開始・停止の耐久試験（エミュレーター）
+
+`tools/run_lifecycle_check.py --serial emulator-<ポート> --start-emulator <AVD>`：開始・停止の繰り返し、短い間隔の操作、開始の途中の停止、失敗からの復旧、許可なし、資源の残り（スレッド、ファイル記述子、ヒープ、録音）を、先に決めた合格基準で試す。エミュレーター専用（スマホの serial は受け付けない）。
 
 ## 6. 非対応の機器・従来方式
 

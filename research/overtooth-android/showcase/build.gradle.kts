@@ -12,8 +12,8 @@ android {
         applicationId = "dev.overtooth.showcase"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = rootProject.extra["overtoothBuildNumber"] as Int
+        versionName = rootProject.extra["overtoothBuildId"] as String          // e.g. 0.3.2+651d378.local
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
     buildTypes {

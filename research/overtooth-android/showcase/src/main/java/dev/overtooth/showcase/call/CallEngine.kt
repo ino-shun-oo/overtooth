@@ -386,6 +386,9 @@ class CallEngine(private val context: Context, private val onChanged: () -> Unit
         fun micOptions(latency: LatencyMode, connectTimeoutOverrideMs: Long): MicOptions {
             val o = MicOptions()
             o.latency = latency
+            // in a call, a gap of several seconds while the earbud link is reopened is worse than the phone microphone:
+            // carry on with the phone microphone at once and return to the earbud when it is back (SDK 0.4.0)
+            o.bridgeWhileReconnecting = true
             if (connectTimeoutOverrideMs > 0) {
                 o.connectTimeoutMs = connectTimeoutOverrideMs
                 o.reconnectTimeoutMs = connectTimeoutOverrideMs

@@ -107,6 +107,11 @@ public final class LegacyHeadsetMic {
         AudioDeviceInfo input = scoDevice(AudioManager.GET_DEVICES_INPUTS);
         if (input != null) r.setPreferredDevice(input);
         r.startRecording();
+        if (r.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {     // the platform refused: say so, do not run silent
+            r.release();
+            restore();
+            throw new OvertoothException(OvertoothError.FALLBACK_FAILED, "the headset microphone did not start recording");
+        }
         record = r;
         Thread t = new Thread(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
@@ -134,12 +139,19 @@ public final class LegacyHeadsetMic {
         record = null;
         if (r != null) {
             try {
-                r.stop();
+                r.stop();                                   // makes a blocked read return
             } catch (IllegalStateException ignored) {
                 // already stopped
             }
-            r.release();
         }
+        if (t != null && t != Thread.currentThread()) {      // never release the recorder under the reading thread
+            try {
+                t.join(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        if (r != null) r.release();
         restore();
     }
 

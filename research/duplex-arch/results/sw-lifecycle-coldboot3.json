@@ -1,0 +1,22 @@
+{
+ "environment": {
+  "serial": "emulator-5584",
+  "abi": "x86_64",
+  "android": "16",
+  "date": "2026-12-02 23:12:57",
+  "commit": "7191ddb"
+ },
+ "sdk_build": "0.3.2+7191ddb.dirty.local",
+ "results": [
+  {
+   "suite": "cycles",
+   "count": 30,
+   "seconds": 20.8,
+   "passed": true,
+   "summary": "cycles=30 failures=0 sdk_threads_left=0 to_active_ms p50=273.4 p99=1236.3 max=1236.3 audio_after_active_ms p50=0.6 p99=37.0 max=37.0 stop_ms p50=68.4 p99=225.6 max=225.6",
+   "sdk_build": "0.3.2+7191ddb.dirty.local",
+   "warnings": []
+  }
+ ],
+ "all_passed": true
+}

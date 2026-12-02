@@ -73,7 +73,11 @@ public final class Overtooth {
         if (o == null) {
             synchronized (Overtooth.class) {
                 o = instance;
-                if (o == null) instance = o = new Overtooth(context);
+                if (o == null) {
+                    instance = o = new Overtooth(context);
+                    // once per process: which SDK build an app (and a test log) is running
+                    android.util.Log.i("Overtooth", "Overtooth SDK " + BuildConfig.SDK_BUILD + ", protocol " + PROTOCOL_VERSION);
+                }
             }
         }
         return o;
