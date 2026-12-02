@@ -4,8 +4,8 @@ The SDK lets an Android app use the microphone of an Overtooth earbud while musi
 
 | | |
 | --- | --- |
-| Version | 0.2.0, development. Not published to Maven Central or any other registry |
-| Android | 8.0 (API 26) and later, arm64-v8a |
+| Version | 0.3.0, development. Not published to Maven Central or any other registry |
+| Android | 8.0 (API 26) and later; native library for arm64-v8a, armeabi-v7a and x86_64 |
 | Language | Java API, usable from Kotlin |
 | Source | [research/overtooth-android](../research/overtooth-android/) |
 | Full guide (Japanese) | [SDK_GUIDE.md](../research/overtooth-android/docs/SDK_GUIDE.md) |
@@ -41,18 +41,18 @@ A complete one-screen example is [sample-minimal](../research/overtooth-android/
 ```sh
 cd research/overtooth-android
 ./gradlew :sdk-core:test                     # JVM tests, no device
-python tools/build_native.py                 # libovertooth.so, needs libopus.a for Android arm64
-./gradlew :sdk:assembleRelease :sdk:publish  # dist/maven/dev/overtooth/overtooth-sdk/0.2.0/
+python tools/build_native.py                 # libopus + libovertooth.so for three ABIs (OPUS_TARBALL or OPUS_SRC)
+./gradlew :sdk:assembleRelease :sdk:publish  # dist/maven/dev/overtooth/overtooth-sdk/0.3.0/
 python tools/api_check.py                    # fails if the public API changed
 ```
 
-`dist/maven` is a plain Maven-layout folder. Point a project at it with `maven { url = uri(".../dist/maven") }` and depend on `dev.overtooth:overtooth-sdk:0.2.0`. Versioning rules: [VERSIONING.md](../research/overtooth-android/docs/VERSIONING.md) and [Releases](releases.md).
+`dist/maven` is a plain Maven-layout folder. Point a project at it with `maven { url = uri(".../dist/maven") }` and depend on `dev.overtooth:overtooth-sdk:0.3.0`. `tools/build_native.py` builds libopus 1.6.1 from source with the NDK's CMake toolchain and links `libovertooth.so` for arm64-v8a, armeabi-v7a and x86_64, on Windows, Linux or macOS. Give it the Opus source with `OPUS_SRC=<unpacked opus-1.6.1>` or `OPUS_TARBALL=<opus-1.6.1.tar.gz>` (plus `OPUS_SHA256` to check it); `OVERTOOTH_NDK_VERSION` and `OVERTOOTH_CMAKE_VERSION` pin the toolchain. CI runs exactly this on Linux (job "SDK native library, AAR, API and Showcase tests"). Versioning rules: [VERSIONING.md](../research/overtooth-android/docs/VERSIONING.md) and [Releases](releases.md).
 
 ## What has been verified
 
 | Behavior | Evidence |
 | --- | --- |
-| Protocol, playout engine, session, fallback logic, resilience (49 tests) | Verified in software on the JVM ([Phase 5](../research/duplex-arch/results/2026-12-01-phase5.md), [Phase 6](../research/duplex-arch/results/2026-12-01-phase6.md)) |
+| Protocol, playout engine, session, fallback logic, resilience, concurrency (54 tests) | Verified in software on the JVM ([Phase 5](../research/duplex-arch/results/2026-12-01-phase5.md), [Phase 6](../research/duplex-arch/results/2026-12-01-phase6.md)) |
 | 30 start/stop cycles with the phone microphone, no SDK threads left | Verified on emulator |
 | Connection, earbud microphone with music, fallback (13 s) and return (19 s) with the PC earbud role | Verified on hardware, one phone, single runs ([Phase 7](../research/duplex-arch/results/2026-12-01-phase7.md)) |
 | Earbud microphone with SBC music from the Raspberry Pi 4 | Verified on hardware, single runs ([Phase 7](../research/duplex-arch/results/2026-12-01-phase7.md)) |
@@ -61,6 +61,6 @@ python tools/api_check.py                    # fails if the public API changed
 
 ## Known limits
 
-- The default connection wait is 8 seconds. Earbuds that ask for approval on every connection (the Pi in its current setup) need a longer wait; the Showcase debug build has an override, the public API does not yet.
+- The default connection wait is 8 seconds. For earbuds that ask for approval on every connection (the Pi in its current setup), 0.3.0 waits up to `MicOptions.approvalTimeoutMs` (30 s) while the device is connected for audio. Tested on the JVM only so far ([#5](https://github.com/ino-shun-oo/overtooth/issues/5)).
 - The SDK does not route audio to the earbud; that stays with Android's media stack.
 - No downlink voice. Calls send the far end's audio as ordinary media playback.

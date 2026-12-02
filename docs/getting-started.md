@@ -28,18 +28,18 @@ Requirements: JDK 17, the Android SDK (compile SDK 36) and the NDK.
 
 ```sh
 cd research/overtooth-android
-./gradlew :sdk-core:test                 # 49 JVM tests, no device needed
+./gradlew :sdk-core:test                 # 54 JVM tests, no device needed
 ```
 
-The SDK decodes Opus in a small native library, `libovertooth.so`, which links a libopus 1.6.1 static library built for Android arm64. Neither binary is kept in Git. Build libopus with the NDK's CMake toolchain, then:
+The SDK decodes Opus in a small native library, `libovertooth.so`, which links libopus 1.6.1 statically. Neither binary is kept in Git. Build them, then the SDK:
 
 ```sh
-OPUS_LIB=/path/to/libopus.a OPUS_INCLUDE=/path/to/opus/include python tools/build_native.py
+OPUS_TARBALL=/path/to/opus-1.6.1.tar.gz python tools/build_native.py   # needs the Android SDK with an NDK and CMake
 ./gradlew :sdk:assembleRelease :sdk:publish     # AAR in dist/maven
 ./gradlew :showcase:assembleDebug               # Showcase APK
 ```
 
-`tools/build_native.py` currently looks for the Windows NDK toolchain; on Linux or macOS adjust the clang path in the script. Details: [Android SDK](android-sdk.md) and [Showcase](showcase.md).
+`tools/build_native.py` builds libopus 1.6.1 from source with the NDK's CMake toolchain and links `libovertooth.so` for arm64-v8a, armeabi-v7a and x86_64, on Windows, Linux or macOS. Give it the Opus source with `OPUS_SRC=<unpacked opus-1.6.1>` or `OPUS_TARBALL=<opus-1.6.1.tar.gz>` (plus `OPUS_SHA256` to check it); `OVERTOOTH_NDK_VERSION` and `OVERTOOTH_CMAKE_VERSION` pin the toolchain. CI runs exactly this on Linux (job "SDK native library, AAR, API and Showcase tests"). Details: [Android SDK](android-sdk.md) and [Showcase](showcase.md).
 
 ## 3. Over Bluetooth
 

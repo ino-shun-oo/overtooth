@@ -22,7 +22,7 @@ Overtooth対応イヤホンは、マイクの音を「通話用の回線（HFP�
 このPCにあるもの（Gradle 8.14、Android Gradle Plugin 8.12.3、Kotlin 2.0.21、Compose BOM 2024.10、NDK）だけでビルドできます。ネットワークは使いません。
 
 ```
-python tools/build_native.py                       # libovertooth.so（arm64）。libopus.a が要る（下）
+python tools/build_native.py                       # libopus と libovertooth.so を3つの ABI で（下）
 python tools/make_demo_assets.py                   # Showcaseのデモ曲を生成して res/raw へ（変えたときだけ。PyAVが要る）
 ./gradlew --offline :sdk-core:test                 # コアの自動テスト（PC上）
 ./gradlew --offline :sdk:assembleRelease :sdk:publish   # dist/maven/dev/overtooth/overtooth-sdk/<版>/
@@ -35,7 +35,8 @@ python tools/make_fixtures.py --endpoint <組み込み担当のエンドポイ�
 
 - `JAVA_HOME` は JDK 17 を指す
 - `local.properties` に `sdk.dir=<Android SDKの場所>`（Gitには入れない）
-- libopus（Opus 1.6.1、BSDライセンス）は別にビルドした `libopus.a` を使う。既定の場所は `private/duplex/opus-android/`（`tools/build_native.py` の冒頭を参照）。**`libovertooth.so` と `libopus.a` はGitに入れていない**
+- libopus（Opus 1.6.1、BSDライセンス）は `tools/build_native.py` がソースからビルドする。ソースは `OPUS_SRC`（展開したもの）か `OPUS_TARBALL`（公式の配布物。`OPUS_SHA256` で照合）で渡す。`OVERTOOTH_NDK_VERSION`・`OVERTOOTH_CMAKE_VERSION` で NDK と CMake の版を固定できる。Windows・Linux・macOS で動く（Linux は CI で確認、macOS は未確認）。**`libovertooth.so` と `libopus.a` はGitに入れていない**
+- CI（公開リポジトリ）は Linux で、libopus の取得と照合 → ネイティブライブラリ → AAR と `dist/maven` → 公開APIの差分検査 → Showcase のテスト → `sample-minimal` までを行う
 
 ## 通信の互換性
 
