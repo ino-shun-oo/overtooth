@@ -74,7 +74,7 @@ val apiJavadoc = tasks.register<Javadoc>("apiJavadoc") {
         addStringOption("sourcepath", listOf(file("src/main/java"), file("../sdk-core/src/main/java"), file("build/generated/source/buildConfig/release")).joinToString(File.pathSeparator))
         addStringOption("Xdoclint:all", "-quiet")
         addBooleanOption("Werror", true)
-        links("https://docs.oracle.com/en/java/javase/17/docs/api/")
+        // no links to the JDK's online reference: the build must not need the network (and a failed fetch is a warning)
     }
 }
 val javadocJar = tasks.register<Jar>("javadocJar") {

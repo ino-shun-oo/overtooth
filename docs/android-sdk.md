@@ -101,6 +101,8 @@ A complete one-screen example is [sample-minimal](../research/overtooth-android/
 
 ## Build
 
+Needs JDK 17 (the SDK treats every javac warning as an error, so a newer JDK may fail) and the Android SDK with an NDK and CMake.
+
 ```sh
 cd research/overtooth-android
 ./gradlew :sdk-core:test                     # JVM tests, no device
