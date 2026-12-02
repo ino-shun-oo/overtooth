@@ -35,6 +35,12 @@ class Playout:
     window_ms: float = 10000.0        # how far back the hold looks
     frame_scaled: bool = False        # True: the rule as it was before 2026-12-01 (window of 1024 packets, thresholds in frames)
     plc_limit_ms: float = 60.0        # after this long without real data, output is silence
+    burst_once: bool = False          # EXPERIMENT (2026-12-02, not in the SDK): packets that a stall held back and then
+                                      # delivered together count as one late packet in the hold statistics, not as many
+    burst_gap_ms: float = 50.0        # a burst starts after at least this long without a packet...
+    burst_spacing_ms: float = 2.0     # ...and goes on while packets follow each other this closely
+    last_arrival: float = -1e9
+    in_burst: bool = False
 
     trim: float = 0.0                 # slow part of the speed correction: converges to the clock difference
     play_q: int = -1
@@ -56,7 +62,16 @@ class Playout:
         if self.play_q < 0:
             self.play_q, self.next_due = q, arrival + self.initial_hold_ms
             self.t0 = arrival
-        self.recent.append(arrival - q * self.frame_ms)
+        gap = arrival - self.last_arrival
+        self.last_arrival = max(self.last_arrival, arrival)
+        if self.burst_once and gap > self.burst_gap_ms:
+            self.in_burst = True                                     # first of a possible burst: counted
+            self.recent.append(arrival - q * self.frame_ms)
+        elif self.burst_once and self.in_burst and gap <= self.burst_spacing_ms:
+            pass                                                     # held back by the same stall: not counted again
+        else:
+            self.in_burst = False
+            self.recent.append(arrival - q * self.frame_ms)
         keep = 1024 if self.frame_scaled else int(min(8192, max(256, self.window_ms / self.frame_ms)))   # 10 s of packets, whatever the frame length
         if len(self.recent) > keep:
             del self.recent[:len(self.recent) - keep]

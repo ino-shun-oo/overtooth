@@ -54,6 +54,8 @@ jobs:
         run: python research/duplex-arch/overtooth_duplex.py
       - name: Stall attribution self-test
         run: python research/duplex-arch/attribute_stalls.py --self-test
+      - name: Measurement report self-test
+        run: python research/duplex-arch/verdict_report.py --self-test
       - name: Raspberry Pi backend unit tests
         run: python -m unittest discover -s research/earbud-audio/linux -p "test_*.py" -v
       - name: Embedded profile and trial-audio tests
