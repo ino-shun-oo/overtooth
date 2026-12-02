@@ -98,7 +98,7 @@ jobs:
           if-no-files-found: ignore
 
   android-native:
-    name: SDK native library, AAR, API and Showcase tests
+    name: SDK native library, AAR, API, lint and Showcase tests
     runs-on: ubuntu-24.04
     env:
       # Pinned so that the library is built the same way every time (Issue #7). The checksum is the one Xiph
@@ -135,14 +135,25 @@ jobs:
         run: |
           ./gradlew --no-daemon :sdk:assembleRelease :sdk:publish
           python tools/api_check.py
-      - name: Showcase unit tests and the minimal sample (built against dist/maven)
-        run: ./gradlew --no-daemon :showcase:testDebugUnitTest :sample-minimal:assembleDebug
-      - name: Keep the AAR and the test report
+      - name: API reference (javadoc with doclint, warnings are errors)
+        run: ./gradlew --no-daemon :sdk:apiJavadoc
+      - name: Android Lint (SDK - warnings are errors; sample and Showcase - errors)
+        run: ./gradlew --no-daemon :sdk:lintRelease :sample-minimal:lintDebug :showcase:lintDebug
+      - name: Showcase unit tests and the minimal sample, debug and R8-minified release (built against dist/maven)
+        run: ./gradlew --no-daemon :showcase:testDebugUnitTest :sample-minimal:assembleDebug :sample-minimal:assembleRelease
+      - name: Keep the Maven folder, the AAR, the lint reports and the test report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-aar-and-showcase-tests
           path: |
             research/overtooth-android/sdk/build/outputs/aar/sdk-release.aar
+            research/overtooth-android/*/build/reports/lint-results-*.html
             research/overtooth-android/showcase/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore
+      - name: Keep the Maven folder for projects outside this repository
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdk-maven-repository
+          path: research/overtooth-android/dist/maven
+          if-no-files-found: error

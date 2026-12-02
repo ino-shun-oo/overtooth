@@ -95,14 +95,21 @@ public final class OvertoothMic implements AutoCloseable {
         stop();
     }
 
-    /** Adds a state listener, called on an internal thread of the SDK. */
+    /**
+     * Adds a state listener, called on an internal thread of the SDK. Adding the same listener again replaces it.
+     *
+     * @param listener called on every change of state
+     */
     public void addListener(@NonNull MicListener listener) {
         addListener(null, listener);
     }
 
     /**
      * Adds a state listener, called on the given executor: pass {@link Overtooth#mainExecutor()} to be called on the
-     * main thread.
+     * main thread. Adding the same listener again replaces it (and its executor).
+     *
+     * @param executor where to call the listener; null for an internal thread of the SDK
+     * @param listener called on every change of state, in order
      */
     public void addListener(@Nullable final Executor executor, @NonNull final MicListener listener) {
         if (listener == null) throw new IllegalArgumentException("listener must not be null");
@@ -120,14 +127,22 @@ public final class OvertoothMic implements AutoCloseable {
         controller.addListener(inner);
     }
 
-    public void removeListener(MicListener listener) {
+    /**
+     * Removes a state listener. Does nothing if it was not added.
+     *
+     * @param listener a listener given to {@code addListener}
+     */
+    public void removeListener(@NonNull MicListener listener) {
         MicController.Listener inner = listeners.remove(listener);
         if (inner != null) controller.removeListener(inner);
     }
 
     /**
      * Adds a receiver of microphone sound: mono, 16 bit, at {@link MicOptions#sampleRate}. Several may be added; each
-     * gets every block. May be called before or after {@link #start()}.
+     * gets every block. May be called before or after {@link #start()}. The listener runs on the audio thread: copy
+     * what it needs and return quickly.
+     *
+     * @param listener receives every block of sound
      */
     public void addAudioListener(@NonNull final MicAudioListener listener) {
         if (listener == null) throw new IllegalArgumentException("listener must not be null");
@@ -144,7 +159,12 @@ public final class OvertoothMic implements AutoCloseable {
         controller.addSink(sink);
     }
 
-    public void removeAudioListener(MicAudioListener listener) {
+    /**
+     * Removes a receiver of microphone sound. Does nothing if it was not added.
+     *
+     * @param listener a listener given to {@link #addAudioListener}
+     */
+    public void removeAudioListener(@NonNull MicAudioListener listener) {
         PcmSink sink = sinks.remove(listener);
         if (sink != null) controller.removeSink(sink);
     }
@@ -152,18 +172,30 @@ public final class OvertoothMic implements AutoCloseable {
     /**
      * Plays the microphone on an audio output (a monitor). Unlike an audio listener, an output also reports how much
      * sound it has waiting, which lets the SDK keep its queue short and steady.
+     *
+     * @param output the output to play on; the app closes it when done
      */
     public void addOutput(@NonNull AudioTrackSink output) {
+        if (output == null) throw new IllegalArgumentException("output must not be null");
         controller.addSink(output.sink);
     }
 
-    public void removeOutput(AudioTrackSink output) {
+    /**
+     * Stops playing on an output. Does nothing if it was not added.
+     *
+     * @param output an output given to {@link #addOutput}
+     */
+    public void removeOutput(@NonNull AudioTrackSink output) {
+        if (output == null) return;
         controller.removeSink(output.sink);
     }
 
     /**
      * The same sound as something to read from, for code that pulls audio. The stream holds at most {@code bufferMs}
      * of sound (at least 40); older sound is dropped if the reader is slow. Close it when done.
+     *
+     * @param bufferMs how much sound the stream may hold, ms (values below 40 count as 40)
+     * @return a new stream, already receiving
      */
     @NonNull
     public MicStream openStream(int bufferMs) {
@@ -177,24 +209,41 @@ public final class OvertoothMic implements AutoCloseable {
         stream.stream.close();
     }
 
+    /**
+     * Where the microphone is in its life.
+     *
+     * @return the current state
+     */
     @NonNull
     public MicState state() {
         return stateOf(controller.state());
     }
 
-    /** Where the sound comes from when the state is ACTIVE. */
+    /**
+     * Where the sound comes from when the state is ACTIVE.
+     *
+     * @return the current source; meaningful only while ACTIVE
+     */
     @NonNull
     public MicSource source() {
         return sourceOf(controller.source());
     }
 
-    /** Why the earbud is not in use, or null. */
+    /**
+     * Why the earbud is not in use: the reason of the last fallback or failure.
+     *
+     * @return the reason, or null while the earbud is in use or before anything went wrong
+     */
     @Nullable
     public OvertoothError lastError() {
         return controller.lastError();
     }
 
-    /** Delay, loss and stability of the earbud link, measured on this phone. Cheap; poll it a few times a second. */
+    /**
+     * Delay, loss and stability of the earbud link, measured on this phone. Cheap; poll it a few times a second.
+     *
+     * @return a new snapshot; {@link MicQuality#isMeasured()} is false unless the earbud link is streaming
+     */
     @NonNull
     public MicQuality quality() {
         LinkQuality q = controller.quality();
@@ -202,7 +251,11 @@ public final class OvertoothMic implements AutoCloseable {
         return new MicQuality(q, measured);
     }
 
-    /** The device this microphone was opened on, or null (phone microphone only). */
+    /**
+     * The device this microphone was opened on.
+     *
+     * @return the device, or null if it was opened for the phone microphone only
+     */
     @Nullable
     public OvertoothDevice device() {
         return device;

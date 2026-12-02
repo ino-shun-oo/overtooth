@@ -48,6 +48,7 @@ public final class MicOptions {
     /** Share of packets the jitter buffer aims to cover (0.90 to 0.999). Higher: fewer concealed frames, more delay. */
     public double coverage = 0.99;
 
+    /** The defaults, as listed field by field. Change the fields, then pass the object to {@code openMicrophone}. */
     public MicOptions() {
     }
 

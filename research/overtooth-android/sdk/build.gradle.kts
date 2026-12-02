@@ -27,11 +27,19 @@ android {
     publishing {
         singleVariant("release") { withSourcesJar() }
     }
+    // The SDK goes into other people's apps: any lint warning fails the build (CI runs :sdk:lintRelease).
+    lint {
+        warningsAsErrors = true
+        abortOnError = true
+        checkDependencies = false
+    }
 }
 
 dependencies {
     // @NonNull / @Nullable on the public API, for Kotlin callers and lint. Not packaged: no runtime dependency.
     compileOnly("androidx.annotation:annotation-jvm:1.8.1") { isTransitive = false }
+    // ...whose class files name Kotlin's annotation enums; javac warns without them. Compile time only, as above.
+    compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.0.21") { isTransitive = false }
     testImplementation(libs.junit)
 }
 
@@ -47,6 +55,33 @@ val checkNativeLibrary = tasks.register("checkNativeLibrary") {
 }
 tasks.named("preBuild") { dependsOn(checkNativeLibrary) }
 
+// API reference: the public API only (dev.overtooth.sdk and the two dev.overtooth.core types its signatures use, as in
+// tools/api_check.py). Strict: a public member without its comment, @param or @return fails the build.
+val publicApiSources = files(
+    fileTree("src/main/java") { include("dev/overtooth/sdk/*.java") },
+    file("../sdk-core/src/main/java/dev/overtooth/core/OvertoothError.java"),
+    file("../sdk-core/src/main/java/dev/overtooth/core/OvertoothException.java"),
+)
+val apiJavadoc = tasks.register<Javadoc>("apiJavadoc") {
+    description = "Javadoc of the public API, with doclint; warnings are errors"
+    dependsOn("generateReleaseBuildConfig")
+    source(publicApiSources)
+    classpath = files(android.bootClasspath) + configurations.getByName("releaseCompileClasspath") + files("build/generated/source/buildConfig/release")
+    setDestinationDir(layout.buildDirectory.dir("docs/api").get().asFile)
+    title = "Overtooth Built-in SDK $sdkVersion"
+    (options as StandardJavadocDocletOptions).apply {
+        encoding = "UTF-8"
+        addStringOption("sourcepath", listOf(file("src/main/java"), file("../sdk-core/src/main/java"), file("build/generated/source/buildConfig/release")).joinToString(File.pathSeparator))
+        addStringOption("Xdoclint:all", "-quiet")
+        addBooleanOption("Werror", true)
+        links("https://docs.oracle.com/en/java/javase/17/docs/api/")
+    }
+}
+val javadocJar = tasks.register<Jar>("javadocJar") {
+    archiveClassifier.set("javadoc")
+    from(apiJavadoc)
+}
+
 // ./gradlew --offline :sdk:publish  ->  dist/maven/dev/overtooth/overtooth-sdk/<version>/
 // A plain directory in Maven layout: copy it, serve it, or point a project at it (docs/SDK_GUIDE.md, 2.1).
 publishing {
@@ -56,9 +91,23 @@ publishing {
             artifactId = "overtooth-sdk"
             version = sdkVersion
             afterEvaluate { from(components["release"]) }
+            artifact(javadocJar)
             pom {
                 name.set("Overtooth Built-in SDK")
                 description.set("Use the microphone of an Overtooth earbud from an Android app while music stays in stereo.")
+                url.set("https://github.com/ino-shun-oo/overtooth")
+                licenses {
+                    license {
+                        name.set("Apache License, Version 2.0")
+                        url.set("https://www.apache.org/licenses/LICENSE-2.0")
+                    }
+                    license {
+                        // libopus, compiled into the native library: see META-INF/overtooth-sdk/THIRD_PARTY_NOTICES.txt
+                        name.set("BSD 3-Clause License (libopus)")
+                        url.set("https://opus-codec.org/license/")
+                    }
+                }
+                scm { url.set("https://github.com/ino-shun-oo/overtooth") }
             }
         }
     }
@@ -68,4 +117,10 @@ publishing {
             url = uri(rootProject.layout.projectDirectory.dir("dist/maven"))
         }
     }
+}
+
+// Every javac warning is an error in the shipped code, as in :sdk-core ("options" and "classfile" only report the
+// toolchain: Java 11 bytecode from a newer JDK, and class files of the Android platform jar).
+tasks.withType<JavaCompile>().configureEach {
+    if (!name.contains("UnitTest")) options.compilerArgs.addAll(listOf("-Xlint:all,-options,-classfile", "-Werror"))
 }

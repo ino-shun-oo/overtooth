@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
         root.addView(level, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 48));
         root.addView(button);
         setContentView(root);
-        show("Overtooth SDK " + Overtooth.VERSION, false);
+        show("Overtooth SDK " + Overtooth.VERSION + "\n\n" + readiness(), false);
 
         int cycles = getIntent().getIntExtra("selftest", 0);
         if (cycles > 0) new Thread(() -> selfTest(cycles), "selftest").start();
@@ -71,6 +71,7 @@ public class MainActivity extends Activity {
         }
         OvertoothDevice device = overtooth.activeDevice();         // 2. the connected headset, or null
         mic = overtooth.openMicrophone(device);                    // 3. a microphone on it (nothing connects yet)
+        String target = device == null ? "the phone microphone" : device.name;
         mic.addListener(overtooth.mainExecutor(), this::onMicState);  // 4. state, delivered on the main thread
         mic.addAudioListener((pcm, count, info) -> {               // 5. sound, on an audio thread: be quick
             int loudest = 0;
@@ -78,7 +79,7 @@ public class MainActivity extends Activity {
             peak = Math.max(peak, loudest);
         });
         mic.start();                                               // 6. go
-        show("connecting…", true);
+        show("connecting to " + target + "…", true);
         level.postDelayed(this::drawMeter, 100);
     }
 
@@ -107,6 +108,21 @@ public class MainActivity extends Activity {
         level.postDelayed(this::drawMeter, 100);
     }
 
+    /** What pressing Start will do, said before it is pressed. */
+    private String readiness() {
+        if (!overtooth.hasPermissions()) return "Start asks for the Bluetooth and microphone permissions first.";
+        OvertoothError reason = overtooth.unavailableReason();
+        if (reason == OvertoothError.BLUETOOTH_UNAVAILABLE) return "Bluetooth is off: Start will use the phone microphone.";
+        if (reason != null) return "The SDK cannot work here (" + reason + "): Start will use the phone microphone.";
+        OvertoothDevice device = overtooth.activeDevice();
+        if (device == null) return "No headset is connected: Start will use the phone microphone.";
+        switch (device.support) {
+            case LISTED: return "Start will use the microphone of " + device.name + " (offers Overtooth).";
+            case NOT_LISTED: return device.name + " is an ordinary headset: Start will fall back to the phone microphone.";
+            default: return "Start will try " + device.name + " (the phone does not know yet whether it offers Overtooth).";
+        }
+    }
+
     private void show(String text, boolean running) {
         status.setText(text);
         button.setText(running ? "Stop" : "Start microphone");
@@ -115,7 +131,8 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         if (overtooth.hasPermissions()) start();
-        else show("Permission is needed to reach the earbud and the microphone.", false);
+        else show("Permission is needed to reach the earbud and the microphone.\n"
+                + "If Android no longer asks, allow it in Settings › Apps › Overtooth Minimal › Permissions.", false);
     }
 
     @Override

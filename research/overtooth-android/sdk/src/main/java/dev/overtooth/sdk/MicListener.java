@@ -8,6 +8,8 @@ import dev.overtooth.core.OvertoothError;
 /** Told when the state of a microphone, its source, or the reason behind them changes. */
 public interface MicListener {
     /**
+     * Called on every change, in order, on the thread or executor given to {@code addListener}.
+     *
      * @param state  the new state
      * @param source where the sound comes from; meaningful when the state is {@link MicState#ACTIVE}
      * @param reason why the earbud is not in use, when it is not: with ACTIVE and {@link MicSource#PHONE} the reason

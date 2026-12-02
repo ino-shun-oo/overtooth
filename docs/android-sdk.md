@@ -4,12 +4,41 @@ The SDK lets an Android app use the microphone of an Overtooth earbud while musi
 
 | | |
 | --- | --- |
-| Version | 0.3.0, development. Not published to Maven Central or any other registry |
+| Version | 0.3.1, development. Not published to Maven Central or any other registry |
 | Android | 8.0 (API 26) and later; native library for arm64-v8a, armeabi-v7a and x86_64 |
 | Language | Java API, usable from Kotlin |
 | Source | [research/overtooth-android](../research/overtooth-android/) |
 | Full guide (Japanese) | [SDK_GUIDE.md](../research/overtooth-android/docs/SDK_GUIDE.md) |
 | API surface | [api/overtooth-sdk.api](../research/overtooth-android/api/overtooth-sdk.api), checked by `tools/api_check.py` |
+
+## Add it to a project
+
+The SDK is not in a public registry yet. Get the Maven folder in one of two ways:
+
+- download the artifact `sdk-maven-repository` of a green run of the "Research checks" workflow on `main` (GitHub Actions; needs a GitHub account; artifacts expire after 90 days), or
+- build it yourself (see [Build](#build)); it ends up in `research/overtooth-android/dist/maven`.
+
+Put the folder next to your project, then:
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("../vendor/maven") }        // the Overtooth Maven folder
+    }
+}
+
+// app/build.gradle.kts  (minSdk 26 or higher)
+dependencies {
+    implementation("dev.overtooth:overtooth-sdk:0.3.1")
+}
+```
+
+- The SDK has no runtime dependencies and brings its own R8/ProGuard rules: a minified release build needs nothing more.
+- Its manifest is merged into yours: BLUETOOTH_CONNECT (BLUETOOTH up to Android 11), RECORD_AUDIO and MODIFY_AUDIO_SETTINGS. You still request the runtime permissions (below).
+- The AAR contains libopus (BSD 3-Clause). Show its notice in your app's licences screen; the text is in the AAR at `META-INF/overtooth-sdk/THIRD_PARTY_NOTICES.txt`.
 
 ## Minimal use
 
@@ -34,6 +63,40 @@ mic.start();
 mic.stop();
 ```
 
+The same in Kotlin, as a whole Activity (this compiled in a new project made from these instructions on 2026-12-02; it has not been run on a phone):
+
+```kotlin
+class MainActivity : Activity() {
+    private var mic: OvertoothMic? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val overtooth = Overtooth.get(this)
+        if (overtooth.hasPermissions()) start(overtooth) else requestPermissions(overtooth.requiredPermissions(), 1)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        val overtooth = Overtooth.get(this)
+        if (overtooth.hasPermissions()) start(overtooth)
+    }
+
+    private fun start(overtooth: Overtooth) {
+        val m = overtooth.openMicrophone(overtooth.activeDevice())
+        m.addListener(overtooth.mainExecutor()) { state, source, reason -> title = "$state / $source ${reason ?: ""}" }
+        m.addAudioListener { pcm, sampleCount, info -> /* copy pcm[0 until sampleCount]; do not block */ }
+        m.start()
+        mic = m
+    }
+
+    override fun onDestroy() {
+        mic?.stop()                                    // always: it holds a Bluetooth channel and threads
+        super.onDestroy()
+    }
+}
+```
+
+Keep the microphone in a `ViewModel` (or a foreground service of type `microphone` if it must outlive the screen) rather than an Activity that is recreated on rotation. The API reference (Javadoc) is published next to the AAR as `overtooth-sdk-<version>-javadoc.jar`, and `./gradlew :sdk:apiJavadoc` writes it as HTML to `sdk/build/docs/api`.
+
 A complete one-screen example is [sample-minimal](../research/overtooth-android/sample-minimal/src/main/java/dev/overtooth/sample/MainActivity.java).
 
 ## Build
@@ -42,11 +105,11 @@ A complete one-screen example is [sample-minimal](../research/overtooth-android/
 cd research/overtooth-android
 ./gradlew :sdk-core:test                     # JVM tests, no device
 python tools/build_native.py                 # libopus + libovertooth.so for three ABIs (OPUS_TARBALL or OPUS_SRC)
-./gradlew :sdk:assembleRelease :sdk:publish  # dist/maven/dev/overtooth/overtooth-sdk/0.3.0/
+./gradlew :sdk:assembleRelease :sdk:publish  # dist/maven/dev/overtooth/overtooth-sdk/0.3.1/
 python tools/api_check.py                    # fails if the public API changed
 ```
 
-`dist/maven` is a plain Maven-layout folder. Point a project at it with `maven { url = uri(".../dist/maven") }` and depend on `dev.overtooth:overtooth-sdk:0.3.0`. `tools/build_native.py` builds libopus 1.6.1 from source with the NDK's CMake toolchain and links `libovertooth.so` for arm64-v8a, armeabi-v7a and x86_64, on Windows, Linux or macOS. Give it the Opus source with `OPUS_SRC=<unpacked opus-1.6.1>` or `OPUS_TARBALL=<opus-1.6.1.tar.gz>` (plus `OPUS_SHA256` to check it); `OVERTOOTH_NDK_VERSION` and `OVERTOOTH_CMAKE_VERSION` pin the toolchain. CI runs exactly this on Linux (job "SDK native library, AAR, API and Showcase tests"). Versioning rules: [VERSIONING.md](../research/overtooth-android/docs/VERSIONING.md) and [Releases](releases.md).
+`dist/maven` is a plain Maven-layout folder. Point a project at it with `maven { url = uri(".../dist/maven") }` and depend on `dev.overtooth:overtooth-sdk:0.3.1`. `tools/build_native.py` builds libopus 1.6.1 from source with the NDK's CMake toolchain and links `libovertooth.so` for arm64-v8a, armeabi-v7a and x86_64, on Windows, Linux or macOS. Give it the Opus source with `OPUS_SRC=<unpacked opus-1.6.1>` or `OPUS_TARBALL=<opus-1.6.1.tar.gz>` (plus `OPUS_SHA256` to check it); `OVERTOOTH_NDK_VERSION` and `OVERTOOTH_CMAKE_VERSION` pin the toolchain. CI runs exactly this on Linux (job "SDK native library, AAR, API and Showcase tests"). Versioning rules: [VERSIONING.md](../research/overtooth-android/docs/VERSIONING.md) and [Releases](releases.md).
 
 ## What has been verified
 

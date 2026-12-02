@@ -2,6 +2,20 @@
 
 版の付け方は `docs/VERSIONING.md`。0.2.0 から、PCのイヤホン役と Raspberry Pi 4 試作機を相手に実機で動作を確かめている（遅延・安定性の判定用測定は未実施）。
 
+## 0.3.1（2026-12-02）
+
+配布物を外部の開発者向けに整えた版。公開APIと既定値は 0.3.0 と同じ。
+
+変えたこと
+- ネイティブライブラリが JNI の7関数だけを公開し、使わないコードを除き、デバッグ情報を外した。AAR が 2.13MB → 0.80MB（arm64 1.82MB → 0.38MB）。デバッグ情報つきの同じライブラリは `build/native/symbols/<abi>/` に残る（クラッシュの解析用）
+- AAR に libopus の著作権表示（`META-INF/overtooth-sdk/THIRD_PARTY_NOTICES.txt`）。POM に Apache-2.0 と libopus の BSD 3-Clause を記載
+- 公開APIのすべての型と項目に説明（`@param`・`@return`・`@throws`）。Javadoc の jar を AAR と一緒に配布
+- `OvertoothDevice` の作成で、アドレスか対応状況が null なら `IllegalArgumentException`。`addOutput(null)` も同様（ほかの add と同じ）
+
+確かめたこと
+- 公開APIは 0.3.0 と同じ（203行）。javac の警告0（警告はエラー扱い）、SDK の lint 0件（警告もエラー扱い）、Javadoc の検査0件
+- 新しいライブラリは静的な検査のみ：公開する名前が Java 側の native 宣言と一致、libopus の未解決シンボルなし、16KB ページ境界、デバッグ情報なし。**端末・エミュレーターでの動作は未確認**
+
 ## 0.3.0（2026-12-02）
 
 実機（Redmi Note 13 Pro 5G、PCのイヤホン役と Raspberry Pi 4 試作機）で見つかったことへの対応と、配布形式の拡大。0.2.0 と互換（足しただけ）。

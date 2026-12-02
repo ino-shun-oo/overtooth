@@ -1,6 +1,6 @@
 # Overtooth Built-in SDK 導入ガイド（Android）
 
-- SDKの版：0.3.0（`Overtooth.VERSION`）。通信の版：0（`Overtooth.PROTOCOL_VERSION`）
+- SDKの版：0.3.1（`Overtooth.VERSION`）。通信の版：0（`Overtooth.PROTOCOL_VERSION`）
 - 対象：Android 8.0（API 26）以上。ネイティブライブラリは arm64-v8a・armeabi-v7a・x86_64（エミュレーター、ChromeOS）
 - 状態：PC上の自動テスト、ビルド、エミュレーターでのライフサイクル確認。**実機では 2026-12-01 に、スマホ1台（Xiaomi XIG05）で PC のイヤホン役と Raspberry Pi 4 試作機（SBC）を相手に動作を確認**。遅延・安定性の判定用の測定（10分×8本、1時間）は未実施（確認項目は `DEVICE_CHECKLIST.md`）
 - 最小の動く例：`../sample-minimal/`（Activity 1つ、約170行、ほかのライブラリなし）
@@ -36,10 +36,14 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 android { defaultConfig { ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") } } }   // 絞るなら必要なものだけ
-dependencies { implementation("dev.overtooth:overtooth-sdk:0.3.0") }
+dependencies { implementation("dev.overtooth:overtooth-sdk:0.3.1") }
 ```
 
-AARを直接置く場合は `implementation(files("libs/overtooth-sdk-0.3.0.aar"))`。公開APIには `@NonNull` / `@Nullable`（androidx.annotation）が付いているので、Kotlin では null を返しうる戻り値（`activeDevice()`、`lastError()`、`device()`、`unavailableReason()`）が `?` の型になります。注釈はコンパイル時だけのもので、実行時の依存は増えません。`sample-minimal` は上の Maven 形式で SDK を参照しており、この手順どおりにビルドできることの確認を兼ねています。
+AARを直接置く場合は `implementation(files("libs/overtooth-sdk-0.3.1.aar"))`。公開APIには `@NonNull` / `@Nullable`（androidx.annotation）が付いているので、Kotlin では null を返しうる戻り値（`activeDevice()`、`lastError()`、`device()`、`unavailableReason()`）が `?` の型になります。注釈はコンパイル時だけのもので、実行時の依存は増えません。`sample-minimal` は上の Maven 形式で SDK を参照しており、この手順どおりにビルドできることの確認を兼ねています。
+
+- 実行時の依存はありません。R8/ProGuard の規則は SDK が持っているので、縮小したリリースビルドでもアプリ側の追加は不要です（2026-12-02、新しいプロジェクトで確認。端末での実行は未確認）
+- **ライセンス表示**：AAR の中のネイティブライブラリに libopus（BSD 3-Clause）が入っています。アプリのライセンス画面などに、その表示を載せてください。全文は AAR の `META-INF/overtooth-sdk/THIRD_PARTY_NOTICES.txt` にあります。SDK 自体は Apache License 2.0 です
+- APIの説明（Javadoc）は、AAR と同じ場所に `overtooth-sdk-<版>-javadoc.jar` として配布しています。手元では `./gradlew :sdk:apiJavadoc` で `sdk/build/docs/api` に HTML ができます
 
 ### 2.2 権限
 

@@ -25,6 +25,9 @@ public final class AudioTrackSink implements AutoCloseable {
     private short[] scaled = new short[0];
 
     /**
+     * Opens a mono 16-bit output with a short buffer (30 ms) and starts it. Sound written to it is played as soon as
+     * about 10 ms have arrived.
+     *
      * @param sampleRate must equal {@link MicOptions#sampleRate}
      * @param usage      an {@link AudioAttributes} usage; {@link AudioAttributes#USAGE_MEDIA} keeps it on the stereo link
      */
@@ -46,7 +49,11 @@ public final class AudioTrackSink implements AutoCloseable {
         track.play();
     }
 
-    /** 0 (silent) to 1 (as received). */
+    /**
+     * Sets the volume of this output.
+     *
+     * @param gain 0 (silent) to 1 (as received); values outside are clamped
+     */
     public void setGain(float gain) {
         this.gain = Math.max(0f, Math.min(1f, gain));
     }
@@ -77,18 +84,30 @@ public final class AudioTrackSink implements AutoCloseable {
         if (taken < count) droppedSamples += count - Math.max(0, taken);
     }
 
-    /** Sound written and not yet played, ms. */
+    /**
+     * Sound written and not yet played.
+     *
+     * @return the queued sound in ms
+     */
     public synchronized double queuedMs() {
         long head = track.getPlaybackHeadPosition() & 0xFFFFFFFFL;
         return Math.max(0, written - head) * 1000.0 / sampleRate;
     }
 
-    /** Samples the output could not take. */
+    /**
+     * Samples the output could not take because its buffer was full.
+     *
+     * @return the number of samples dropped since the output was opened
+     */
     public long droppedSamples() {
         return droppedSamples;
     }
 
-    /** Times the output ran out of sound. */
+    /**
+     * Times the output ran out of sound (as counted by Android).
+     *
+     * @return the number of underruns since the output was opened
+     */
     public int underruns() {
         return track.getUnderrunCount();
     }

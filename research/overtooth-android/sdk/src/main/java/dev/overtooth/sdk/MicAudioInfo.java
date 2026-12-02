@@ -12,17 +12,31 @@ public final class MicAudioInfo {
     MicAudioInfo() {
     }
 
+    /**
+     * Where this block came from.
+     *
+     * @return the source of the block
+     */
     @NonNull
     public MicSource source() {
         return source;
     }
 
+    /**
+     * What this block is: original sound, or sound the SDK filled in.
+     *
+     * @return the kind of the block
+     */
     @NonNull
     public AudioKind kind() {
         return kind;
     }
 
-    /** Sample rate of the block, Hz. */
+    /**
+     * Sample rate of the block.
+     *
+     * @return the rate in Hz (16000 or 48000)
+     */
     public int sampleRate() {
         return sampleRate;
     }
@@ -30,6 +44,8 @@ public final class MicAudioInfo {
     /**
      * Estimated age of the sound at hand-over, ms: now minus when the earbud captured it. NaN for about the first
      * second of a stream (until the two clocks are lined up) and for sound from the phone microphone.
+     *
+     * @return the age in ms, or NaN
      */
     public double ageMs() {
         return ageMs;
