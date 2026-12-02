@@ -57,19 +57,28 @@ def stalls_of(raw: dict, frame_ms: float) -> list[dict]:
     return out
 
 
-def pick_session(trace: dict, frame_ms: float, packets: int) -> int | None:
-    """The trace session with the phone's frame length and about the same number of frames (within 2 %)."""
+def pick_session(trace: dict, frame_ms: float, packets: int, recorded: int | None = None) -> int | str:
+    """The trace session of this run: the one run_verdict.py recorded, if any (checked against the frame length);
+    otherwise the only session with the phone's frame length and about the same number of frames (within 2 %).
+    Returns a reason instead of guessing when that is not unique: sample positions alone can match the wrong one."""
     sessions = trace.get("sessions", [])
-    best, best_err = None, 0.02
+    if recorded is not None:
+        if recorded >= len(sessions):
+            return f"the recorded session {recorded} is not in the trace ({len(sessions)} sessions)"
+        if sessions[recorded].get("config", {}).get("frame_ms") != frame_ms:
+            return f"the recorded session {recorded} has another frame length"
+        return recorded
+    fitting = []
     for k, x in enumerate(sessions):
         if x.get("config", {}).get("frame_ms") != frame_ms:
             continue
         last = sessions[k + 1]["first_frame_index"] if k + 1 < len(sessions) else len(trace["frames"])
         n = last - x["first_frame_index"]
-        err = abs(n - packets) / max(packets, 1)
-        if err <= best_err:
-            best, best_err = k, err
-    return best
+        if abs(n - packets) / max(packets, 1) <= 0.02:
+            fitting.append(k)
+    if len(fitting) == 1:
+        return fitting[0]
+    return "ambiguous: several sessions of the trace fit this run" if fitting else "no session of the trace fits this run"
 
 
 def row_from(summary: dict, raw: dict | None, meta: dict, trace: dict | None) -> dict:
@@ -82,7 +91,9 @@ def row_from(summary: dict, raw: dict | None, meta: dict, trace: dict | None) ->
         "music": meta.get("music", "unknown"), "peer": meta.get("peer", "unknown"),
         "frame_ms": frame, "engine": summary.get("engine"), "minutes": summary.get("minutes"),
         "valid": meta.get("valid"), "why_not": meta.get("why_not", []),
-        "screening": (summary.get("minutes") or 0) < VERDICT_MINUTES,
+        # planned length when known (a valid 600 s run delivers a little less than 600 s of packets)
+        "screening": (meta["planned_seconds"] < VERDICT_MINUTES * 60) if meta.get("planned_seconds")
+                     else (summary.get("minutes") or 0) < VERDICT_MINUTES * 0.95,
         "delay_whole_ms": summary.get("delay_whole_ms"), "delay_steady_ms": summary.get("delay_steady_ms"),
         "delay_slope_ms_per_hour": summary.get("delay_slope_ms_per_hour"),
         "loss_percent": round(100 * missing / max(frames + missing, 1), 4),
@@ -96,9 +107,9 @@ def row_from(summary: dict, raw: dict | None, meta: dict, trace: dict | None) ->
     }
     if trace is not None and raw is not None:
         import attribute_stalls
-        k = pick_session(trace, frame, frames)
-        if k is None:
-            row["attribution"] = "no session of the earbud trace matches this run (frame length and frame count)"
+        k = pick_session(trace, frame, frames, meta.get("earbud_session"))
+        if isinstance(k, str):
+            row["attribution"] = "not attributed: " + k
         else:
             try:
                 a = attribute_stalls.attribute(raw, trace, k)
@@ -133,7 +144,9 @@ def load(inputs: list[str], music: str, peer: str, trace_path: str | None) -> li
                 f = phone_file(run.get("result_file", ""))
                 raw = json.loads(f.read_text(encoding="utf-8")) if f else None
                 meta = {"label": run.get("label"), "music": run.get("music", music), "peer": run.get("peer", peer),
-                        "valid": run.get("valid"), "why_not": run.get("why_not", []), "conditions": run.get("conditions")}
+                        "valid": run.get("valid"), "why_not": run.get("why_not", []), "conditions": run.get("conditions"),
+                        "planned_seconds": run.get("planned_seconds") or (run.get("conditions") or {}).get("seconds"),
+                        "earbud_session": run.get("earbud_session")}
                 rows.append(row_from(run, raw, meta, trace))
         else:                                                       # a raw phone result file
             f = phone_file(name)
@@ -149,10 +162,11 @@ def load(inputs: list[str], music: str, peer: str, trace_path: str | None) -> li
 
 
 def compare(rows: list[dict]) -> list[dict]:
-    """SBC against AAC for the same frame length, engine and peer; valid runs only."""
+    """SBC against AAC for the same frame length, engine and peer: judged-valid verdict runs only (not raw files that
+    were never judged, not screening runs)."""
     groups: dict = {}
     for r in rows:
-        if r.get("missing_result") or r.get("valid") is False:
+        if r.get("missing_result") or r.get("valid") is not True or r.get("screening"):
             continue
         groups.setdefault((r["frame_ms"], r["engine"], r["peer"]), {}).setdefault(r["music"], []).append(r)
     out = []
@@ -247,15 +261,29 @@ def self_test() -> int:
         f = tmp / f"otd-{music}.json"
         f.write_text(json.dumps(raw), encoding="utf-8")
         names.append((str(f), music))
-    rows = []
+    # the same two runs as run_verdict.py saves them: judged, with the planned length, plus a 3-minute screening run
+    import analyze_phase4
+    verdict = []
     for f, music in names:
-        rows += load([f], music, "pc", None)
-    for r in rows:
-        r["valid"] = True
+        s = analyze_phase4.summarise(Path(f), settle=15)
+        s.update(label=f"10 ms {music}", music=music, peer="pc", valid=True, why_not=[], planned_seconds=600,
+                 result_file=f, conditions={"seconds": 600}, earbud_session=None)
+        verdict.append(s)
+    s = dict(verdict[0], label="screening", planned_seconds=180, conditions={"seconds": 180})
+    verdict.append(s)
+    vfile = tmp / "verdict.json"
+    vfile.write_text(json.dumps(verdict, default=str), encoding="utf-8")
+    rows = load([str(vfile)], "unknown", "unknown", None)
     comp = compare(rows)
+    raw_rows = load([names[0][0]], "aac", "pc", None)                  # a raw file: never judged, not compared
+    trace = {"sessions": [{"config": {"frame_ms": 10}, "first_frame_index": 0}, {"config": {"frame_ms": 10}, "first_frame_index": 60000}],
+             "frames": [[0, 0, 0, 0, 0]] * 120000}
     ok = (rows[0]["stalls"] == 1 and rows[0]["stall_longest_ms"] >= 145 and rows[0]["stall_list"][0]["at_s"] > 29
-          and rows[1]["loss_percent"] == round(100 * 12 / 60000, 4) and not rows[0]["screening"]
-          and len(comp) == 1 and comp[0]["aac"]["p50"] == 60 and comp[0]["sbc"]["p50"] == 100)
+          and rows[1]["loss_percent"] == round(100 * 12 / 60000, 4) and not rows[0]["screening"] and rows[2]["screening"]
+          and len(comp) == 1 and comp[0]["aac"]["runs"] == 1 and comp[0]["aac"]["p50"] == 60 and comp[0]["sbc"]["p50"] == 100
+          and compare(raw_rows) == []
+          and pick_session(trace, 10, 59990).startswith("ambiguous") and pick_session(trace, 10, 59990, 1) == 1
+          and pick_session(trace, 5, 59990, 1).startswith("the recorded session"))
     print(markdown(rows, comp, "self-test")[:400])
     print("OK: stall, loss and comparison as built" if ok else f"FAILED: {[(r['stalls'], r['stall_longest_ms'], r['loss_percent']) for r in rows]} {comp}")
     return 0 if ok else 1

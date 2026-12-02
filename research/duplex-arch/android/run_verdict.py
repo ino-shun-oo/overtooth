@@ -104,6 +104,9 @@ def one_run(spec: str) -> dict | None:
     s["music_seen"] = "music_first_packet" in earbud_log()
     s["earbud_events"] = [line for line in said.splitlines() if "link_down" in line or "music_stop" in line or "music_suspend" in line][:10]
     s["result_file"] = new[-1].name
+    # which microphone session of the earbud role's trace this run is: the role prints "mic_started" for each one,
+    # in the order the trace records them (the report needs it: sample positions alone can match the wrong session)
+    s["earbud_session"] = earbud_log()[:log_before].count("mic_started")
     return s
 
 

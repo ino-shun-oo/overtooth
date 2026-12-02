@@ -33,7 +33,7 @@ python tools/api_check.py                          # 公開APIが変わってい
 python tools/make_fixtures.py --endpoint <組み込み担当のエンドポイントの実行ファイル>   # テスト用データの作り直し
 ```
 
-- `JAVA_HOME` は JDK 17 を指す
+- `JAVA_HOME` は JDK 17 を指す（SDK は javac の警告をすべてエラーにしているので、新しい JDK では通らないことがある）
 - `local.properties` に `sdk.dir=<Android SDKの場所>`（Gitには入れない）
 - libopus（Opus 1.6.1、BSDライセンス）は `tools/build_native.py` がソースからビルドする。ソースは `OPUS_SRC`（展開したもの）か `OPUS_TARBALL`（公式の配布物。`OPUS_SHA256` で照合）で渡す。`OVERTOOTH_NDK_VERSION`・`OVERTOOTH_CMAKE_VERSION` で NDK と CMake の版を固定できる。Windows・Linux・macOS で動く（Linux は CI で確認、macOS は未確認）。**`libovertooth.so` と `libopus.a` はGitに入れていない**
 - CI（公開リポジトリ）は Linux で、libopus の取得と照合 → ネイティブライブラリ → AAR と `dist/maven` → 公開APIの差分検査 → Showcase のテスト → `sample-minimal` までを行う
