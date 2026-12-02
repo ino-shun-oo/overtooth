@@ -7,12 +7,12 @@ R&D（ホスト側）が次回すぐ再開できるようにまとめたもの�
 
 **スマホ・Bluetooth・PCのイヤホン役は、Owner の明示の許可まで使わない**（2026-12-02 の指示。組み込み側がスマホで実機検証を行う）。許可が出たら：
 
-1. **Showcase を入れ直す**（スマホにあるのが a4e5266 の版なら、通話を始めると落ちる。phase8 2.4）
+1. Showcase は 2026-12-02 夜に最新版へ更新済み（Owner の許可、起動確認のみ。phase8 7.1）。以後のビルドを入れるときも `install -r`（データを残す）
 2. `DEVICE_TEST_PLAN.md` 7章を上から（Showcase × Pi：検出 → 接続 → 実際のマイク → SBC同時 → 端末間通話 → 音量 → フォールバック → 比較 → 10分 → 1時間）
 3. PC のイヤホン役での判定用測定（1章、`--showcase-music`）と、その記録での `attribute_stalls.py`（停止の切り分け。実データでの例はまだ1つ）
 
 許可が無い間に進められること：
-- SDK：Issue #7 の後半（CI でネイティブライブラリと AAR をビルド）
+- CI に Showcase の lint を足すか（Issue #7 は完了。CI は Linux でネイティブライブラリ・AAR・公開API・Showcase のテストまで）
 - Showcase：実機での見え方の確認項目を `docs/DEVICE_CHECKLIST.md` に足す（状態表示、承認待ちの案内、エラーの案内、TalkBack）
 - 公開：GitHub の Issue #5（承認待ち。0.3.0 で対処）・#7（前半済み）の更新は、Owner に確認してから
 
