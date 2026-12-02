@@ -21,6 +21,7 @@ The dated records are the primary evidence. They are kept as written, mostly in 
 | 2026-12-01 | Host and SDK | [Phase 7](../research/duplex-arch/results/2026-12-01-phase7.md) | SDK and Showcase on a real phone with the PC earbud role and the Pi |
 | 2026-12-02 | Host and SDK | [Phase 8](../research/duplex-arch/results/2026-12-02-phase8.md) | SDK 0.3.0, Showcase status/help/TalkBack/tablet, stall attribution on real data, clock drift, Pi test plan |
 | 2026-12-02 | Host and SDK | [Phase 9](../research/duplex-arch/results/2026-12-02-phase9.md) | SDK 0.3.1 release quality, stall census of 11-30, 5 vs 10 ms, drift and outage simulations, soak test, measurement reports |
+| 2026-12-02 | Host and SDK | [Phase 10](../research/duplex-arch/results/2026-12-02-phase10.md) | Microphone start/stop misses: cause (ACTIVE before sound) and fix, SDK 0.3.2 |
 
 Raw logs, captures and recordings are not published. Aggregates that the records cite are in `research/duplex-arch/results/*.json`.
 

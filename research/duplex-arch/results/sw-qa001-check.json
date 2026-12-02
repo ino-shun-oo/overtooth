@@ -1,0 +1,40 @@
+{
+ "environment": {
+  "serial": "emulator-5584",
+  "abi": "x86_64",
+  "android": "16",
+  "date": "2026-12-03 07:46:44",
+  "commit": "04b32a6"
+ },
+ "sdk_build": "0.4.0+04b32a6.dirty.local",
+ "results": [
+  {
+   "suite": "codecsafety",
+   "count": 200000,
+   "seconds": 16.6,
+   "passed": true,
+   "summary": "codecsafety api_cases=9 fuzz_calls=200000 fuzz_decoded=59817 fuzz_refused=140183 violations=0 problems=[]",
+   "sdk_build": null,
+   "warnings": []
+  },
+  {
+   "suite": "codec",
+   "count": 60,
+   "seconds": 4.9,
+   "passed": true,
+   "summary": "codec frames=6000 encode_us=167.9 decode_us=9.3 conceal_us=9.3 per 10 ms frame; mean packet 30.0 bytes",
+   "sdk_build": null,
+   "warnings": []
+  },
+  {
+   "suite": "cycles",
+   "count": 200,
+   "seconds": 45.9,
+   "passed": true,
+   "summary": "cycles=200 failures=0 sdk_threads_left=0 to_active_ms p50=139.0 p99=579.6 max=841.7 audio_after_active_ms p50=0.4 p99=25.8 max=37.3 stop_ms p50=38.7 p99=150.1 max=400.5",
+   "sdk_build": "0.4.0+04b32a6.dirty.local",
+   "warnings": []
+  }
+ ],
+ "all_passed": true
+}

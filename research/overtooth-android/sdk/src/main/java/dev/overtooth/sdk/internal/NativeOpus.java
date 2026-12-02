@@ -2,7 +2,7 @@ package dev.overtooth.sdk.internal;
 
 /** libopus through JNI (see src/main/cpp/overtooth_jni.c). Not part of the public API. */
 public final class NativeOpus {
-    /** False if the native library is missing for this device's processor (the SDK ships arm64 only). */
+    /** False if the native library is missing for this device's processor (shipped: arm64-v8a, armeabi-v7a, x86_64). */
     public static final boolean AVAILABLE;
 
     static {

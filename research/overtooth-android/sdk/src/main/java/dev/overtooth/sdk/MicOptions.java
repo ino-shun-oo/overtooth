@@ -26,6 +26,14 @@ public final class MicOptions {
     /** Reopen a dropped link automatically. */
     public boolean autoReconnect = true;
 
+    /**
+     * When the earbud link drops: false (the default) stays silent in {@link MicState#RECONNECTING} until the link is
+     * back or {@code reconnectTimeoutMs} passes, then falls back; true carries on with the phone microphone at once
+     * ({@link MicState#ACTIVE} + {@link MicSource#PHONE}, reason LINK_LOST) while the link is reopened, and returns to
+     * the earbud as soon as it streams again. Needs the fallback (PHONE_MICROPHONE) and RECORD_AUDIO.
+     */
+    public boolean bridgeWhileReconnecting = false;
+
     /** How long a dropped link is given to come back before the fallback takes over (ms). */
     public long reconnectTimeoutMs = 8_000;
 
@@ -60,6 +68,7 @@ public final class MicOptions {
         o.retryEarbudMs = retryEarbudMs;
         o.retryUnsupportedMs = retryUnsupportedMs;
         o.autoReconnect = autoReconnect;
+        o.bridgeWhileReconnecting = bridgeWhileReconnecting;
         o.reconnectTimeoutMs = reconnectTimeoutMs;
         o.connectTimeoutMs = connectTimeoutMs;
         o.approvalTimeoutMs = approvalTimeoutMs;

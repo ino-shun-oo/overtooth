@@ -1,0 +1,31 @@
+{
+ "environment": {
+  "serial": "emulator-5584",
+  "abi": "x86_64",
+  "android": "16",
+  "date": "2026-12-03 00:02:57",
+  "commit": "3ac4c7e"
+ },
+ "sdk_build": null,
+ "results": [
+  {
+   "suite": "codec",
+   "count": 60,
+   "seconds": 5.5,
+   "passed": true,
+   "summary": "codec frames=6000 encode_us=164.0 decode_us=9.1 conceal_us=11.7 per 10 ms frame; mean packet 30.0 bytes",
+   "sdk_build": null,
+   "warnings": []
+  },
+  {
+   "suite": "codec",
+   "count": 60,
+   "seconds": 5.8,
+   "passed": true,
+   "summary": "codec frames=6000 encode_us=167.0 decode_us=9.6 conceal_us=12.9 per 10 ms frame; mean packet 30.0 bytes",
+   "sdk_build": null,
+   "warnings": []
+  }
+ ],
+ "all_passed": true
+}

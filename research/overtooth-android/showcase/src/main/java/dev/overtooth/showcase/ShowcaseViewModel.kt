@@ -104,6 +104,7 @@ class ShowcaseViewModel(app: Application) : AndroidViewModel(app) {
             selectedAddress = prefs.getString("device", null), phoneMicOnly = prefs.getBoolean("phoneMicOnly", false),
             musicVolume = prefs.getFloat("musicVolume", 0.8f), voiceVolume = prefs.getFloat("voiceVolume", 0.9f),
         )
+        if (debuggable) android.util.Log.i("ShowcaseState", "build=" + app.packageManager.getPackageInfo(app.packageName, 0).versionName)
         music.setVolume(state.musicVolume)
         call.setVoiceVolume(state.voiceVolume)
         refreshDevices()

@@ -1,0 +1,102 @@
+{
+ "environment": {
+  "serial": "emulator-5584",
+  "abi": "x86_64",
+  "android": "16",
+  "date": "2026-12-02 23:30:45",
+  "commit": "93321cf"
+ },
+ "sdk_build": "0.3.2+93321cf.local",
+ "results": [
+  {
+   "suite": "cycles",
+   "count": 100,
+   "seconds": 16.6,
+   "passed": false,
+   "summary": "crashed: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@7da5c85[id=-1, displayId=0, flags=0]",
+   "sdk_build": null,
+   "warnings": [
+    "12-02 14:31:10.045  2789  2883 E OvertoothCheck: crashed",
+    "12-02 14:31:10.045  2789  2883 E OvertoothCheck: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@7da5c85[id=-1, displayId=0, flags=0]",
+    "12-02 14:31:10.045  2789  2883 E OvertoothCheck: \tat android.app.UiAutomation.connect(UiAutomation.java:346)",
+    "12-02 14:31:10.045  2789  2883 E OvertoothCheck: \tat android.app.Instrumentation.getUiAutomation(Instrumentation.java:2552)",
+    "12-02 14:31:10.045  2789  2883 E OvertoothCheck: \tat android.app.Instrumentation.getUiAutomation(Instrumentation.java:2501)",
+    "12-02 14:31:10.045  2789  2883 E OvertoothCheck: \tat dev.overtooth.sdk.check.LifecycleCheck.onStart(LifecycleCheck.java:77)",
+    "12-02 14:31:10.045  2789  2883 E OvertoothCheck: \tat android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)",
+    "12-02 14:31:10.045  2789  2883 E OvertoothCheck: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@7da5c85[id=-1, displayId=0, flags=0]",
+    "12-02 14:31:10.045  2789  2883 E OvertoothCheck: \tat android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)",
+    "12-02 14:31:10.045  2789  2883 E OvertoothCheck: \tat android.app.UiAutomation.connect(UiAutomation.java:344)",
+    "12-02 14:31:10.045  2789  2883 E OvertoothCheck: \t... 4 more"
+   ]
+  },
+  {
+   "suite": "cycles",
+   "count": 1000,
+   "seconds": 19.0,
+   "passed": false,
+   "summary": "crashed: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@7da5c85[id=-1, displayId=0, flags=0]",
+   "sdk_build": null,
+   "warnings": [
+    "12-02 14:31:29.763  3138  3209 E OvertoothCheck: crashed",
+    "12-02 14:31:29.763  3138  3209 E OvertoothCheck: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@7da5c85[id=-1, displayId=0, flags=0]",
+    "12-02 14:31:29.763  3138  3209 E OvertoothCheck: \tat android.app.UiAutomation.connect(UiAutomation.java:346)",
+    "12-02 14:31:29.763  3138  3209 E OvertoothCheck: \tat android.app.Instrumentation.getUiAutomation(Instrumentation.java:2552)",
+    "12-02 14:31:29.763  3138  3209 E OvertoothCheck: \tat android.app.Instrumentation.getUiAutomation(Instrumentation.java:2501)",
+    "12-02 14:31:29.763  3138  3209 E OvertoothCheck: \tat dev.overtooth.sdk.check.LifecycleCheck.onStart(LifecycleCheck.java:77)",
+    "12-02 14:31:29.763  3138  3209 E OvertoothCheck: \tat android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)",
+    "12-02 14:31:29.763  3138  3209 E OvertoothCheck: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@7da5c85[id=-1, displayId=0, flags=0]",
+    "12-02 14:31:29.763  3138  3209 E OvertoothCheck: \tat android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)",
+    "12-02 14:31:29.763  3138  3209 E OvertoothCheck: \tat android.app.UiAutomation.connect(UiAutomation.java:344)",
+    "12-02 14:31:29.763  3138  3209 E OvertoothCheck: \t... 4 more"
+   ]
+  },
+  {
+   "suite": "rapid",
+   "count": 300,
+   "seconds": 68.4,
+   "passed": true,
+   "summary": "rapid=300 exceptions=0 unfinished=0 sdk_threads_left=0 active_recordings=0",
+   "sdk_build": "0.3.2+93321cf.local",
+   "warnings": []
+  },
+  {
+   "suite": "cancel",
+   "count": null,
+   "seconds": 11.7,
+   "passed": true,
+   "summary": "cancel=90 failures=0 worst_stop_ms=154 sdk_threads_left=0",
+   "sdk_build": "0.3.2+93321cf.local",
+   "warnings": []
+  },
+  {
+   "suite": "recover",
+   "count": null,
+   "seconds": 2.7,
+   "passed": true,
+   "summary": "recover [no earbud, no fallback -> FAILED/EARBUD/SERVICE_NOT_FOUND, ordinary start after a failed start -> ACTIVE with audio, unreachable earbud -> STOPPED/PHONE/null with audio, ordinary start after the unreachable earbud -> ACTIVE with audio] sdk_threads_left=0",
+   "sdk_build": "0.3.2+93321cf.local",
+   "warnings": []
+  },
+  {
+   "suite": "nopermission",
+   "count": null,
+   "seconds": 0.8,
+   "passed": true,
+   "summary": "nopermission last=FAILED/PHONE/PERMISSION_MISSING sdk_threads_left=0 active_recordings=0",
+   "sdk_build": "0.3.2+93321cf.local",
+   "warnings": [
+    "12-02 14:32:58.001  8205  8219 W Overtooth: phone microphone could not start: PERMISSION_MISSING: RECORD_AUDIO has not been granted (needed for the phone microphone)"
+   ]
+  },
+  {
+   "suite": "leaks",
+   "count": 300,
+   "seconds": 43.7,
+   "passed": true,
+   "summary": "leaks cycles=300 sdk_threads_left=0 active_recordings=0 threads 9->10 (new: [binder:8245_6]) fds 91->90 java_heap_kb 1779->1783 native_heap_kb 5477->5482 opus_10000_native_heap_kb 5482->5506",
+   "sdk_build": "0.3.2+93321cf.local",
+   "warnings": []
+  }
+ ],
+ "all_passed": false
+}

@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
         root.addView(level, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 48));
         root.addView(button);
         setContentView(root);
-        show("Overtooth SDK " + Overtooth.VERSION + "\n\n" + readiness(), false);
+        show("Overtooth SDK " + Overtooth.VERSION + "\nbuild " + buildId() + "\n\n" + readiness(), false);
 
         int cycles = getIntent().getIntExtra("selftest", 0);
         if (cycles > 0) new Thread(() -> selfTest(cycles), "selftest").start();
@@ -106,6 +106,15 @@ public class MainActivity extends Activity {
         MicQuality q = mic.quality();
         if (q.isMeasured()) setTitle(Math.round(q.delayMs()) + " ms, " + q.level());
         level.postDelayed(this::drawMeter, 100);
+    }
+
+    /** This app's build, as a test report names it: SDK version, commit and build number. */
+    private String buildId() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return "?";
+        }
     }
 
     /** What pressing Start will do, said before it is pressed. */

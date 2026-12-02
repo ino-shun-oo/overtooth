@@ -51,13 +51,30 @@ public final class MicController {
     /** Something other than the earbud that can deliver microphone PCM. */
     public interface FallbackSource {
         /**
-         * Starts delivering PCM to {@code sink} from its own thread.
+         * Starts delivering PCM to {@code sink}: the first block on the calling thread, before returning, and the
+         * rest from its own thread. The controller reports ACTIVE when this returns, so ACTIVE always comes after
+         * the first block has reached the app (QA-002).
          *
-         * @throws OvertoothException if it cannot start (no permission, no device)
+         * @throws OvertoothException if it cannot start (no permission, no device, no sound)
          */
         void start(PcmSink sink) throws OvertoothException;
 
+        /**
+         * As {@link #start(PcmSink)}, and {@code failed} is run (from any thread, at most once) if the source stops
+         * delivering by itself later. Sources that cannot fail after starting need not implement this.
+         */
+        default void start(PcmSink sink, Runnable failed) throws OvertoothException {
+            start(sink);
+        }
+
         void stop();
+
+        /**
+         * Called from any thread when the controller stops: a {@link #start} still in progress (waiting for the
+         * platform, waiting for the first sound) should give up at once and throw. Default: nothing to cancel.
+         */
+        default void cancel() {
+        }
 
         MicFrame.Source kind();
     }
@@ -79,6 +96,11 @@ public final class MicController {
          * the phone remembers of a device can be stale, so "not there" is checked again now and then. 0: never.
          */
         public long retryUnsupportedMs = 60_000;
+        /**
+         * When the earbud link drops, carry on with the fallback at once while the link is reopened, instead of
+         * staying silent until the reconnection gives up; switch back as soon as the earbud streams again.
+         */
+        public boolean bridgeWhileReconnecting = false;
     }
 
     private final SessionFactory sessions;
@@ -99,13 +121,34 @@ public final class MicController {
     private volatile OvertoothError lastError;
     private volatile DuplexSession session;
     private boolean fallbackRunning, everStreamed;
+    private volatile boolean stopRequested;               // stop() was called: a start it cancelled is not a failure
     private ScheduledFuture<?> retry;
-    private int generation;
+    private volatile int generation;                      // read by the audio thread too (fanOut)
+    /**
+     * The source whose blocks reach the app (null: none). One source at a time, also while switching: blocks of the
+     * other source are dropped. QA-002 (2026-12-03): ACTIVE is reported only after the first block of the reported
+     * source has been passed to the sinks, for both sources.
+     */
+    private volatile MicFrame.Source delivering;
+    /** The earbud session is streaming and its first block has not been delivered yet: that block takes over. */
+    private final java.util.concurrent.atomic.AtomicBoolean earbudPending = new java.util.concurrent.atomic.AtomicBoolean();
 
     /** Sound from whichever source is live goes to the app's sinks through this one. */
     private final PcmSink fanOut = new PcmSink() {
         @Override
         public void onPcm(short[] pcm, int count, MicFrame frame) {
+            if (frame.source == MicFrame.Source.EARBUD && delivering != MicFrame.Source.EARBUD) {
+                if (!earbudPending.compareAndSet(true, false)) return;   // not (yet) the earbud's turn
+                delivering = MicFrame.Source.EARBUD;          // from this block on, the earbud; the fallback's are dropped
+                final int mine = generation;
+                try {
+                    worker.execute(() -> earbudFlowing(mine)); // ACTIVE + EARBUD after this block has been delivered
+                } catch (java.util.concurrent.RejectedExecutionException stopped) {
+                    return;
+                }
+            } else if (frame.source != delivering) {
+                return;                                       // the other source, not (or no longer) delivering
+            }
             for (PcmSink s : sinks) {
                 try {
                     s.onPcm(pcm, count, frame);
@@ -184,6 +227,8 @@ public final class MicController {
                 return;
             }
         }
+        stopRequested = true;
+        if (fallbackSource != null) fallbackSource.cancel();     // a slow fallback start must not hold up the stop
         Runnable shutDown = () -> {
             generation++;
             if (retry != null) retry.cancel(false);
@@ -191,6 +236,8 @@ public final class MicController {
             session = null;
             if (s != null) s.stop();
             stopFallback();
+            delivering = null;
+            earbudPending.set(false);
             if (state != State.FAILED) report(State.STOPPED, source, null);
             state = state == State.FAILED ? State.FAILED : State.STOPPED;
         };
@@ -235,10 +282,14 @@ public final class MicController {
         final DuplexSession s = sessions.create();
         session = s;
         s.addSink(fanOut);
-        s.addListener((st, error, detail) -> worker.execute(() -> {
-            if (mine != generation) return;                  // an earlier session, already replaced
-            onSession(s, st, error);
-        }));
+        s.addListener((st, error, detail) -> {
+            // before the worker hears of it, so that the session's first block (which can come at once) is not lost
+            if (st == DuplexSession.State.STREAMING && mine == generation) earbudPending.set(true);
+            worker.execute(() -> {
+                if (mine != generation) return;              // an earlier session, already replaced
+                onSession(s, st, error);
+            });
+        });
         s.start();
     }
 
@@ -246,11 +297,17 @@ public final class MicController {
         switch (st) {
             case STREAMING:
                 everStreamed = true;
-                stopFallback();                              // the earbud is (back) in use
-                report(State.ACTIVE, MicFrame.Source.EARBUD, null);
+                // ACTIVE + EARBUD and the end of the fallback come with the session's first delivered block
+                // (earbudFlowing), so that the app is not told before the sound is there, and the fallback keeps
+                // the app supplied until the earbud's sound takes over
                 break;
             case RECONNECTING:
-                if (!fallbackRunning) report(State.RECONNECTING, MicFrame.Source.EARBUD, error);
+                // the link is down: its next first block (after the reconnection) is a new start and is announced again
+                earbudPending.set(false);
+                if (delivering == MicFrame.Source.EARBUD) delivering = null;
+                if (!fallbackRunning && !(options.bridgeWhileReconnecting && bridge(error))) {
+                    report(State.RECONNECTING, MicFrame.Source.EARBUD, error);
+                }
                 break;
             case FAILED:
                 session = null;
@@ -269,13 +326,23 @@ public final class MicController {
         }
         if (!fallbackRunning) {
             try {
-                fallbackSource.start(fanOut);
+                final int mine = generation;
+                if (delivering == MicFrame.Source.EARBUD) delivering = null;   // the earbud is unavailable
+                startFallback(() -> {
+                    try {
+                        worker.execute(() -> fallbackFailed(mine));
+                    } catch (java.util.concurrent.RejectedExecutionException stopped) {
+                        // the controller has already stopped: nothing to report
+                    }
+                });
                 fallbackRunning = true;
             } catch (OvertoothException e) {
+                if (stopRequested) return;                   // cancelled by stop(): STOPPED follows, not FAILED
                 report(State.FAILED, fallbackSource.kind(), e.error);
                 state = State.FAILED;
                 return;
             } catch (RuntimeException e) {
+                if (stopRequested) return;
                 report(State.FAILED, fallbackSource.kind(), OvertoothError.FALLBACK_FAILED);
                 state = State.FAILED;
                 return;
@@ -292,9 +359,62 @@ public final class MicController {
         }
     }
 
+    /** The earbud's first block has just been passed to the sinks (on the session's thread). Worker thread. */
+    private void earbudFlowing(int when) {
+        if (when != generation || state == State.STOPPED || state == State.FAILED) return;
+        stopFallback();                                      // the earbud is (back) in use; its blocks already flow
+        report(State.ACTIVE, MicFrame.Source.EARBUD, null);
+    }
+
+    /** Starts the fallback, which delivers its first block before returning; its blocks reach the app from then on. */
+    private void startFallback(Runnable failed) throws OvertoothException {
+        MicFrame.Source before = delivering;
+        if (before != MicFrame.Source.EARBUD) delivering = fallbackSource.kind();
+        try {
+            fallbackSource.start(fanOut, failed);
+        } catch (OvertoothException | RuntimeException e) {
+            if (delivering == fallbackSource.kind()) delivering = before;
+            throw e;
+        }
+    }
+
+    /**
+     * Starts the fallback while the earbud session keeps reconnecting. Returns false (and the app hears RECONNECTING,
+     * as without the bridge) if there is no fallback or it cannot start: the reconnection itself goes on either way.
+     */
+    private boolean bridge(OvertoothError error) {
+        if (options.fallback == Fallback.NONE || fallbackSource == null) return false;
+        try {
+            final int mine = generation;
+            delivering = null;                               // the earbud's link is down: the phone takes over
+            startFallback(() -> {
+                try {
+                    worker.execute(() -> fallbackFailed(mine));
+                } catch (java.util.concurrent.RejectedExecutionException stopped) {
+                    // the controller has already stopped
+                }
+            });
+        } catch (OvertoothException | RuntimeException e) {
+            return false;
+        }
+        fallbackRunning = true;
+        report(State.ACTIVE, fallbackSource.kind(), error == null ? OvertoothError.LINK_LOST : error);
+        return true;
+    }
+
+    /** The fallback stopped delivering by itself (for example the platform's recorder failed): say so, do not pretend. */
+    private void fallbackFailed(int when) {
+        if (when != generation || !fallbackRunning || state != State.ACTIVE || source != fallbackSource.kind()) return;
+        stopFallback();
+        if (retry != null) retry.cancel(false);
+        report(State.FAILED, fallbackSource.kind(), OvertoothError.FALLBACK_FAILED);
+        state = State.FAILED;
+    }
+
     private void stopFallback() {
         if (!fallbackRunning) return;
         fallbackRunning = false;
+        if (delivering == fallbackSource.kind()) delivering = null;
         try {
             fallbackSource.stop();
         } catch (RuntimeException ignored) {

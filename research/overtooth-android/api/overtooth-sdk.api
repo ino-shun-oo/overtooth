@@ -76,6 +76,7 @@ public final class dev.overtooth.sdk.MicOptions {
   public long retryEarbudMs;
   public long retryUnsupportedMs;
   public boolean autoReconnect;
+  public boolean bridgeWhileReconnecting;
   public long reconnectTimeoutMs;
   public long connectTimeoutMs;
   public long approvalTimeoutMs;
