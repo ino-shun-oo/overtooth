@@ -64,6 +64,14 @@ public final class DuplexSession {
         public long helloTimeoutMs = 5_000;
         /** While streaming, this long without any packet counts as a dropped link. */
         public long silenceTimeoutMs = 3_000;
+        /**
+         * How long one connection attempt may wait when the device is present but has not answered yet: it is then
+         * most likely waiting for its user to approve the connection (seen with the Raspberry Pi prototype, about
+         * 25 s including a person typing yes). Applies only while {@link Transport.Connector#peerReachable()} says so.
+         */
+        public long approvalTimeoutMs = 30_000;
+        /** Every attempt gets at least this long, even near the end of the overall timeout. */
+        public long minAttemptMs = 6_000;
         /** Interval between PINGs (clock line-up and round-trip time). */
         public long pingIntervalMs = 1_000;
         /**
@@ -74,7 +82,6 @@ public final class DuplexSession {
     }
 
     private static final int AGE_RING = 256;
-    private static final long MIN_ATTEMPT_NS = 6_000_000_000L;
 
     private final Transport.Connector connector;
     private final FrameDecoder.Factory decoders;
@@ -91,6 +98,8 @@ public final class DuplexSession {
     private volatile long lastPacketNs;
     /** When the connection attempt in progress must give up (Long.MAX_VALUE: no attempt in progress). */
     private volatile long attemptDeadlineNs = Long.MAX_VALUE;
+    private volatile long attemptStartNs;
+    private volatile boolean approvalWaitUsed;
     private volatile int reconnects;
     private Thread sessionThread, watchdogThread;
 
@@ -207,7 +216,9 @@ public final class DuplexSession {
                 long limitNow = everStreamed ? options.reconnectTimeoutMs : options.connectTimeoutMs;
                 // Every attempt gets at least 6 s: measured on a phone, an attempt that started just before the series
                 // deadline was cancelled 2.4 s in, a moment before it would have succeeded.
-                attemptDeadlineNs = Math.max(sinceNs + limitNow * 1_000_000L, clock.nanoTime() + MIN_ATTEMPT_NS);
+                attemptStartNs = clock.nanoTime();
+                approvalWaitUsed = false;
+                attemptDeadlineNs = Math.max(sinceNs + limitNow * 1_000_000L, attemptStartNs + options.minAttemptMs * 1_000_000L);
                 try {
                     t = connector.connect();
                 } finally {
@@ -251,6 +262,7 @@ public final class DuplexSession {
                 reconnects++;
             }
             long limitMs = everStreamed ? options.reconnectTimeoutMs : options.connectTimeoutMs;
+            if (approvalWaitUsed) limitMs = Math.max(limitMs, options.approvalTimeoutMs);   // the device was present: one more try is fair
             boolean timedOut = (clock.nanoTime() - sinceNs) / 1_000_000L >= limitMs;
             if ((everStreamed && !options.autoReconnect) || timedOut) {
                 setState(State.FAILED, lastError, lastDetail);
@@ -366,8 +378,23 @@ public final class DuplexSession {
                     closeQuietly(t);
                 }
                 if (t == null && now > attemptDeadlineNs) {
-                    attemptDeadlineNs = Long.MAX_VALUE;           // once per attempt
-                    connector.cancel();
+                    long approvalEnd = attemptStartNs + options.approvalTimeoutMs * 1_000_000L;
+                    boolean reachable = false;
+                    if (!approvalWaitUsed && now < approvalEnd) {
+                        try {
+                            reachable = connector.peerReachable();
+                        } catch (RuntimeException ignored) {
+                            // not known
+                        }
+                    }
+                    if (reachable) {                              // present but silent: give it time to be approved
+                        approvalWaitUsed = true;
+                        attemptDeadlineNs = approvalEnd;
+                        setState(state, null, "waiting for the device to approve the connection");
+                    } else {
+                        attemptDeadlineNs = Long.MAX_VALUE;       // once per attempt
+                        connector.cancel();
+                    }
                 }
                 Stream s = stream;
                 if (s != null && now >= nextSnapshotNs) {

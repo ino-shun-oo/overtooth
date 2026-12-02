@@ -9,6 +9,25 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.ui.Alignment
+import dev.overtooth.showcase.ui.HelpActions
+import dev.overtooth.showcase.ui.StatusPill
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -101,6 +120,17 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private val tabs = listOf(
+    Icons.Rounded.Headphones to T.TabExperience,
+    Icons.Rounded.Insights to T.TabQuality,
+    Icons.Rounded.Tune to T.TabDevices,
+)
+
+/**
+ * The frame around the three screens. On a phone held upright the tabs sit at the bottom. From 600 dp wide (a tablet,
+ * a foldable, a phone on its side) they move to a rail on the left, which leaves the height for content; from 720 dp
+ * of content the screens lay out in two columns, and past 1200 dp they stop growing so lines stay readable.
+ */
 @Composable
 private fun App(model: ShowcaseViewModel) {
     val state = model.state
@@ -112,72 +142,124 @@ private fun App(model: ShowcaseViewModel) {
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { model.onPermissions() }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) model.pickTrack(uri) }
     val grant = { permissions.launch(Overtooth.get(context).requiredPermissions()) }
+    val openBluetoothSettings = {
+        context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                val items = listOf(
-                    Icons.Rounded.Headphones to T.TabExperience,
-                    Icons.Rounded.Insights to T.TabQuality,
-                    Icons.Rounded.Tune to T.TabDevices,
-                )
-                items.forEachIndexed { index, (icon, label) ->
-                    NavigationBarItem(
-                        selected = tab == index, onClick = { tab = index },
-                        icon = { Icon(icon, contentDescription = null) },
-                        label = { Text(tr(label), style = MaterialTheme.typography.labelMedium) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
-                            unselectedIconColor = showcase.textSoft, unselectedTextColor = showcase.textSoft,
-                            indicatorColor = showcase.overtoothSoft,
-                        ),
-                    )
+    val content: @Composable (Modifier, Boolean) -> Unit = { modifier, wide ->
+        BoxWithConstraints(modifier, contentAlignment = Alignment.TopCenter) {
+            val twoPane = maxWidth >= 720.dp
+            Column(
+                Modifier.widthIn(max = 1200.dp).fillMaxSize().verticalScroll(scrolls[tab]).padding(horizontal = if (wide) 24.dp else 16.dp),
+            ) {
+                Spacer(Modifier.height(14.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Wordmark()
+                    if (twoPane && (state.permissionsGranted || tab == 1)) {
+                        Spacer(Modifier.width(16.dp))
+                        StatusPill(state, onClick = { tab = 2 }, modifier = Modifier.weight(1f, fill = false))
+                    }
                 }
+                // while the permission card is on screen it says the same thing, larger
+                val showPill = state.permissionsGranted || tab == 1
+                if (!twoPane && showPill) {
+                    Spacer(Modifier.height(10.dp))
+                    StatusPill(state, onClick = { tab = 2 })
+                }
+                Spacer(Modifier.height(if (tab == 0) 4.dp else 18.dp))
+                Crossfade(tab, animationSpec = tween(180), label = "tab") { shown ->
+                    when (shown) {
+                        0 -> ExperienceScreen(
+                            state,
+                            ExperienceActions(
+                                toggleMusic = model::toggleMusic,
+                                chooseTrack = { picker.launch(arrayOf("audio/*")) },
+                                useDemoTrack = { model.pickTrack(null) },
+                                setMusicVolume = model::setMusicVolume,
+                                setVoiceVolume = model::setVoiceVolume,
+                                setVariant = model::setMusicVariant,
+                                startCall = { kind, address -> model.startCall(kind, address) },
+                                hangUp = model::hangUp,
+                                acknowledgeEnd = model::acknowledgeEnd,
+                                setMuted = model::setMuted,
+                                setMode = model::setMode,
+                                grant = grant,
+                                openQuality = { tab = 1 },
+                                help = HelpActions(
+                                    openBluetoothSettings = openBluetoothSettings, grant = grant,
+                                    chooseDevice = { tab = 2 }, retry = model::retryCall,
+                                ),
+                            ),
+                            twoPane = twoPane,
+                        )
+                        1 -> QualityScreen(state, twoPane = twoPane)
+                        else -> DevicesScreen(
+                            state,
+                            DeviceActions(
+                                select = model::selectDevice,
+                                refresh = model::refreshDevices,
+                                openBluetoothSettings = openBluetoothSettings,
+                                grant = grant,
+                                setLatency = model::setLatency,
+                                setLanguage = model::setLanguage,
+                            ),
+                            twoPane = twoPane,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(24.dp))
             }
-        },
-    ) { inner ->
-        Column(
-            Modifier.fillMaxSize().padding(inner).verticalScroll(scrolls[tab]).padding(horizontal = 16.dp),
-        ) {
-            Spacer(Modifier.height(14.dp))
-            Wordmark()
-            Spacer(Modifier.height(if (tab == 0) 4.dp else 18.dp))
-            when (tab) {
-                0 -> ExperienceScreen(
-                    state,
-                    ExperienceActions(
-                        toggleMusic = model::toggleMusic,
-                        chooseTrack = { picker.launch(arrayOf("audio/*")) },
-                        useDemoTrack = { model.pickTrack(null) },
-                        setMusicVolume = model::setMusicVolume,
-                        setVoiceVolume = model::setVoiceVolume,
-                        setVariant = model::setMusicVariant,
-                        startCall = { kind, address -> model.startCall(kind, address) },
-                        hangUp = model::hangUp,
-                        acknowledgeEnd = model::acknowledgeEnd,
-                        setMuted = model::setMuted,
-                        setMode = model::setMode,
-                        grant = grant,
-                        openQuality = { tab = 1 },
-                    ),
-                )
-                1 -> QualityScreen(state)
-                else -> DevicesScreen(
-                    state,
-                    DeviceActions(
-                        select = model::selectDevice,
-                        refresh = model::refreshDevices,
-                        openBluetoothSettings = {
-                            context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        },
-                        grant = grant,
-                        setLatency = model::setLatency,
-                        setLanguage = model::setLanguage,
-                    ),
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        if (maxWidth >= 600.dp) {
+            Row(Modifier.fillMaxSize()) {
+                NavigationRail(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.fillMaxHeight()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)),
+                ) {
+                    Spacer(Modifier.height(12.dp))
+                    tabs.forEachIndexed { index, (icon, label) ->
+                        NavigationRailItem(
+                            selected = tab == index, onClick = { tab = index },
+                            icon = { Icon(icon, contentDescription = null) },
+                            label = { Text(tr(label), style = MaterialTheme.typography.labelMedium) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = showcase.textSoft, unselectedTextColor = showcase.textSoft,
+                                indicatorColor = showcase.overtoothSoft,
+                            ),
+                        )
+                    }
+                }
+                content(
+                    Modifier.weight(1f).fillMaxHeight()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)),
+                    true,
                 )
             }
-            Spacer(Modifier.height(24.dp))
+        } else {
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
+                bottomBar = {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                        tabs.forEachIndexed { index, (icon, label) ->
+                            NavigationBarItem(
+                                selected = tab == index, onClick = { tab = index },
+                                icon = { Icon(icon, contentDescription = null) },
+                                label = { Text(tr(label), style = MaterialTheme.typography.labelMedium) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    unselectedIconColor = showcase.textSoft, unselectedTextColor = showcase.textSoft,
+                                    indicatorColor = showcase.overtoothSoft,
+                                ),
+                            )
+                        }
+                    }
+                },
+            ) { inner -> content(Modifier.fillMaxSize().padding(inner), false) }
         }
     }
 }

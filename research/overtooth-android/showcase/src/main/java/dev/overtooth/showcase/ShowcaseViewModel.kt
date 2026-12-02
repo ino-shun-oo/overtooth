@@ -55,6 +55,8 @@ data class UiState(
     val legacyHeadsetPresent: Boolean = false,
     val legacyFailed: Boolean = false,
     val echoNeedsHeadset: Boolean = false,
+    val callSeconds: Int = 0,            // since the call became active
+    val connectingSeconds: Int = 0,      // since the microphone started connecting to the earbud (0 when not connecting)
     // quality
     val quality: MicQuality? = null,
     val delayHistory: List<Float> = emptyList(),
@@ -82,6 +84,8 @@ class ShowcaseViewModel(app: Application) : AndroidViewModel(app) {
     private val delays = ArrayDeque<Float>()
     private val losses = ArrayDeque<Float>()
     private var historyTick = 0
+    private var activeSinceMs = 0L
+    private var connectingSinceMs = 0L
 
     var state by mutableStateOf(UiState())
         private set
@@ -161,7 +165,14 @@ class ShowcaseViewModel(app: Application) : AndroidViewModel(app) {
             while (delays.size > 60) delays.removeFirst()
             while (losses.size > 60) losses.removeFirst()
         }
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (state.phase == CallEngine.Phase.ACTIVE) { if (activeSinceMs == 0L) activeSinceMs = now } else activeSinceMs = 0L
+        val connecting = state.inCall && state.mode == CallEngine.Mode.OVERTOOTH &&
+            (state.micState == dev.overtooth.sdk.MicState.CONNECTING || state.micState == dev.overtooth.sdk.MicState.IDLE)
+        if (connecting) { if (connectingSinceMs == 0L) connectingSinceMs = now } else connectingSinceMs = 0L
         state = state.copy(
+            callSeconds = if (activeSinceMs == 0L) 0 else ((now - activeSinceMs) / 1000).toInt(),
+            connectingSeconds = if (connectingSinceMs == 0L) 0 else ((now - connectingSinceMs) / 1000).toInt(),
             micLevel = mic, voiceLevel = voice, quality = q,
             delayHistory = delays.toList(), lossHistory = losses.toList(),
             legacyHeadsetPresent = if (historyTick % 8 == 0) call.legacyHeadsetPresent() else state.legacyHeadsetPresent,
@@ -230,6 +241,13 @@ class ShowcaseViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun hangUp() = call.hangUp()
+
+    /** Ends a call whose microphone gave up and starts the same kind again (the echo call; others need the peer). */
+    fun retryCall() {
+        if (state.kind != CallEngine.Kind.ECHO) return
+        call.hangUp()
+        startCall(CallEngine.Kind.ECHO)
+    }
 
     fun acknowledgeEnd() = call.acknowledgeEnd()
 

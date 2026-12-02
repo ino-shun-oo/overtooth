@@ -1,5 +1,8 @@
 package dev.overtooth.sdk;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
@@ -53,15 +56,14 @@ public final class Overtooth {
 
     private static volatile Overtooth instance;
     private final Context context;
-    private volatile BluetoothProfile a2dp;
-    private boolean proxyRequested;
 
     private Overtooth(Context context) {
         this.context = context.getApplicationContext();
     }
 
     /** The SDK for this app. Holds only the application context; cheap to call. */
-    public static Overtooth get(Context context) {
+    @NonNull
+    public static Overtooth get(@NonNull Context context) {
         Overtooth o = instance;
         if (o == null) {
             synchronized (Overtooth.class) {
@@ -76,6 +78,7 @@ public final class Overtooth {
      * Runtime permissions the app must hold before {@link #devices()} or {@link #openMicrophone}: BLUETOOTH_CONNECT on
      * Android 12 and later, plus RECORD_AUDIO (for the phone-microphone fallback). Request them from an Activity.
      */
+    @NonNull
     public String[] requiredPermissions() {
         List<String> list = new ArrayList<>();
         if (Build.VERSION.SDK_INT >= 31) list.add(Manifest.permission.BLUETOOTH_CONNECT);
@@ -100,6 +103,7 @@ public final class Overtooth {
      * Why the SDK cannot work at the moment, or null if it can: Bluetooth off, permission missing, or this phone's
      * processor not supported (the native decoder ships for arm64).
      */
+    @Nullable
     public OvertoothError unavailableReason() {
         if (!NativeOpus.AVAILABLE) return OvertoothError.DECODER_FAILED;
         if (!RfcommConnector.permitted(context)) return OvertoothError.PERMISSION_MISSING;
@@ -114,6 +118,7 @@ public final class Overtooth {
      * Pairing itself is done in the phone's Bluetooth settings; the SDK never pairs.
      */
     @SuppressLint("MissingPermission")
+    @NonNull
     public List<OvertoothDevice> devices() {
         List<OvertoothDevice> out = new ArrayList<>();
         if (!RfcommConnector.permitted(context)) return out;
@@ -151,58 +156,14 @@ public final class Overtooth {
      * The paired device connected as this phone's Bluetooth audio output, or null if there is none. If several are
      * connected, the first of {@link #devices()}.
      */
+    @Nullable
     public OvertoothDevice activeDevice() {
         for (OvertoothDevice d : devices()) if (d.audioConnected) return d;
         return null;
     }
 
-    /**
-     * Addresses (upper case) of the devices connected for audio. The A2DP profile is asked; it answers a moment
-     * after the first call, so the very first list may show none. Until it answers, the audio system's own list of
-     * outputs is used, which on some Android versions does not reveal addresses.
-     */
-    @SuppressLint("MissingPermission")
     private java.util.Set<String> audioConnectedAddresses() {
-        java.util.Set<String> out = new java.util.HashSet<>();
-        BluetoothAdapter adapter = RfcommConnector.adapter(context);
-        synchronized (this) {
-            if (!proxyRequested && adapter != null) {
-                proxyRequested = true;
-                try {
-                    adapter.getProfileProxy(context, new BluetoothProfile.ServiceListener() {
-                        @Override
-                        public void onServiceConnected(int profile, BluetoothProfile proxy) {
-                            a2dp = proxy;
-                        }
-
-                        @Override
-                        public void onServiceDisconnected(int profile) {
-                            a2dp = null;
-                        }
-                    }, BluetoothProfile.A2DP);
-                } catch (RuntimeException e) {
-                    proxyRequested = false;
-                }
-            }
-        }
-        BluetoothProfile proxy = a2dp;
-        if (proxy != null) {
-            try {
-                for (BluetoothDevice d : proxy.getConnectedDevices()) out.add(d.getAddress().toUpperCase(java.util.Locale.ROOT));
-                return out;
-            } catch (RuntimeException ignored) {
-                // fall through to the audio system
-            }
-        }
-        AudioManager manager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-        if (manager == null || Build.VERSION.SDK_INT < 28) return out;
-        for (AudioDeviceInfo d : manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
-            if (d.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) {
-                String address = d.getAddress();
-                if (address != null && !address.isEmpty()) out.add(address.toUpperCase(java.util.Locale.ROOT));
-            }
-        }
-        return out;
+        return dev.overtooth.sdk.internal.AudioLinks.get(context).connected();
     }
 
     /** True if sound from this phone is going to a headset (Bluetooth, wired or USB) and not to its own speaker. */
@@ -226,7 +187,8 @@ public final class Overtooth {
      * @param options behaviour; null for the defaults
      * @throws IllegalArgumentException if an option is out of range (the message names it)
      */
-    public OvertoothMic openMicrophone(OvertoothDevice device, MicOptions options) {
+    @NonNull
+    public OvertoothMic openMicrophone(@Nullable OvertoothDevice device, @Nullable MicOptions options) {
         return new OvertoothMic(context, device, options == null ? new MicOptions() : options);
     }
 
@@ -234,6 +196,7 @@ public final class Overtooth {
      * An executor that runs on the main thread, for {@link OvertoothMic#addListener(java.util.concurrent.Executor, MicListener)}.
      * The same as {@code Context.getMainExecutor()}, which only exists from Android 9; this works from Android 8.
      */
+    @NonNull
     public java.util.concurrent.Executor mainExecutor() {
         return mainExecutor;
     }
@@ -248,7 +211,8 @@ public final class Overtooth {
     };
 
     /** Same as {@code openMicrophone(device, null)}: the defaults. */
-    public OvertoothMic openMicrophone(OvertoothDevice device) {
+    @NonNull
+    public OvertoothMic openMicrophone(@Nullable OvertoothDevice device) {
         return new OvertoothMic(context, device, new MicOptions());
     }
 }

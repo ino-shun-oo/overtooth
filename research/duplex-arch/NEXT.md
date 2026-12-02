@@ -1,17 +1,20 @@
-# 再開のための引き継ぎ（2026-12-01 深夜の終了時点）
+# 再開のための引き継ぎ（2026-12-02 の終了時点）
 
-R&D（ホスト側）が次回すぐ再開できるようにまとめたもの。最新の結果は `results/2026-12-01-phase7.md`（**実機**：SDK と Showcase、Raspberry Pi・SBC との統合）。
-それ以前：`results/2026-12-01-phase5.md`、`phase6.md`。実機試験の手順は `DEVICE_TEST_PLAN.md`。
+R&D（ホスト側）が次回すぐ再開できるようにまとめたもの。最新の結果は `results/2026-12-02-phase8.md`（SDK 0.3.0、Showcase の製品品質、**既存の実機記録の解析**、Showcase × Pi の試験準備）。
+それ以前：`results/2026-12-01-phase7.md`（実機：SDK と Showcase、Pi・SBC との統合）、`phase5.md`、`phase6.md`。実機試験の手順は `DEVICE_TEST_PLAN.md`（7章が Showcase × Pi）。
 
 ## 0. 次回の最初にやること
 
-1. **判定用測定**（優先度3、未実施）。PCのイヤホン役で、約2時間半、自動。
-   - 事前に Owner に、スマホと Pi の Bluetooth 接続を解除してもらう（音楽が Pi のスピーカーに流れないように）
-   - `python android/run_verdict.py aac --showcase-music` → `sbc --showcase-music` → `long --codec <1か5> --engine 3 --showcase-music`
-   - 測定中はスマホのスピーカーから小さな声が出る。始める前に伝える
-2. `attribute_stalls.py` で停止の切り分け（1の記録を使う）
-3. Pi での判定用測定（SBC のみ。`--peer pi --name 'Overtooth Pi'`）。Pi は接続のたびに承認が要る。各測定で Owner に承認してもらうか、Pi 側でスマホを信頼済みにするか（Pi の設定変更なので Owner と 組み込み担当 の判断）
-4. SDK：承認が要る機器への待ち時間（phase7 2.1）
+**スマホ・Bluetooth・PCのイヤホン役は、Owner の明示の許可まで使わない**（2026-12-02 の指示。組み込み側がスマホで実機検証を行う）。許可が出たら：
+
+1. **Showcase を入れ直す**（スマホにあるのが a4e5266 の版なら、通話を始めると落ちる。phase8 2.4）
+2. `DEVICE_TEST_PLAN.md` 7章を上から（Showcase × Pi：検出 → 接続 → 実際のマイク → SBC同時 → 端末間通話 → 音量 → フォールバック → 比較 → 10分 → 1時間）
+3. PC のイヤホン役での判定用測定（1章、`--showcase-music`）と、その記録での `attribute_stalls.py`（停止の切り分け。実データでの例はまだ1つ）
+
+許可が無い間に進められること：
+- SDK：Issue #7 の後半（CI でネイティブライブラリと AAR をビルド）
+- Showcase：実機での見え方の確認項目を `docs/DEVICE_CHECKLIST.md` に足す（状態表示、承認待ちの案内、エラーの案内、TalkBack）
+- 公開：GitHub の Issue #5（承認待ち。0.3.0 で対処）・#7（前半済み）の更新は、Owner に確認してから
 
 **禁止・保留**：Pi の AAC 試験を合格扱いにしない（左右分離の問題が解決するまで）。Pi・組み込み担当 のファームウェアや設定は無断で変えない。Pi の操作は Owner にコマンドを示して行ってもらう。
 
@@ -19,7 +22,7 @@ R&D（ホスト側）が次回すぐ再開できるようにまとめたもの�
 
 - **Overtooth Built-in を正式な方針とする**：アプリ自身がOvertoothを組み込む。既存アプリへの仮想マイク提供は開発対象外（2026-12-01）
 - 優先順位：(1) Overtooth Built-in SDK、(2) Overtooth Showcase、(3) 通信品質の改善
-- **実機検証は解禁済み**（2026-12-01夜、組み込み側が使用制限に達したため）。スマホのADB・PCのイヤホン役の起動・スマホのBluetooth接続の変更は可
+- **実機検証は再び保留**（2026-12-02）：スマホへのADB・APKのインストール・Bluetooth接続の変更・スマホでの測定・PCのイヤホン役の起動は、Owner の明示の許可まで禁止
 
 ## 2. いまの環境の状態
 

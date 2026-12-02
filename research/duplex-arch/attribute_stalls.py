@@ -24,7 +24,8 @@ The two clocks are lined up through the audio itself: every frame carries its sa
 when it handed over the frame with that position, and the phone logs when the frame with that position arrived. No
 wall-clock time is needed. Only valid for the PC earbud role; the Raspberry Pi prototype has its own logs.
 
-This script has been run on made-up data only (--self-test). It has not yet seen a real pair of files.
+First run on a real pair on 2026-12-02 (phone otd-1796116759 with the PC trace 1201-182051, session 0): one stall,
+classed "radio". See results/2026-12-02-phase8.md.
 """
 from __future__ import annotations
 
@@ -40,7 +41,17 @@ def attribute(phone: dict, trace: dict, session: int = -1) -> dict:
     if s.shape[1] > 3:
         s = s[s[:, 3] == s[0, 3]]
     sessions = trace["sessions"]
-    k = session if session >= 0 else len(sessions) - 1
+    if session >= 0:
+        k = session
+    else:
+        # sample positions start again at 0 in every session, so the wrong session can still share positions with the
+        # phone's record and give a false alignment: only a session with the phone's frame size can match
+        fitting = [i for i, x in enumerate(sessions) if x.get("config", {}).get("frame_ms", frame_ms) == frame_ms]
+        if len(fitting) != 1:
+            raise SystemExit(f"{len(fitting)} sessions of the earbud trace have {frame_ms} ms frames: choose one with --session")
+        k = fitting[0]
+    if sessions[k].get("config", {}).get("frame_ms", frame_ms) != frame_ms:
+        raise SystemExit(f"session {k} of the earbud trace has {sessions[k]['config']['frame_ms']} ms frames, the phone {frame_ms} ms")
     first = sessions[k]["first_frame_index"]
     last = sessions[k + 1]["first_frame_index"] if k + 1 < len(sessions) else len(trace["frames"])
     f = np.array(trace["frames"][first:last], float)            # seq, pos, time s, tick lateness ms, backlog bytes
@@ -131,7 +142,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("phone", nargs="?")
     ap.add_argument("trace", nargs="?")
-    ap.add_argument("--session", type=int, default=-1, help="which microphone session of the earbud trace (default: the last)")
+    ap.add_argument("--session", type=int, default=-1, help="which microphone session of the earbud trace (default: the only one with the phone's frame size)")
     ap.add_argument("--save")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()

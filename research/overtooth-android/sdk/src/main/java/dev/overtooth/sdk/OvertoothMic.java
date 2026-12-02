@@ -1,5 +1,8 @@
 package dev.overtooth.sdk;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import android.content.Context;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -53,6 +56,7 @@ public final class OvertoothMic implements AutoCloseable {
         session.autoReconnect = options.autoReconnect;
         session.reconnectTimeoutMs = options.reconnectTimeoutMs;
         session.connectTimeoutMs = options.connectTimeoutMs;
+        session.approvalTimeoutMs = options.approvalTimeoutMs;
         session.playout.capMs = options.maxBufferMs;
         session.playout.percentile = options.coverage;
         // the priority the measured engine ran at; Java thread priorities cannot ask for it
@@ -92,7 +96,7 @@ public final class OvertoothMic implements AutoCloseable {
     }
 
     /** Adds a state listener, called on an internal thread of the SDK. */
-    public void addListener(MicListener listener) {
+    public void addListener(@NonNull MicListener listener) {
         addListener(null, listener);
     }
 
@@ -100,7 +104,7 @@ public final class OvertoothMic implements AutoCloseable {
      * Adds a state listener, called on the given executor: pass {@link Overtooth#mainExecutor()} to be called on the
      * main thread.
      */
-    public void addListener(final Executor executor, final MicListener listener) {
+    public void addListener(@Nullable final Executor executor, @NonNull final MicListener listener) {
         if (listener == null) throw new IllegalArgumentException("listener must not be null");
         MicController.Listener inner = (state, source, error) -> {
             final MicState s = stateOf(state);
@@ -125,7 +129,7 @@ public final class OvertoothMic implements AutoCloseable {
      * Adds a receiver of microphone sound: mono, 16 bit, at {@link MicOptions#sampleRate}. Several may be added; each
      * gets every block. May be called before or after {@link #start()}.
      */
-    public void addAudioListener(final MicAudioListener listener) {
+    public void addAudioListener(@NonNull final MicAudioListener listener) {
         if (listener == null) throw new IllegalArgumentException("listener must not be null");
         final MicAudioInfo info = new MicAudioInfo();
         PcmSink sink = (pcm, count, frame) -> {
@@ -149,7 +153,7 @@ public final class OvertoothMic implements AutoCloseable {
      * Plays the microphone on an audio output (a monitor). Unlike an audio listener, an output also reports how much
      * sound it has waiting, which lets the SDK keep its queue short and steady.
      */
-    public void addOutput(AudioTrackSink output) {
+    public void addOutput(@NonNull AudioTrackSink output) {
         controller.addSink(output.sink);
     }
 
@@ -161,6 +165,7 @@ public final class OvertoothMic implements AutoCloseable {
      * The same sound as something to read from, for code that pulls audio. The stream holds at most {@code bufferMs}
      * of sound (at least 40); older sound is dropped if the reader is slow. Close it when done.
      */
+    @NonNull
     public MicStream openStream(int bufferMs) {
         PcmStream inner = new PcmStream(options.sampleRate / 1000 * Math.max(40, bufferMs));
         controller.addSink(inner);
@@ -172,21 +177,25 @@ public final class OvertoothMic implements AutoCloseable {
         stream.stream.close();
     }
 
+    @NonNull
     public MicState state() {
         return stateOf(controller.state());
     }
 
     /** Where the sound comes from when the state is ACTIVE. */
+    @NonNull
     public MicSource source() {
         return sourceOf(controller.source());
     }
 
     /** Why the earbud is not in use, or null. */
+    @Nullable
     public OvertoothError lastError() {
         return controller.lastError();
     }
 
     /** Delay, loss and stability of the earbud link, measured on this phone. Cheap; poll it a few times a second. */
+    @NonNull
     public MicQuality quality() {
         LinkQuality q = controller.quality();
         boolean measured = q.state == DuplexSession.State.STREAMING && q.level != LinkQuality.Level.UNKNOWN;
@@ -194,6 +203,7 @@ public final class OvertoothMic implements AutoCloseable {
     }
 
     /** The device this microphone was opened on, or null (phone microphone only). */
+    @Nullable
     public OvertoothDevice device() {
         return device;
     }

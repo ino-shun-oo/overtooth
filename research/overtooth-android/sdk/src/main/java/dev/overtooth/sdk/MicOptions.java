@@ -33,6 +33,13 @@ public final class MicOptions {
     public long connectTimeoutMs = 8_000;
 
     /**
+     * How long to wait for a device that is present (its audio link is up) but has not accepted the microphone
+     * channel yet (ms). Some devices ask their user to approve each connection; this gives them the time. A device
+     * that is not present at all still falls back after {@link #connectTimeoutMs}.
+     */
+    public long approvalTimeoutMs = 30_000;
+
+    /**
      * Upper limit of the jitter buffer above the quickest packets (ms). Past it, a stalled link is concealed instead
      * of delaying the conversation.
      */
@@ -54,6 +61,7 @@ public final class MicOptions {
         o.autoReconnect = autoReconnect;
         o.reconnectTimeoutMs = reconnectTimeoutMs;
         o.connectTimeoutMs = connectTimeoutMs;
+        o.approvalTimeoutMs = approvalTimeoutMs;
         o.maxBufferMs = maxBufferMs;
         o.coverage = coverage;
         return o;
@@ -66,6 +74,7 @@ public final class MicOptions {
         if (fallback == null) throw new IllegalArgumentException("fallback must not be null");
         if (maxBufferMs < 20 || maxBufferMs > 500) throw new IllegalArgumentException("maxBufferMs must be 20 to 500, not " + maxBufferMs);
         if (coverage < 0.90 || coverage > 0.999) throw new IllegalArgumentException("coverage must be 0.90 to 0.999, not " + coverage);
+        if (approvalTimeoutMs < connectTimeoutMs) throw new IllegalArgumentException("approvalTimeoutMs must not be shorter than connectTimeoutMs");
         if (retryEarbudMs < 0 || retryUnsupportedMs < 0 || reconnectTimeoutMs < 0 || connectTimeoutMs < 1000) {
             throw new IllegalArgumentException("times must not be negative, and connectTimeoutMs at least 1000");
         }

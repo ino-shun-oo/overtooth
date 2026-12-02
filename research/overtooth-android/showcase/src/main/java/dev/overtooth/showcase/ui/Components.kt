@@ -45,6 +45,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -71,7 +75,7 @@ fun SectionTitle(text: String, icon: ImageVector? = null, trailing: @Composable 
             Icon(icon, contentDescription = null, tint = showcase.textSoft, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
         trailing?.invoke()
     }
 }
@@ -135,7 +139,7 @@ fun VolumeRow(icon: ImageVector, label: String, value: Float, color: Color, onCh
 @Composable
 fun <V> Segmented(options: List<Pair<V, String>>, selected: V, onSelect: (V) -> Unit, modifier: Modifier = Modifier, colorOf: @Composable (V) -> Color = { MaterialTheme.colorScheme.primary }) {
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(showcase.track).padding(4.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(showcase.track).padding(4.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         for ((value, label) in options) {
@@ -145,7 +149,7 @@ fun <V> Segmented(options: List<Pair<V, String>>, selected: V, onSelect: (V) -> 
                 Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
                     .background(if (on) MaterialTheme.colorScheme.surface else Color.Transparent)
                     .then(if (on) Modifier.border(1.dp, color.copy(alpha = 0.6f), RoundedCornerShape(12.dp)) else Modifier)
-                    .clickable(role = Role.RadioButton) { onSelect(value) }
+                    .selectable(selected = on, role = Role.RadioButton) { onSelect(value) }
                     .padding(horizontal = 6.dp, vertical = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -176,7 +180,7 @@ fun RoundAction(icon: ImageVector, label: String, color: Color, onColor: Color, 
 /** A number with its name underneath: the unit of the quality screen. */
 @Composable
 fun Metric(label: String, value: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {
-    Column(modifier) {
+    Column(modifier.semantics(mergeDescendants = true) { }) {
         Text(value, style = MaterialTheme.typography.headlineSmall, color = color, maxLines = 1)
         Spacer(Modifier.height(4.dp))
         Text(label, style = MaterialTheme.typography.bodySmall, color = showcase.textSoft, maxLines = 2)
@@ -185,10 +189,10 @@ fun Metric(label: String, value: String, modifier: Modifier = Modifier, color: C
 
 /** The score as an open ring. */
 @Composable
-fun ScoreRing(score: Int?, color: Color, modifier: Modifier = Modifier) {
+fun ScoreRing(score: Int?, color: Color, modifier: Modifier = Modifier, description: String = "") {
     val sweep by animateFloatAsState(((score ?: 0) / 100f).coerceIn(0f, 1f), tween(500), label = "score")
     val track = showcase.track
-    Box(modifier, contentAlignment = Alignment.Center) {
+    Box(modifier.clearAndSetSemantics { if (description.isNotEmpty()) contentDescription = description }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(132.dp)) {
             val stroke = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
             val inset = stroke.width / 2
@@ -202,9 +206,9 @@ fun ScoreRing(score: Int?, color: Color, modifier: Modifier = Modifier) {
 
 /** A line of the last minute. `ceiling` is the value at the top of the chart (it grows if the data exceeds it). */
 @Composable
-fun Sparkline(values: List<Float>, color: Color, ceiling: Float, modifier: Modifier = Modifier) {
+fun Sparkline(values: List<Float>, color: Color, ceiling: Float, modifier: Modifier = Modifier, description: String = "") {
     val grid = showcase.track
-    Canvas(modifier.fillMaxWidth().height(72.dp)) {
+    Canvas(modifier.fillMaxWidth().height(72.dp).semantics { if (description.isNotEmpty()) contentDescription = description }) {
         val top = max(ceiling, (values.maxOrNull() ?: 0f) * 1.1f)
         for (i in 0..2) {
             val y = size.height * i / 2f

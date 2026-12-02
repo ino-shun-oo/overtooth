@@ -189,14 +189,7 @@ class CallEngine(private val context: Context, private val onChanged: () -> Unit
             }
             return
         }
-        val options = MicOptions().apply {
-            latency = this@CallEngine.latency
-            if (connectTimeoutMs > 0) {
-                this.connectTimeoutMs = this@CallEngine.connectTimeoutMs
-                reconnectTimeoutMs = this@CallEngine.connectTimeoutMs
-            }
-        }
-        val m = overtooth.openMicrophone(device, options)
+        val m = overtooth.openMicrophone(device, micOptions(latency, connectTimeoutMs))
         m.addListener { state, source, error ->
             micState = state
             micSource = source
@@ -385,6 +378,22 @@ class CallEngine(private val context: Context, private val onChanged: () -> Unit
     }
 
     companion object {
+        /**
+         * The microphone options for a call. [connectTimeoutOverrideMs] is the test remote control's value; 0 keeps the
+         * SDK's defaults. (Inside `MicOptions().apply { }` a bare `connectTimeoutMs` means the option, not the engine's
+         * value: that slip made every call without the override set a timeout of 0, which the SDK rejects.)
+         */
+        fun micOptions(latency: LatencyMode, connectTimeoutOverrideMs: Long): MicOptions {
+            val o = MicOptions()
+            o.latency = latency
+            if (connectTimeoutOverrideMs > 0) {
+                o.connectTimeoutMs = connectTimeoutOverrideMs
+                o.reconnectTimeoutMs = connectTimeoutOverrideMs
+                o.approvalTimeoutMs = maxOf(o.approvalTimeoutMs, connectTimeoutOverrideMs)
+            }
+            return o
+        }
+
         const val RATE = 16_000
         private const val FRAME = RATE / 50                    // 20 ms
         private const val ECHO_FRAMES = 50                     // one second

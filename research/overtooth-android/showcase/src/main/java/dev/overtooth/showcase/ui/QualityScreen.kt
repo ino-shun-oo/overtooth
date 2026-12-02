@@ -23,7 +23,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.overtooth.sdk.MicQuality
 import dev.overtooth.sdk.MicSource
+import dev.overtooth.showcase.DelayBand
+import dev.overtooth.showcase.GapBand
 import dev.overtooth.showcase.UiState
+import dev.overtooth.showcase.delayBand
+import dev.overtooth.showcase.gapBand
 import dev.overtooth.showcase.call.CallEngine
 import dev.overtooth.showcase.i18n.T
 import dev.overtooth.showcase.i18n.tr
@@ -33,7 +37,7 @@ private fun one(value: Double) = if (value.isNaN()) "–" else String.format(Loc
 private fun tenth(value: Double) = if (value.isNaN()) "–" else String.format(Locale.US, "%.1f", value)
 
 @Composable
-fun QualityScreen(state: UiState) {
+fun QualityScreen(state: UiState, twoPane: Boolean = false) {
     val c = showcase
     val q = state.quality
     if (q == null || !q.isMeasured) {
@@ -60,12 +64,21 @@ fun QualityScreen(state: UiState) {
         MicQuality.Level.POOR -> c.poor
         MicQuality.Level.UNKNOWN -> c.textSoft
     }
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val summary = tr(when (delayBand(q.delayMs())) {
+        DelayBand.QUICK -> T.SummaryQuick
+        DelayBand.SLIGHT -> T.SummarySlight
+        DelayBand.NOTICEABLE -> T.SummaryNoticeable
+    }, one(q.delayMs())) + tr(when (gapBand(q.originalShare())) {
+        GapBand.RARE -> T.SummaryRare
+        GapBand.OCCASIONAL -> T.SummaryOccasional
+        GapBand.FREQUENT -> T.SummaryFrequent
+    })
+    val headline: @Composable () -> Unit = {
         Card {
             SectionTitle(tr(T.Quality), Icons.Rounded.Speed) { Badge(tr(T.Measured), c.overtooth) }
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ScoreRing(q.score(), color)
+                ScoreRing(q.score(), color, description = tr(T.ScoreOf, q.score()))
                 Spacer(Modifier.width(20.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -83,8 +96,11 @@ fun QualityScreen(state: UiState) {
                     Text("Opus 16 kHz · ${q.frameMs()} ms", style = MaterialTheme.typography.titleSmall)
                 }
             }
+            Spacer(Modifier.height(14.dp))
+            Text(summary, style = MaterialTheme.typography.bodyLarge)
         }
-
+    }
+    val delayCard: @Composable () -> Unit = {
         Card {
             SectionTitle(tr(T.MicDelay), Icons.Rounded.Insights)
             Spacer(Modifier.height(14.dp))
@@ -107,19 +123,21 @@ fun QualityScreen(state: UiState) {
                 Metric(tr(T.Silent), tr(T.Percent, tenth(silent * 100.0)), Modifier.weight(1f), c.poor)
             }
         }
-
+    }
+    val chartCard: @Composable () -> Unit = {
         Card {
             SectionTitle(tr(T.Last60s), Icons.AutoMirrored.Rounded.ShowChart)
             Spacer(Modifier.height(14.dp))
             Text(tr(T.DelayChart), style = MaterialTheme.typography.labelMedium, color = c.textSoft)
             Spacer(Modifier.height(6.dp))
-            Sparkline(state.delayHistory, c.left, ceiling = 120f)
+            Sparkline(state.delayHistory, c.left, ceiling = 120f, description = chartWords(tr(T.DelayChart), state.delayHistory, " ms"))
             Spacer(Modifier.height(16.dp))
             Text(tr(T.LossChart), style = MaterialTheme.typography.labelMedium, color = c.textSoft)
             Spacer(Modifier.height(6.dp))
-            Sparkline(state.lossHistory, c.fair, ceiling = 5f)
+            Sparkline(state.lossHistory, c.fair, ceiling = 5f, description = chartWords(tr(T.LossChart), state.lossHistory, " %"))
         }
-
+    }
+    val detailCard: @Composable () -> Unit = {
         Card {
             Row(Modifier.fillMaxWidth()) {
                 Metric(tr(T.RoundTrip), tr(T.Ms, tenth(q.roundTripMs())), Modifier.weight(1f))
@@ -134,4 +152,20 @@ fun QualityScreen(state: UiState) {
             Text(tr(T.QualityFootnote), style = MaterialTheme.typography.bodySmall, color = c.textSoft)
         }
     }
+    if (twoPane) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) { headline(); chartCard() }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) { delayCard(); detailCard() }
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { headline(); delayCard(); chartCard(); detailCard() }
+    }
+}
+
+/** A chart in words, for TalkBack: its name, the latest and the highest value of the last minute. */
+@Composable
+private fun chartWords(name: String, values: List<Float>, unit: String): String {
+    if (values.isEmpty()) return name
+    val f = { v: Float -> String.format(Locale.US, "%.0f", v) + unit }
+    return name + ": " + tr(T.ChartSummary, f(values.last()), f(values.max()))
 }

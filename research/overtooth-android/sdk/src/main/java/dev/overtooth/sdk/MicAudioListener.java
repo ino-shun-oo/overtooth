@@ -1,5 +1,7 @@
 package dev.overtooth.sdk;
 
+import androidx.annotation.NonNull;
+
 /** Receives microphone sound. Called on the audio thread of the SDK: return quickly, never block, never touch the UI. */
 public interface MicAudioListener {
     /**
@@ -8,5 +10,5 @@ public interface MicAudioListener {
      *                    the SDK stretches each frame slightly to follow the clock of the earbud.
      * @param info        what the block is. Reused between calls.
      */
-    void onMicAudio(short[] pcm, int sampleCount, MicAudioInfo info);
+    void onMicAudio(@NonNull short[] pcm, int sampleCount, @NonNull MicAudioInfo info);
 }

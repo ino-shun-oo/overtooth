@@ -2,7 +2,8 @@ package dev.overtooth.showcase.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -60,14 +61,12 @@ class DeviceActions(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DevicesScreen(state: UiState, actions: DeviceActions) {
+fun DevicesScreen(state: UiState, actions: DeviceActions, twoPane: Boolean = false) {
     val c = showcase
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (!state.permissionsGranted) PermissionCard(actions.grant)
-
+    val devicesCard: @Composable () -> Unit = {
         Card {
             SectionTitle(tr(T.PairedDevices), Icons.Rounded.Bluetooth) {
-                IconButton(onClick = actions.refresh, modifier = Modifier.semantics { contentDescription = "refresh" }) {
+                IconButton(onClick = actions.refresh) {
                     Icon(Icons.Rounded.Refresh, contentDescription = tr(T.Refresh), tint = c.textSoft)
                 }
             }
@@ -81,7 +80,7 @@ fun DevicesScreen(state: UiState, actions: DeviceActions) {
                 Text(tr(T.NoDevices), style = MaterialTheme.typography.bodyMedium, color = c.textSoft, modifier = Modifier.padding(vertical = 8.dp))
             }
             val selected = state.selectedDevice
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.selectableGroup()) {
                 for (device in state.devices) {
                     val on = selected?.address == device.address
                     DeviceRow(
@@ -108,7 +107,8 @@ fun DevicesScreen(state: UiState, actions: DeviceActions) {
             Spacer(Modifier.height(6.dp))
             Text(tr(T.PairingHint), style = MaterialTheme.typography.bodySmall, color = c.textSoft)
         }
-
+    }
+    val settings: @Composable () -> Unit = {
         Card {
             SectionTitle(tr(T.Latency), Icons.Rounded.Timer)
             Spacer(Modifier.height(12.dp))
@@ -148,6 +148,18 @@ fun DevicesScreen(state: UiState, actions: DeviceActions) {
             Text(tr(T.AboutBody, Overtooth.VERSION), style = MaterialTheme.typography.bodySmall, color = c.textSoft)
         }
     }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (!state.permissionsGranted) PermissionCard(actions.grant)
+        if (twoPane) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.weight(1f)) { devicesCard() }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) { settings() }
+            }
+        } else {
+            devicesCard()
+            settings()
+        }
+    }
 }
 
 @Composable
@@ -165,7 +177,7 @@ private fun DeviceRow(icon: ImageVector, name: String, on: Boolean, onClick: () 
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
             .border(1.dp, if (on) c.left.copy(alpha = 0.7f) else c.cardBorder, RoundedCornerShape(16.dp))
-            .clickable(role = Role.RadioButton, onClick = onClick).padding(14.dp),
+            .selectable(selected = on, role = Role.RadioButton, onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = if (on) c.left else c.textSoft, modifier = Modifier.size(24.dp))
