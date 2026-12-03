@@ -22,7 +22,7 @@ The dated records are the primary evidence. They are kept as written, mostly in 
 | 2026-12-02 | Host and SDK | [Phase 8](../research/duplex-arch/results/2026-12-02-phase8.md) | SDK 0.3.0, Showcase status/help/TalkBack/tablet, stall attribution on real data, clock drift, Pi test plan |
 | 2026-12-02 | Host and SDK | [Phase 9](../research/duplex-arch/results/2026-12-02-phase9.md) | SDK 0.3.1 release quality, stall census of 11-30, 5 vs 10 ms, drift and outage simulations, soak test, measurement reports |
 | 2026-12-02 | Host and SDK | [Phase 10](../research/duplex-arch/results/2026-12-02-phase10.md) | Microphone start/stop misses: cause (ACTIVE before sound) and fix, SDK 0.3.2 |
-| 2026-12-03 | Host and SDK | [Software day log](../research/duplex-arch/results/2026-12-03-software.md) | SDK 0.4.1–0.4.4 (codec bounds, ACTIVE order, option checks), silence-timeout comparison, speexdsp noise suppression and echo cancellation trial |
+| 2026-12-03 | Host and SDK | [Software day log](../research/duplex-arch/results/2026-12-03-software.md) | SDK 0.4.1–0.4.6 (codec bounds, ACTIVE order, option checks, microphone-switch fixes), silence-timeout comparison, speexdsp noise suppression and echo cancellation trial |
 
 Raw logs, captures and recordings are not published. Aggregates that the records cite are in `research/duplex-arch/results/*.json`.
 

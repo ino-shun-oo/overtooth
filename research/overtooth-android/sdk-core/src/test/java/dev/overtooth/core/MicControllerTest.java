@@ -322,6 +322,147 @@ public class MicControllerTest {
         }
     }
 
+    /**
+     * The link drops while the earbud's first block is still being handed out (a sink stuck for 900 ms): the hand-over is stale and
+     * must neither stop the bridge's phone microphone nor report ACTIVE + EARBUD. With the bridge off the app must end
+     * up hearing RECONNECTING, with the bridge on ACTIVE + PHONE.
+     */
+    @Test
+    public void aDropDuringTheFirstEarbudBlockIsNotReportedAsActive() throws Exception {
+        for (boolean bridgeOn : new boolean[]{false, true}) {
+            DuplexSessionTest.Earbuds earbuds = new DuplexSessionTest.Earbuds(TestSupport.defaultOffer());
+            FakePhoneMic phone = new FakePhoneMic();
+            Events events = new Events();
+            MicController.Options o = new MicController.Options();
+            o.retryEarbudMs = 60_000;
+            o.bridgeWhileReconnecting = bridgeOn;
+            MicController c = new MicController(
+                    () -> new DuplexSession(earbuds, (config, rate) -> new TestSupport.FakeDecoder(), DuplexSessionTest.quick(), Clock.SYSTEM),
+                    phone, o);
+            c.addListener(events);
+            java.util.concurrent.atomic.AtomicBoolean cut = new java.util.concurrent.atomic.AtomicBoolean();
+            c.addSink((pcm, count, frame) -> {
+                if (frame.source == MicFrame.Source.EARBUD && cut.compareAndSet(false, true)) {
+                    earbuds.failNext = 1000;                  // the link goes and stays away
+                    earbuds.last().link.cut();
+                    // an app's sink that blocks for longer than the session waits for its audio thread (500 ms) and
+                    // ignores interrupts: the session reports RECONNECTING while this block is still being delivered
+                    long end = System.nanoTime() + 900_000_000L;
+                    while (System.nanoTime() < end) Thread.onSpinWait();
+                }
+            });
+            c.addSink(events);
+            try {
+                c.start();
+                String expected = bridgeOn ? "ACTIVE/PHONE/LINK_LOST" : "RECONNECTING/EARBUD/LINK_LOST";
+                assertTrue("bridge " + bridgeOn + ": " + events.copy(), events.await(expected, 4000));
+                Thread.sleep(1200);                           // the stale hand-over, if any, has run by now
+                List<String> log = events.copy();
+                String lastState = null;
+                for (String e : log) if (!e.startsWith("AUDIO/")) lastState = e;
+                assertEquals("bridge " + bridgeOn + ": " + log, expected, lastState);
+                assertEquals("bridge " + bridgeOn + ": no ACTIVE/EARBUD without earbud sound: " + log, -1, events.indexOf("ACTIVE/EARBUD", 0));
+                if (bridgeOn) assertEquals("the bridge's phone microphone was not stopped: " + log, 0, phone.stops.get());
+            } finally {
+                c.stop();
+            }
+        }
+    }
+
+    /**
+     * One source at a time, also for a block already on its way: a phone block that has passed the "phone is
+     * delivering" check must reach every sink before the earbud's first block, never after it. Before 0.4.5 two
+     * threads could be inside the fan-out at once, so a slow sink let a phone block arrive after the earbud's first
+     * one (seen as a 1-in-3 flake of fallsBackWhenTheLinkIsLostAndReturnsWhenTheEarbudDoes).
+     */
+    @Test
+    public void aPhoneBlockOnItsWayNeverArrivesAfterTheEarbudsFirst() throws Exception {
+        for (int round = 0; round < 5; round++) {
+            DuplexSessionTest.Earbuds earbuds = new DuplexSessionTest.Earbuds(TestSupport.defaultOffer());
+            earbuds.refuse = new OvertoothException(OvertoothError.SERVICE_NOT_FOUND, "not yet");
+            FakePhoneMic phone = new FakePhoneMic();
+            Events events = new Events();
+            MicController.Options o = new MicController.Options();
+            o.retryUnsupportedMs = 300;
+            MicController c = new MicController(
+                    () -> new DuplexSession(earbuds, (config, rate) -> new TestSupport.FakeDecoder(), DuplexSessionTest.quick(), Clock.SYSTEM),
+                    phone, o);
+            c.addListener(events);
+            c.addSink((pcm, count, frame) -> {                  // a slow sink: phone blocks spend 8 ms here
+                if (frame.source == MicFrame.Source.PHONE) {
+                    try {
+                        Thread.sleep(8);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+            });
+            c.addSink(events);
+            try {
+                c.start();
+                assertTrue(events.copy().toString(), events.await("ACTIVE/PHONE/SERVICE_NOT_FOUND", 3000));
+                earbuds.refuse = null;                        // the earbud appears; the retry finds it
+                assertTrue(events.copy().toString(), events.await("ACTIVE/EARBUD", 4000));
+                Thread.sleep(200);
+                List<String> log = events.copy();
+                int firstEarbud = log.indexOf("AUDIO/EARBUD");
+                assertTrue("round " + round + ": no phone sound after the earbud's first block: " + log,
+                        firstEarbud >= 0 && log.lastIndexOf("AUDIO/PHONE") < firstEarbud);
+            } finally {
+                c.stop();
+            }
+        }
+    }
+
+    /**
+     * QA-006: the bridge is running, the earbud comes back for a moment (its first block takes over the fan-out while
+     * a stuck sink holds it), and the link drops again before ACTIVE + EARBUD. The phone microphone, still running,
+     * must be heard again: before 0.4.6 the fan-out was left with no source and dropped every phone block.
+     */
+    @Test
+    public void thePhoneIsHeardAgainWhenTheEarbudDropsDuringItsHandOver() throws Exception {
+        DuplexSessionTest.Earbuds earbuds = new DuplexSessionTest.Earbuds(TestSupport.defaultOffer());
+        FakePhoneMic phone = new FakePhoneMic();
+        Events events = new Events();
+        MicController.Options o = new MicController.Options();
+        o.bridgeWhileReconnecting = true;
+        o.retryEarbudMs = 60_000;
+        MicController c = new MicController(
+                () -> new DuplexSession(earbuds, (config, rate) -> new TestSupport.FakeDecoder(), DuplexSessionTest.quick(), Clock.SYSTEM),
+                phone, o);
+        c.addListener(events);
+        java.util.concurrent.atomic.AtomicBoolean armed = new java.util.concurrent.atomic.AtomicBoolean();
+        c.addSink((pcm, count, frame) -> {
+            if (frame.source == MicFrame.Source.EARBUD && armed.compareAndSet(true, false)) {
+                earbuds.failNext = 1000;                      // the second drop: the earbud stays away
+                earbuds.last().link.cut();
+                long end = System.nanoTime() + 900_000_000L;  // stuck, ignoring interrupts
+                while (System.nanoTime() < end) Thread.onSpinWait();
+            }
+        });
+        c.addSink(events);
+        try {
+            c.start();
+            assertTrue(events.copy().toString(), events.await("ACTIVE/EARBUD", 3000));
+            earbuds.failNext = 2;                             // the first drop: back after two failed attempts
+            earbuds.last().link.cut();
+            assertTrue(events.copy().toString(), events.await("ACTIVE/PHONE/LINK_LOST", 3000));
+            armed.set(true);                                  // the earbud's first block after coming back is held
+            long deadline = System.currentTimeMillis() + 6000;
+            while (armed.get() && System.currentTimeMillis() < deadline) Thread.sleep(20);
+            assertTrue("the earbud came back for a moment: " + events.copy(), !armed.get());
+            Thread.sleep(1500);                               // the stuck sink has returned, the session is reconnecting
+            long phoneBefore = events.phoneSamples.get();
+            Thread.sleep(500);
+            assertTrue("the phone microphone is heard again: " + events.copy() + " phone samples " + phoneBefore + " -> " + events.phoneSamples.get(),
+                    events.phoneSamples.get() > phoneBefore + 3000);
+            assertEquals("no stop of the bridge's phone microphone", 0, phone.stops.get());
+            assertEquals(-1, events.indexOf("ACTIVE/EARBUD", events.indexOf("ACTIVE/PHONE/LINK_LOST", 0)));
+        } finally {
+            c.stop();
+        }
+    }
+
     /** The same order with the CPU busy: busy threads compete with the audio and the controller (QA-002 saw it under load). */
     @Test
     public void soundComesBeforeActiveUnderLoad() throws Exception {
@@ -500,7 +641,7 @@ public class MicControllerTest {
         while (phone.stops.get() == 0 && System.currentTimeMillis() < deadline) Thread.sleep(20);
         assertEquals("the phone microphone is released", 1, phone.stops.get());
         Thread.sleep(400);
-        assertEquals("ACTIVE/EARBUD", events.last());
+        assertEquals(events.copy().toString(), "ACTIVE/EARBUD", events.last());
         assertTrue(events.earbudSamples.get() > earbudBefore + 2000);
         long phoneAfter = events.phoneSamples.get();
         Thread.sleep(200);

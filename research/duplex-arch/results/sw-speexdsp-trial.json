@@ -1,5 +1,5 @@
 {
- "note": "SIMULATION on emulator-5584 (x86_64), speexdsp 1.2.1; made-up noise and echo on a 6 s voice segment (voice files are private). CPU times taken while another emulator ran a load test on the same PC.",
+ "note": "SIMULATION on emulator-5584 (x86_64), speexdsp 1.2.1; made-up noise and echo on a 6 s voice segment (voice files are private). CPU times taken while another emulator ran a load test on the same PC. Echo cancellation rerun with clock-drift compensation cases; CPU times of that rerun were taken during another emulator's load test and are higher.",
  "noise_suppression": [
   {
    "noise": "white",
@@ -659,7 +659,7 @@
    "erle_8_18s_db": 21.0,
    "near_lsd_db": 11.0,
    "near_lsd_input_db": 16.2,
-   "us_per_frame": 67.42
+   "us_per_frame": 146.75
   },
   {
    "case": "aec delay 120 ms drift 0 ppm tail 500 ms",
@@ -667,7 +667,7 @@
    "erle_8_18s_db": 18.7,
    "near_lsd_db": 11.0,
    "near_lsd_input_db": 16.2,
-   "us_per_frame": 89.15
+   "us_per_frame": 250.95
   },
   {
    "case": "aec delay 250 ms drift 0 ppm tail 200 ms",
@@ -675,7 +675,7 @@
    "erle_8_18s_db": 2.0,
    "near_lsd_db": 11.6,
    "near_lsd_input_db": 15.5,
-   "us_per_frame": 68.71
+   "us_per_frame": 270.16
   },
   {
    "case": "aec delay 250 ms drift 0 ppm tail 500 ms",
@@ -683,7 +683,7 @@
    "erle_8_18s_db": 15.0,
    "near_lsd_db": 11.1,
    "near_lsd_input_db": 15.5,
-   "us_per_frame": 84.11
+   "us_per_frame": 318.97
   },
   {
    "case": "aec delay 120 ms drift 100 ppm tail 500 ms",
@@ -691,7 +691,7 @@
    "erle_8_18s_db": 7.6,
    "near_lsd_db": 12.1,
    "near_lsd_input_db": 16.1,
-   "us_per_frame": 87.79
+   "us_per_frame": 256.7
   },
   {
    "case": "aec delay 120 ms drift -150 ppm tail 500 ms",
@@ -699,7 +699,39 @@
    "erle_8_18s_db": 6.7,
    "near_lsd_db": 12.0,
    "near_lsd_input_db": 16.0,
-   "us_per_frame": 85.41
+   "us_per_frame": 273.53
+  },
+  {
+   "case": "aec delay 120 ms drift 100 ppm re-timed 100 ppm tail 500 ms",
+   "erle_1_3s_db": 3.8,
+   "erle_8_18s_db": 18.6,
+   "near_lsd_db": 11.1,
+   "near_lsd_input_db": 16.1,
+   "us_per_frame": 245.27
+  },
+  {
+   "case": "aec delay 120 ms drift 100 ppm re-timed 90 ppm tail 500 ms",
+   "erle_1_3s_db": 3.9,
+   "erle_8_18s_db": 18.9,
+   "near_lsd_db": 11.7,
+   "near_lsd_input_db": 16.1,
+   "us_per_frame": 327.89
+  },
+  {
+   "case": "aec delay 120 ms drift -150 ppm re-timed -150 ppm tail 500 ms",
+   "erle_1_3s_db": 3.9,
+   "erle_8_18s_db": 18.3,
+   "near_lsd_db": 11.0,
+   "near_lsd_input_db": 16.1,
+   "us_per_frame": 154.35
+  },
+  {
+   "case": "aec delay 120 ms drift -150 ppm re-timed -140 ppm tail 500 ms",
+   "erle_1_3s_db": 3.9,
+   "erle_8_18s_db": 19.6,
+   "near_lsd_db": 11.6,
+   "near_lsd_input_db": 16.1,
+   "us_per_frame": 177.16
   }
  ]
 }

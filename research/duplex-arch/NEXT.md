@@ -1,14 +1,15 @@
 
 
-**最新**：
-- SDK 0.4.0：`ACTIVE` は音が来てから（0.3.2）、録音の作り直し・開始中の停止・失敗の通知、`bridgeWhileReconnecting`（既定 false）、ビルドの識別、ネイティブライブラリの再現可能なビルド
-- エミュレーターでの耐久試験：`tools/run_lifecycle_check.py --serial emulator-5584 --start-emulator <AVD>`（1000回で失敗0）
+**最新（2026-12-03）**：
+- `results/2026-12-03-software.md`：この日の記録（SDK 0.4.1〜0.4.6、無音の判定時間の比較、意図しない切り替えの設計、speexdsp の試作）
+- SDK 0.4.6：`OpusCodec` の範囲の確かめ（0.4.1）、`ACTIVE` は最初の音の後（0.4.2、イヤホンの経路は 0.4.4）、設定値の NaN・桁あふれの拒否（0.4.3）、切り替え直後の切断の古い `ACTIVE`・切り替え後のスマホの塊（0.4.5）、遅れたイヤホンの塊で橋渡しの音が止まる QA-006（0.4.6）。エミュレーターの `LifecycleCheck earbud`（偽のイヤホン、本物の Opus）でイヤホンの経路も Android の上で確かめられる
 
-## SOFTWARE の次の作業（承認や実機を待たずにできるもの）
+## SOFTWARE の次の作業
 
-2. QA からの不具合報告への対応（再現 → 原因 → 修正 → 単体テスト → 回帰 → コミット → 再試験の依頼）
-3. ノイズ抑制：承認と QA の聴感試験の後、Java での Wiener の試作（外部ライブラリなし）
-4. CI：エミュレーターでの `LifecycleCheck` を GitHub Actions に足す（反映の承認の後）
+1. CI（`dev/software`）の結果を確かめる。0.4.2 の版は CI で `MicControllerTest.soundComesBeforeActiveUnderLoad` が失敗（イヤホンの経路の順序。0.4.4 で修正）
+3. エコーキャンセル：時計のずれの補正で speexdsp のエコーの低下が戻るかの模擬（`nsbench/run.py` に補正つきの場面を足す）。CPU の時間は PC に別の負荷がないときに測り直す
+5. ノイズ抑制：QA の聴感試験の後、SDK に入れるか（自作の Wiener か speexdsp か）を決める。RNNoise・WebRTC は未比較
+6. CI：エミュレーターでの `LifecycleCheck` を GitHub Actions に足す
 
 ## 0. 次回の最初にやること
 
