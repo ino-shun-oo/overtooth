@@ -59,6 +59,12 @@ import dev.overtooth.sdk.internal.NativeOpus;
  *                 (fuzzing): no crash, no write past what a call returns, every out-of-range call refused
  *   apisafety     QA-003/004/005: NaN, infinite and overflowing options, a huge openStream size, Overtooth.get(null)
  *                 and wrong MicStream.read arguments all throw the documented exception; legal edge values work
+ *   earbud N      the earbud path on Android, against an earbud inside the test process (FakeEarbud: the OTD protocol
+ *                 over an in-memory link, real Opus frames; no radio): N starts, each ACTIVE + EARBUD only after the
+ *                 first earbud sound; then N/10 (at least 5) rounds of each, with and without bridgeWhileReconnecting:
+ *                 the link is cut, the phone microphone takes over (sound before ACTIVE + PHONE), the earbud returns
+ *                 (sound before ACTIVE + EARBUD, no phone sound after the earbud's first block), stop leaves no SDK
+ *                 thread and no recording
  *   codec N       time of the native Opus per 10 ms frame (16 kHz, 24 kbit/s, speech-like test signal): encode,
  *                 decode, and concealment of a lost frame. Passes if each is under 1 ms per frame (10 % of a frame)
  *
@@ -100,6 +106,7 @@ public class LifecycleCheck extends Instrumentation {
                 case "codec": v = codec(count); break;
                 case "codecsafety": v = codecSafety(count); break;
                 case "apisafety": v = apiSafety(); break;
+                case "earbud": v = earbud(count); break;
                 default: v = new Verdict("unknown suite " + suite, false);
             }
             Log.i(TAG, "SUMMARY suite=" + suite + " passed=" + v.passed + " " + v.summary);
@@ -551,6 +558,138 @@ public class LifecycleCheck extends Instrumentation {
         if (violations > 0) problems.add(violations + " fuzz call(s) wrote past their result or returned too much");
         return new Verdict(fmt("codecsafety api_cases=%d fuzz_calls=%d fuzz_decoded=%d fuzz_refused=%d violations=%d problems=%s",
                 apiCases.length, fuzzCalls, decoded, refused, violations, problems), problems.isEmpty());
+    }
+
+    /** States and the order of sound sources, in one log (the earbud suite). */
+    static final class Order implements dev.overtooth.core.MicController.Listener, dev.overtooth.core.PcmSink {
+        final List<String> log = new ArrayList<>();
+        private dev.overtooth.core.MicFrame.Source lastAudio;
+
+        @Override
+        public synchronized void onState(dev.overtooth.core.MicController.State state, dev.overtooth.core.MicFrame.Source source, OvertoothError error) {
+            log.add(state + "/" + source + (error == null ? "" : "/" + error));
+            notifyAll();
+        }
+
+        @Override
+        public synchronized void onPcm(short[] pcm, int count, dev.overtooth.core.MicFrame frame) {
+            if (frame.source != lastAudio) {
+                lastAudio = frame.source;
+                log.add("AUDIO/" + frame.source);
+                notifyAll();
+            }
+        }
+
+        synchronized boolean await(String entry, int from, long millis) throws InterruptedException {
+            long end = SystemClock.elapsedRealtime() + millis;
+            while (indexOf(entry, from) < 0) {
+                long left = end - SystemClock.elapsedRealtime();
+                if (left <= 0) return false;
+                wait(left);
+            }
+            return true;
+        }
+
+        synchronized int indexOf(String entry, int from) {
+            for (int i = Math.max(0, from); i < log.size(); i++) if (log.get(i).equals(entry)) return i;
+            return -1;
+        }
+
+        synchronized int lastIndexOf(String entry) {
+            return log.lastIndexOf(entry);
+        }
+
+        synchronized String copy() {
+            return log.toString();
+        }
+    }
+
+    dev.overtooth.core.MicController earbudController(FakeEarbud earbud, boolean bridge, Order order) {
+        dev.overtooth.core.DuplexSession.Options session = new dev.overtooth.core.DuplexSession.Options();
+        session.connectTimeoutMs = 3000;
+        session.reconnectTimeoutMs = 1500;
+        session.firstBackoffMs = 100;
+        session.maxBackoffMs = 300;
+        session.minAttemptMs = 500;
+        session.audioThreadSetup = () -> android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
+        dev.overtooth.core.MicController.Options control = new dev.overtooth.core.MicController.Options();
+        control.retryEarbudMs = 300;
+        control.bridgeWhileReconnecting = bridge;
+        dev.overtooth.core.MicController c = new dev.overtooth.core.MicController(
+                () -> new dev.overtooth.core.DuplexSession(earbud, dev.overtooth.sdk.internal.OpusFrameDecoder.FACTORY, session, dev.overtooth.core.Clock.SYSTEM),
+                new dev.overtooth.sdk.internal.PhoneMicSource(context, 16000), control);
+        c.addListener(order);
+        c.addSink(order);
+        return c;
+    }
+
+    Verdict earbud(int count) throws InterruptedException {
+        List<String> failures = new ArrayList<>();
+        // 1. plain starts
+        for (int i = 0; i < count && failures.size() < 10; i++) {
+            FakeEarbud earbud = new FakeEarbud();
+            Order order = new Order();
+            dev.overtooth.core.MicController c = earbudController(earbud, false, order);
+            try {
+                c.start();
+                if (!order.await("ACTIVE/EARBUD", 0, 3000)) {
+                    failures.add("start " + i + ": no ACTIVE/EARBUD " + order.copy());
+                    continue;
+                }
+                int a = order.indexOf("AUDIO/EARBUD", 0), st = order.indexOf("ACTIVE/EARBUD", 0);
+                if (a < 0 || a > st) failures.add("start " + i + ": ACTIVE before the earbud's sound " + order.copy());
+            } finally {
+                c.stop();
+            }
+        }
+        // 2. lose the link, the phone takes over, the earbud returns
+        int rounds = Math.max(5, count / 10);
+        int switches = 0;
+        for (boolean bridge : new boolean[]{false, true}) {
+            for (int r = 0; r < rounds && failures.size() < 10; r++) {
+                FakeEarbud earbud = new FakeEarbud();
+                Order order = new Order();
+                dev.overtooth.core.MicController c = earbudController(earbud, bridge, order);
+                String tag = (bridge ? "bridge" : "no bridge") + " round " + r + ": ";
+                try {
+                    c.start();
+                    if (!order.await("ACTIVE/EARBUD", 0, 3000)) {
+                        failures.add(tag + "no ACTIVE/EARBUD " + order.copy());
+                        continue;
+                    }
+                    int mark = order.lastIndexOf("ACTIVE/EARBUD");
+                    earbud.failNext.set(1000);
+                    earbud.cut();
+                    if (!order.await("ACTIVE/PHONE/LINK_LOST", mark, 6000)) {
+                        failures.add(tag + "the phone did not take over " + order.copy());
+                        continue;
+                    }
+                    int phoneActive = order.indexOf("ACTIVE/PHONE/LINK_LOST", mark);
+                    int phoneAudio = order.indexOf("AUDIO/PHONE", mark);
+                    if (phoneAudio < 0 || phoneAudio > phoneActive) failures.add(tag + "ACTIVE/PHONE before the phone's sound " + order.copy());
+                    earbud.failNext.set(0);
+                    if (!order.await("ACTIVE/EARBUD", phoneActive, 8000)) {
+                        failures.add(tag + "the earbud did not return " + order.copy());
+                        continue;
+                    }
+                    int back = order.indexOf("ACTIVE/EARBUD", phoneActive);
+                    int backAudio = order.indexOf("AUDIO/EARBUD", phoneActive);
+                    if (backAudio < 0 || backAudio > back) failures.add(tag + "ACTIVE/EARBUD before the earbud's sound " + order.copy());
+                    Thread.sleep(300);
+                    if (order.lastIndexOf("AUDIO/PHONE") > backAudio) failures.add(tag + "phone sound after the earbud's first block " + order.copy());
+                    switches++;
+                } finally {
+                    c.stop();
+                }
+            }
+        }
+        int sdkLeft = sdkThreadsAfter(3000);
+        int recording = activeRecordingsAfter(1000);
+        if (sdkLeft != 0) failures.add(sdkLeft + " SDK thread(s) left");
+        if (recording != 0) failures.add(recording + " recording(s) left");
+        for (String f : failures) Log.w(TAG, "FAIL earbud " + f);
+        return new Verdict(fmt("earbud starts=%d switch_rounds=%d (each with and without the bridge) completed_switches=%d failures=%d sdk_threads_left=%d active_recordings=%d first_failures=%s",
+                count, rounds, switches, failures.size(), sdkLeft, recording, failures.subList(0, Math.min(3, failures.size()))), failures.isEmpty());
     }
 
     /** Live threads other than Android's binder pool, which grows on demand and is not the app's (QA note on ce8cc99). */

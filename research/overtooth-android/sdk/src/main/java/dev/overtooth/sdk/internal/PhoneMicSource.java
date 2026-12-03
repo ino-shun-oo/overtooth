@@ -55,7 +55,8 @@ public final class PhoneMicSource implements MicController.FallbackSource {
             open(sink, failed);
         } catch (OvertoothException | RuntimeException e) {
             // the app only sees FALLBACK_FAILED or PERMISSION_MISSING; the log says which step failed
-            android.util.Log.w("Overtooth", "phone microphone could not start: " + e);
+            if (cancelled) android.util.Log.i("Overtooth", "phone microphone start cancelled: " + e.getMessage());
+            else android.util.Log.w("Overtooth", "phone microphone could not start: " + e);
             throw e;
         }
     }
@@ -195,6 +196,7 @@ public final class PhoneMicSource implements MicController.FallbackSource {
         AudioRecord r = record;
         record = null;
         if (t != null) t.interrupt();
+        long t0 = android.os.SystemClock.elapsedRealtime();
         if (r != null) {
             try {
                 r.stop();
@@ -202,6 +204,7 @@ public final class PhoneMicSource implements MicController.FallbackSource {
                 // already stopped
             }
         }
+        long t1 = android.os.SystemClock.elapsedRealtime();
         if (t != null && t != Thread.currentThread()) {
             try {
                 t.join(500);
@@ -210,8 +213,17 @@ public final class PhoneMicSource implements MicController.FallbackSource {
             }
             if (t.isAlive()) android.util.Log.w("Overtooth", "phone microphone: the reading thread did not end within 500 ms");
         }
+        long t2 = android.os.SystemClock.elapsedRealtime();
         if (r != null) r.release();
+        long t3 = android.os.SystemClock.elapsedRealtime();
+        if (t3 - t0 > SLOW_STOP_MS) {                         // which part was slow: the platform's recorder or our thread
+            android.util.Log.w("Overtooth", "phone microphone: slow stop " + (t3 - t0) + " ms (AudioRecord.stop " + (t1 - t0)
+                    + " ms, reading thread " + (t2 - t1) + " ms, AudioRecord.release " + (t3 - t2) + " ms)");
+        }
     }
+
+    /** A stop slower than this is logged with its parts. */
+    private static final long SLOW_STOP_MS = 300;
 
     private static void closeQuietly(AudioRecord r) {
         try {

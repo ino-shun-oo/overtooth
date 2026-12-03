@@ -85,6 +85,7 @@ def main():
     if not APK.exists():
         sys.exit(f"missing {APK}: run ./gradlew --offline :sdk:assembleDebugAndroidTest first")
     emulator = None
+    load_pids = []                                                  # the busy loops this run started, inside the emulator
     if args.start_emulator:
         emulator = subprocess.Popen([EMULATOR, "-avd", args.start_emulator, "-read-only", "-no-snapshot", "-no-audio", "-no-window",
                                      "-no-boot-anim", "-port", m.group(1)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -101,10 +102,18 @@ def main():
                 "commit": subprocess.run(["git", "-C", str(HERE), "rev-parse", "--short=7", "HEAD"], capture_output=True, text=True).stdout.strip()}
         if args.load:
             # busy loops inside the emulator, to run the suites with the CPU loaded (QA-002 was seen under load)
+            # Each loop runs detached inside the emulator and its process id is kept, so that this run stops exactly the
+            # loops it started (before 2026-12-03 they were left running: 10 more with every run, found by QA).
             for _ in range(args.load):
-                subprocess.Popen([ADB, "-s", args.serial, "shell", "while :; do :; done"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                out = adb(args.serial, "shell", "nohup sh -c 'while :; do :; done' >/dev/null 2>&1 & echo $!").strip()
+                if not out.isdigit():
+                    sys.exit(f"could not start a busy loop: {out!r}")
+                load_pids.append(out)
             time.sleep(5)
-            info["load_processes"] = args.load
+            running = [pid for pid in load_pids if adb(args.serial, "shell", f"test -d /proc/{pid} && echo alive").strip() == "alive"]
+            if len(running) != len(load_pids):
+                sys.exit(f"only {len(running)} of {len(load_pids)} busy loops are running")
+            info["load_processes"] = len(running)
             info["loadavg_at_start"] = adb(args.serial, "shell", "cat", "/proc/loadavg").strip()
         print("installing", APK.name, "->", adb(args.serial, "install", "-r", "-t", str(APK), timeout=300).strip().splitlines()[-1])
         results = []
@@ -133,6 +142,13 @@ def main():
             print("wrote", args.out + ".json and .md")
         sys.exit(0 if report["all_passed"] else 1)
     finally:
+        if load_pids:
+            adb(args.serial, "shell", "kill " + " ".join(load_pids))
+            time.sleep(1)
+            alive = [pid for pid in load_pids if adb(args.serial, "shell", f"test -d /proc/{pid} && echo alive").strip() == "alive"]
+            if alive:
+                adb(args.serial, "shell", "kill -9 " + " ".join(alive))
+            print(f"busy loops stopped: {len(load_pids)}" + (f" ({len(alive)} needed kill -9)" if alive else ""), flush=True)
         if emulator is not None:
             adb(args.serial, "emu", "kill")
             try:

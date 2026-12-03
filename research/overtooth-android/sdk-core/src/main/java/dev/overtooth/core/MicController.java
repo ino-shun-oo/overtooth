@@ -123,6 +123,15 @@ public final class MicController {
     private boolean fallbackRunning, everStreamed;
     private volatile boolean stopRequested;               // stop() was called: a start it cancelled is not a failure
     private ScheduledFuture<?> retry;
+    /** Counts earbud hand-overs (audio thread), so that a stale "the earbud is flowing" task can tell it is stale. */
+    private final java.util.concurrent.atomic.AtomicInteger handOvers = new java.util.concurrent.atomic.AtomicInteger();
+    /** Held from the source check to the end of a block's delivery (fanOut). */
+    private final Object fanOutLock = new Object();
+    /**
+     * Guards the choice of the delivering source: the audio thread's earbud hand-over and the worker taking the earbud
+     * off (earbudOff). Held only for those few field updates, never while an app's sink or listener runs.
+     */
+    private final Object routeLock = new Object();
     private volatile int generation;                      // read by the audio thread too (fanOut)
     /**
      * The source whose blocks reach the app (null: none). One source at a time, also while switching: blocks of the
@@ -137,28 +146,35 @@ public final class MicController {
     private final PcmSink fanOut = new PcmSink() {
         @Override
         public void onPcm(short[] pcm, int count, MicFrame frame) {
-            boolean handOver = false;
-            if (frame.source == MicFrame.Source.EARBUD && delivering != MicFrame.Source.EARBUD) {
-                if (!earbudPending.compareAndSet(true, false)) return;   // not (yet) the earbud's turn
-                delivering = MicFrame.Source.EARBUD;          // from this block on, the earbud; the fallback's are dropped
-                handOver = true;
-            } else if (frame.source != delivering) {
-                return;                                       // the other source, not (or no longer) delivering
-            }
-            for (PcmSink s : sinks) {
-                try {
-                    s.onPcm(pcm, count, frame);
-                } catch (RuntimeException ignored) {
-                    // an app's sink must not take the audio thread down
+            int handOver = -1;
+            // One thread at a time from the check to the end of the delivery: otherwise a phone block that passed the
+            // check could still be on its way to the sinks when the earbud's first block arrives, and reach the app
+            // after it (0.4.5). Only the two sources' threads meet here, and only around a switch.
+            synchronized (fanOutLock) {
+                synchronized (routeLock) {
+                    if (frame.source == MicFrame.Source.EARBUD && delivering != MicFrame.Source.EARBUD) {
+                        if (!earbudPending.compareAndSet(true, false)) return;   // not (yet) the earbud's turn
+                        delivering = MicFrame.Source.EARBUD;  // from this block on, the earbud; the fallback's are dropped
+                        handOver = handOvers.incrementAndGet();
+                    } else if (frame.source != delivering) {
+                        return;                               // the other source, not (or no longer) delivering
+                    }
+                }
+                for (PcmSink s : sinks) {
+                    try {
+                        s.onPcm(pcm, count, frame);
+                    } catch (RuntimeException ignored) {
+                        // an app's sink must not take the audio thread down
+                    }
                 }
             }
-            if (handOver) {
+            if (handOver >= 0) {
                 // Only now, with this block delivered, may the worker say ACTIVE + EARBUD. Posting it before the loop
                 // above let a quick worker report ACTIVE while this thread had not yet delivered (seen on a loaded
                 // CI machine, 0.4.4).
-                final int mine = generation;
+                final int mine = generation, which = handOver;
                 try {
-                    worker.execute(() -> earbudFlowing(mine));
+                    worker.execute(() -> earbudFlowing(mine, which));
                 } catch (java.util.concurrent.RejectedExecutionException stopped) {
                     // the controller has already stopped
                 }
@@ -310,8 +326,7 @@ public final class MicController {
                 break;
             case RECONNECTING:
                 // the link is down: its next first block (after the reconnection) is a new start and is announced again
-                earbudPending.set(false);
-                if (delivering == MicFrame.Source.EARBUD) delivering = null;
+                earbudOff();
                 if (!fallbackRunning && !(options.bridgeWhileReconnecting && bridge(error))) {
                     report(State.RECONNECTING, MicFrame.Source.EARBUD, error);
                 }
@@ -331,10 +346,10 @@ public final class MicController {
             state = State.FAILED;
             return;
         }
+        earbudOff();                                         // the earbud is unavailable
         if (!fallbackRunning) {
             try {
                 final int mine = generation;
-                if (delivering == MicFrame.Source.EARBUD) delivering = null;   // the earbud is unavailable
                 startFallback(() -> {
                     try {
                         worker.execute(() -> fallbackFailed(mine));
@@ -366,9 +381,27 @@ public final class MicController {
         }
     }
 
+    /**
+     * The earbud's link is down or gone. A hand-over still on its way (its first block held up in an app's sink) is
+     * void, and if the fallback is running its blocks reach the app again. Before 0.4.6 a late earbud block (its link
+     * already lost) could take the delivery while the bridge's phone microphone was running, and the phone's blocks
+     * were then all dropped while the app heard ACTIVE + PHONE (QA-006).
+     */
+    private void earbudOff() {
+        synchronized (routeLock) {
+            earbudPending.set(false);
+            handOvers.incrementAndGet();
+            if (delivering == MicFrame.Source.EARBUD) delivering = fallbackRunning ? fallbackSource.kind() : null;
+        }
+    }
+
     /** The earbud's first block has just been passed to the sinks (on the session's thread). Worker thread. */
-    private void earbudFlowing(int when) {
+    private void earbudFlowing(int when, int which) {
         if (when != generation || state == State.STOPPED || state == State.FAILED) return;
+        // Stale if the link dropped (RECONNECTING took the earbud off: delivering is no longer EARBUD) or a later
+        // hand-over has happened since. Without this, a drop during the first block's delivery stopped the bridge's
+        // phone microphone and reported ACTIVE + EARBUD with no earbud sound (0.4.4).
+        if (delivering != MicFrame.Source.EARBUD || which != handOvers.get()) return;
         stopFallback();                                      // the earbud is (back) in use; its blocks already flow
         report(State.ACTIVE, MicFrame.Source.EARBUD, null);
     }
