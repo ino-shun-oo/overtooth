@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/ino-shun-oo/overtooth/actions/workflows/checks.yml"><img alt="Checks" src="https://github.com/ino-shun-oo/overtooth/actions/workflows/checks.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0B9E86"></a>
-  <img alt="Stage: research" src="https://img.shields.io/badge/stage-research-6C8CFF">
+  <img alt="Stage: archived" src="https://img.shields.io/badge/stage-archived-8A8F98">
 </p>
 
 <p align="center"><a href="README.md">English</a> · <a href="docs/getting-started.md">Getting started</a> · <a href="docs/README.md">ドキュメント</a> · <a href="ROADMAP.md">ロードマップ</a></p>
@@ -17,6 +17,15 @@ Overtoothは、Bluetooth Classicのオーディオを対象にしたオープン
 
 > [!IMPORTANT]
 > Overtoothは研究段階のソフトウェアで、一般向けの製品ではありません。Overtoothに対応した市販イヤホンは、いまはありません。下の結果は、すべて測った条件とあわせて書いています。
+
+> [!NOTE]
+> **2026年12月7日にアーカイブしました。** Overtoothの開発は終わりました。研究の記録として、このリポジトリは読めるまま残します。
+>
+> **どこまで進んだか。** Overtooth Duplexの方式は、リファレンス機で動きました。Raspberry Pi 4と、イヤホン役のPCが、A2DPのステレオを流したまま、マイクの音をOpusにしてRFCOMMで返しました（[現状](#現状2026年12月1日)）。この方式は、イヤホンの側がOvertoothに対応している必要があり、対応した市販イヤホンはありません。
+>
+> 手を加えていない市販イヤホンでは、Bluetooth Classicの標準のプロファイルで使えるのは、マイクのないA2DPのステレオか、モノラルの通話音声になるHFPのどちらかです。試したスマホとイヤホンの組み合わせでは、スマホの側だけで両方を同時に使う方法は見つかりませんでした。両方を運べるLE Audioは、その組み合わせでは使えませんでした。
+>
+> [ロードマップ](ROADMAP.md)に残った項目と、開いたままのIssueは、終わっていません。コード、記録、SDKは、Apache License 2.0のまま使えます。
 
 ## 解決したい問題
 
