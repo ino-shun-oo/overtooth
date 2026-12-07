@@ -1,6 +1,6 @@
 # Roadmap
 
-Overtooth is in research. Items move up this page only when their evidence is recorded. GitHub milestones mirror the sections below.
+Overtooth was archived on 7 December 2026. The sections below record where the research stopped; items under Now, Next and Later were not completed.
 
 ## Done
 

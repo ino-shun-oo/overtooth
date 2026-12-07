@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/ino-shun-oo/overtooth/actions/workflows/checks.yml"><img alt="Checks" src="https://github.com/ino-shun-oo/overtooth/actions/workflows/checks.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0B9E86"></a>
-  <img alt="Stage: research" src="https://img.shields.io/badge/stage-research-6C8CFF">
+  <img alt="Stage: archived" src="https://img.shields.io/badge/stage-archived-8A8F98">
 </p>
 
 <p align="center"><a href="README.ja.md">日本語</a> · <a href="docs/getting-started.md">Getting started</a> · <a href="docs/README.md">Documentation</a> · <a href="ROADMAP.md">Roadmap</a></p>
@@ -17,6 +17,15 @@ Overtooth is an open research project on Bluetooth Classic audio. It asks whethe
 
 > [!IMPORTANT]
 > Overtooth is research software, not a consumer product. No commercial earbud runs Overtooth today. Every result below is stated with the setup it was measured on.
+
+> [!NOTE]
+> **Archived on 7 December 2026.** Overtooth is no longer developed. The repository stays readable as a research record.
+>
+> **Where it ended.** The Overtooth Duplex approach worked on reference hardware: a Raspberry Pi 4 and a PC in the earbud role kept A2DP stereo playing while returning the microphone as Opus over RFCOMM (see [Status](#status--1-december-2026)). That approach needs Overtooth support on the earbud, and no commercial earbud has it.
+>
+> On unmodified commercial earbuds, the standard Bluetooth Classic profiles offer either A2DP stereo without a microphone or HFP with a mono call stream. With the phone and earbuds we tested, we found no way to get both at once from the phone side alone. LE Audio, which can carry both, was not available on that phone and earbud pair.
+>
+> The open items in the [Roadmap](ROADMAP.md) and the open issues were not completed. The code, records and SDK remain available under the Apache License 2.0.
 
 ## The problem
 
